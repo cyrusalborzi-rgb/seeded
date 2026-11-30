@@ -118,6 +118,9 @@ a.pl{color:#1d3557}
 .ct-bar .sd{position:absolute;top:-6px;bottom:-6px;width:3px;background:#9fd36b;margin-left:-1px}
 .ct-sc{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px} .ct-sc div{flex:1;min-width:110px;border:1px solid #d5dde8;padding:6px;text-align:center}
 .ct-sc b{display:block;font-size:22px;color:#1d3557} .ct-sc .me{background:#1d3557;color:#fff} .ct-sc .me b{color:#fff}
+.ct-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px} .ct-tabs button{font:inherit;font-size:13px;border:1px solid #b7c4d6;background:#fff;color:#1d3557;padding:3px 9px;border-radius:12px;cursor:pointer} .ct-tabs button.on{background:#1d3557;color:#fff;border-color:#1d3557}
+.lg-row{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid #e3e8ef;padding:6px 0} .lg-row:last-of-type{border-bottom:0} .lg-code{font-family:monospace;font-size:14px;letter-spacing:1px;background:#eef2f7;padding:1px 6px;border-radius:3px}
+.lg-f{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px} .lg-f input[type=text]{font:inherit;padding:4px 6px;width:170px} .lg-inv{border:2px solid #1d3557;background:#eef2f7;padding:10px;margin-bottom:12px}
 .ct-lead tr.bot td{background:#f3f9ec;font-weight:bold} .ct-lead tr.me td{background:#eef2f7;font-weight:bold} .ct-lead a{cursor:pointer}
 .ct-ok{color:#1a7f37} .ct-err{color:#c0392b}
 .calfav{font-size:12px;color:#555;margin-top:2px;white-space:normal}
@@ -307,13 +310,15 @@ __TCSS__
 <!-- ================= CONCOURS « BATTEZ LE MODÈLE » (point 15a) ================= -->
 <div class="page" id="p-contest">
   <h1 data-i="ct_h"></h1><div class="meta" data-i="ct_meta"></div>
+  <div id="ct-inv"></div>
   <div class="grid"><div>
     <div class="note" style="margin-top:0" data-i="ct_how"></div>
     <div id="ct-me"></div>
     <div class="box"><h2 data-i="ct_open_h"></h2><div class="boxin" id="ct-open"></div></div>
     <div class="box"><h2 data-i="ct_done_h"></h2><div class="boxin" id="ct-done"></div></div>
   </div><div>
-    <div class="box"><h2 data-i="ct_lead_h"></h2><div class="boxin" id="ct-lead"></div></div>
+    <div class="box"><h2 data-i="ct_lead_h"></h2><div class="boxin"><div id="ct-tabs" class="ct-tabs"></div><div id="ct-lead"></div></div></div>
+    <div class="box"><h2 data-i="lg_h"></h2><div class="boxin" id="ct-lg"></div></div>
     <div class="box" id="ct-pl-box" style="display:none"><h2 id="ct-pl-h"></h2><div class="boxin" id="ct-pl"></div></div>
   </div></div>
 </div>
@@ -442,6 +447,16 @@ const T = {
   tour: x => x, round: x => x,
   nav_contest: 'Contest', ct_h: 'Beat the model', ct_meta: 'Pick the winner of each match. The less Seeded believed in your player, the more points you score.',
   ct_how: `<b>How to play</b><ol style="margin:4px 0 0 18px;padding:0"><li>Click the player you think will win (you can change until the match starts).</li><li>Right pick: you score the points shown on the button. The bigger the underdog for Seeded, the more it pays (favourite at 80% → 13 pts, underdog at 20% → 50 pts).</li><li>Wrong pick: 0 point. Seeded always plays its favourite: finish above it!</li></ol>`,
+  lg_h: 'Private leagues', lg_all: 'Overall', lg_intro: 'Play against your friends: create a league, send them the code, and get a leaderboard just for you (same points as the overall one).',
+  lg_need: 'Choose a username first (top of the page) to create or join a league.', lg_members: n => `${n} member${n > 1 ? 's' : ''}`, lg_owner: 'you created it',
+  lg_invite: 'Invite', lg_copied: 'Link copied ✓', lg_copy_hint: 'Copy this link and send it to your friends:', lg_leave: 'leave', lg_delete: 'delete',
+  lg_conf_leave: 'Leave this league? Your points stay in the overall leaderboard.', lg_conf_del: 'Delete this league for all its members? Their points stay in the overall leaderboard.',
+  lg_name_ph: 'League name', lg_bot: 'add Seeded 🤖', lg_create: 'Create', lg_code_ph: 'Code', lg_join_btn: 'Join',
+  lg_created: (n, c) => `League “${n}” created ✓ Its code: <b>${c}</b> — click “Invite” to send it.`,
+  lg_invited: (n, o, k) => `You are invited to the league “${n}” (created by ${o}, ${k} member${k > 1 ? 's' : ''}).`, lg_unknown: c => `No league with the code ${c}.`,
+  lg_note: 'League members only (+ Seeded if the league includes it). Same points as the overall leaderboard, on all finished matches.',
+  lg_share_txt: (n, c) => `Join my league “${n}” on Seeded and try to beat me (and the model)! Code: ${c}`,
+  lg_e_code: 'Unknown code (6 letters/digits).', lg_e_full: 'This league is full (200 members).', lg_e_many: 'Too many leagues (20 joined / 10 created max).', lg_e_name: 'League name: 3 to 30 characters.',
   ct_open_h: 'Open matches', ct_done_h: 'Started and finished matches', ct_lead_h: 'Leaderboard',
   ct_off: 'The contest will open soon.', ct_err: 'Could not reach the contest right now. Try again in a moment.',
   ct_pseudo: 'Pick a nickname to play (3 to 20 letters, digits, . _ -). No account, no email.', ct_go: 'Play', ct_you: n => `You play as <b>${n}</b>`, ct_change: 'change',
@@ -566,6 +581,16 @@ const T = {
   round: x => ({R128: '64es', R64: '32es', R32: '16es', R16: '8es', QF: 'QF', SF: 'DF', F: 'F', RR: 'Poules', BR: '3e place'})[x] || x,
   nav_contest: 'Concours', ct_h: 'Battez le modèle', ct_meta: "Trouve le vainqueur de chaque match. Moins Seeded croyait en ton joueur, plus ça rapporte.",
   ct_how: `<b>Comment jouer</b><ol style="margin:4px 0 0 18px;padding:0"><li>Clique sur le joueur que tu vois gagner (modifiable jusqu'au début du match).</li><li>Bon choix : tu gagnes les points affichés sur le bouton. Plus ton joueur était outsider pour Seeded, plus ça rapporte (favori à 80 % → 13 pts, outsider à 20 % → 50 pts).</li><li>Mauvais choix : 0 point. Seeded joue toujours son favori : finis devant lui !</li></ol>`,
+  lg_h: 'Ligues privées', lg_all: 'Général', lg_intro: 'Joue contre tes potes : crée une ligue, envoie-leur le code, et vous avez votre classement rien qu\'à vous (mêmes points que le général).',
+  lg_need: 'Choisis d\'abord un pseudo (en haut de la page) pour créer ou rejoindre une ligue.', lg_members: n => `${n} membre${n > 1 ? 's' : ''}`, lg_owner: 'créée par toi',
+  lg_invite: 'Inviter', lg_copied: 'Lien copié ✓', lg_copy_hint: 'Copie ce lien et envoie-le à tes amis :', lg_leave: 'quitter', lg_delete: 'supprimer',
+  lg_conf_leave: 'Quitter cette ligue ? Tes points restent dans le classement général.', lg_conf_del: 'Supprimer cette ligue pour tous ses membres ? Leurs points restent dans le classement général.',
+  lg_name_ph: 'Nom de la ligue', lg_bot: 'ajouter Seeded 🤖', lg_create: 'Créer', lg_code_ph: 'Code', lg_join_btn: 'Rejoindre',
+  lg_created: (n, c) => `Ligue « ${n} » créée ✓ Son code : <b>${c}</b> — clique sur « Inviter » pour l\'envoyer.`,
+  lg_invited: (n, o, k) => `Tu es invité dans la ligue « ${n} » (créée par ${o}, ${k} membre${k > 1 ? 's' : ''}).`, lg_unknown: c => `Aucune ligue avec le code ${c}.`,
+  lg_note: 'Seulement les membres de la ligue (+ Seeded si la ligue l\'a ajouté). Mêmes points que le classement général, sur tous les matchs terminés.',
+  lg_share_txt: (n, c) => `Rejoins ma ligue « ${n} » sur Seeded et essaie de me battre (et le modèle aussi) ! Code : ${c}`,
+  lg_e_code: 'Code inconnu (6 lettres/chiffres).', lg_e_full: 'Cette ligue est pleine (200 membres).', lg_e_many: 'Trop de ligues (20 rejointes / 10 créées au maximum).', lg_e_name: 'Nom de la ligue : 3 à 30 caractères.',
   ct_open_h: 'Matchs ouverts', ct_done_h: 'Matchs commencés et terminés', ct_lead_h: 'Classement',
   ct_off: 'Le concours ouvre bientôt.', ct_err: 'Impossible de joindre le concours pour le moment. Réessaie dans un instant.',
   ct_pseudo: 'Choisis un pseudo pour jouer (3 à 20 lettres, chiffres, . _ -). Pas de compte, pas d\'e-mail.', ct_go: 'Jouer', ct_you: n => `Tu joues sous le pseudo <b>${n}</b>`, ct_change: 'changer',
@@ -1204,7 +1229,7 @@ window.SEEDED_SHL = () => t('sh_btn');
 // Le navigateur n'utilise que la clé publique (publishable) et des fonctions qui vérifient tout côté serveur :
 // pronostic refusé après l'heure du match, pronostics des autres visibles seulement une fois le match commencé.
 const SB = __SUPABASE__;
-const CT = {loaded: false, loading: false, err: false, matches: [], mine: {}, lead: [], open: {}};
+const CT = {loaded: false, loading: false, err: false, matches: [], mine: {}, lead: [], open: {}, leagues: [], board: 'all', boards: {}, invite: null, inviteInfo: null};
 const ctStore = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return CT['_' + k] = v ?? CT['_' + k]; } };
 const ctPid = () => { let id = ctStore('seeded_pid'); if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16))); ctStore('seeded_pid', id); } return id; };
 // règle « bonus outsider » : bon choix = 10 ÷ chance Seeded du joueur choisi (arrondi, 100 max) ; mauvais choix = 0 (même calcul que Supabase)
@@ -1225,6 +1250,10 @@ async function ctLoad() {
     CT.matches = await sb(`contest_matches?circuit=eq.${CIRCUIT}&starts_at=gte.${since}&order=starts_at.asc`);
     CT.mine = {}; (await sb('rpc/my_picks', {p_player: ctPid()}) || []).forEach(p => CT.mine[p.match_id] = p);
     CT.lead = await sb('rpc/leaderboard', {p_circuit: CIRCUIT}) || [];
+    try { CT.leagues = await sb('rpc/my_leagues', {p_player: ctPid()}) || []; } catch (e) { CT.leagues = []; }   // point 3d (jamais bloquant)
+    if (CT.board !== 'all' && !CT.leagues.some(l => l.code === CT.board)) CT.board = 'all';
+    CT.boards = {}; if (CT.board !== 'all') await lgBoard(CT.board, true);
+    if (CT.invite && !CT.inviteInfo) try { CT.inviteInfo = (await sb('rpc/league_info', {p_code: CT.invite}) || [])[0] || {none: 1}; } catch (e) {}
     CT.loaded = true; CT.err = false;
   } catch (e) { CT.err = true; }
   CT.loading = false; renderContest();
@@ -1258,9 +1287,65 @@ function renderContest() {
       <span>${res}${w && !m.void ? ' · ' + t('ct_pts', my ? ctPts(my, w, sp) + ' pts' : '–', sd ? ctPts(sd, w, sp) + ' pts' : '–') : ''}</span></div>
       <div class="ct-f"><a class="ql" href="javascript:ctAll('${m.id}')">${t('ct_all')}</a></div><div data-all="${m.id}"></div></div>`; }).join('')
     : `<p class="meta" style="margin:0">${t('ct_none_done')}</p>`;
-  $('#ct-lead').innerHTML = L_.length ? `<table class="ct-lead"><tr><th>#</th><th>Pseudo</th><th>${t('ct_n')}</th><th>Pts</th></tr>` +
-    L_.map((r, i) => `<tr class="${r.is_model ? 'bot' : r.pseudo === me ? 'me' : ''}"><td>${i + 1}</td><td>${r.is_model ? t('ct_model') : `<a class="ql" onclick="ctPlayer(this.textContent)">${r.pseudo}</a>`}</td><td class="n">${r.n}</td><td class="n b">${num(Math.round(r.total))}</td></tr>`).join('') +
-    `</table><div class="meta" style="margin:6px 0 0">${t('ct_lead_note')}</div>` : `<p class="meta" style="margin:0">${t('ct_lead_none')}</p>`;
+  // point 3d : onglets « Général » + mes ligues ; le classement affiché est celui de l'onglet choisi
+  $('#ct-tabs').innerHTML = CT.leagues.length ? [['all', t('lg_all')], ...CT.leagues.map(l => [l.code, l.name])].map(([c, n]) =>
+    `<button class="${CT.board === c ? 'on' : ''}" onclick="lgShow('${c}')">${esc(n)}</button>`).join('') : '';
+  const LB = CT.board === 'all' ? L_ : (CT.boards[CT.board] || null);
+  if (!LB) { $('#ct-lead').innerHTML = '…'; } else
+  $('#ct-lead').innerHTML = LB.length ? `<table class="ct-lead"><tr><th>#</th><th>Pseudo</th><th>${t('ct_n')}</th><th>Pts</th></tr>` +
+    LB.map((r, i) => `<tr class="${r.is_model ? 'bot' : r.pseudo === me ? 'me' : ''}"><td>${i + 1}</td><td>${r.is_model ? t('ct_model') : `<a class="ql" onclick="ctPlayer(this.textContent)">${r.pseudo}</a>`}</td><td class="n">${r.n}</td><td class="n b">${num(Math.round(r.total))}</td></tr>`).join('') +
+    `</table><div class="meta" style="margin:6px 0 0">${t(CT.board === 'all' ? 'ct_lead_note' : 'lg_note')}</div>` : `<p class="meta" style="margin:0">${t('ct_lead_none')}</p>`;
+  renderLeagues(me);
+}
+// ---- point 3d : ligues privées (façon Mon Petit Prono) — tout passe par des fonctions Supabase (tools/contest_leagues.sql)
+const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
+const lgLink = c => location.origin + location.pathname + '#contest/join/' + c;
+async function lgBoard(code, quiet) {
+  try { CT.boards[code] = await sb('rpc/league_board', {p_code: code, p_circuit: CIRCUIT}) || []; } catch (e) { CT.boards[code] = []; }
+  if (!quiet) renderContest();
+}
+function lgShow(code) { CT.board = code; if (code !== 'all' && !CT.boards[code]) { renderContest(); lgBoard(code); } else renderContest(); }
+function renderLeagues(me) {
+  const I = CT.inviteInfo, mine = CT.invite && CT.leagues.some(l => l.code === CT.invite);
+  $('#ct-inv').innerHTML = !CT.invite || mine ? '' : !I ? '' : I.none ? `<div class="lg-inv ct-err">${t('lg_unknown', esc(CT.invite))}</div>` :
+    `<div class="lg-inv"><b>${t('lg_invited', esc(I.name), esc(I.owner_pseudo), I.members)}</b><div class="lg-f">${me ? `<button class="btn shb" onclick="lgJoin('${esc(I.code)}')">${t('lg_join_btn')}</button>` : `<span class="meta" style="margin:0">${t('lg_need')}</span>`}<span id="lg-inv-msg" class="ct-err"></span></div></div>`;
+  if (!me) { $('#ct-lg').innerHTML = `<p class="meta" style="margin:0">${t('lg_need')}</p>`; return; }
+  $('#ct-lg').innerHTML = `<p class="meta" style="margin:0 0 6px">${t('lg_intro')}</p>` +
+    CT.leagues.map(l => `<div class="lg-row"><span><a class="ql" href="javascript:lgShow('${l.code}')"><b>${esc(l.name)}</b></a> · ${t('lg_members', l.members)}${l.is_owner ? ' · ' + t('lg_owner') : ''}</span>
+      <span><span class="lg-code">${l.code}</span> <button class="btn" onclick="lgShare('${l.code}', this)">${t('lg_invite')}</button>
+      <a class="ql" style="font-size:12px" href="javascript:lgLeave('${l.code}', ${l.is_owner})">${t(l.is_owner ? 'lg_delete' : 'lg_leave')}</a></span></div>`).join('') +
+    `<div class="lg-f"><input type="text" id="lg-name" maxlength="30" placeholder="${t('lg_name_ph')}"><label style="font-size:13px"><input type="checkbox" id="lg-bot" checked> ${t('lg_bot')}</label>
+      <button class="btn shb" onclick="lgCreate()">${t('lg_create')}</button></div>
+     <div class="lg-f"><input type="text" id="lg-code" maxlength="6" placeholder="${t('lg_code_ph')}" style="text-transform:uppercase;width:110px"><button class="btn" onclick="lgJoin()">${t('lg_join_btn')}</button>
+      <span id="lg-msg"></span></div>`;
+}
+const lgErr = e => { const m = e.message || ''; return t(/code_inconnu/.test(m) ? 'lg_e_code' : /ligue_pleine/.test(m) ? 'lg_e_full' : /trop_de_ligues/.test(m) ? 'lg_e_many' : /nom_invalide/.test(m) ? 'lg_e_name' : /pas_de_pseudo/.test(m) ? 'lg_need' : 'ct_err'); };
+const lgMsg = (txt, ok) => { const m = $('#lg-msg'); if (m) { m.className = ok ? 'ct-ok' : 'ct-err'; m.innerHTML = txt; } };
+async function lgCreate() {
+  const n = ($('#lg-name').value || '').trim();
+  if (n.length < 3) { lgMsg(t('lg_e_name')); return; }
+  try { const code = await sb('rpc/create_league', {p_player: ctPid(), p_name: n, p_with_model: $('#lg-bot').checked});
+    CT.board = code; CT.loaded = false; await ctLoad(); lgMsg(t('lg_created', esc(n), code), true); }
+  catch (e) { lgMsg(lgErr(e)); }
+}
+async function lgJoin(code) {
+  code = (code || $('#lg-code').value || '').trim().toUpperCase();
+  if (!/^[A-Z2-9]{6}$/.test(code)) { lgMsg(t('lg_e_code')); return; }
+  try { await sb('rpc/join_league', {p_player: ctPid(), p_code: code}); CT.board = code; CT.invite = null; CT.inviteInfo = null;
+    if (location.hash.includes('/join/')) history.replaceState(null, '', '#contest');
+    CT.loaded = false; await ctLoad(); }
+  catch (e) { const m = $('#lg-inv-msg'); if (m && code === CT.invite) m.textContent = lgErr(e); else lgMsg(lgErr(e)); }
+}
+async function lgLeave(code, owner) {
+  if (!confirm(t(owner ? 'lg_conf_del' : 'lg_conf_leave'))) return;
+  try { await sb('rpc/leave_league', {p_player: ctPid(), p_code: code}); if (CT.board === code) CT.board = 'all'; CT.loaded = false; await ctLoad(); }
+  catch (e) { lgMsg(lgErr(e)); }
+}
+async function lgShare(code, btn) {
+  const l = CT.leagues.find(x => x.code === code) || {}, url = lgLink(code), txt = t('lg_share_txt', l.name, code);
+  try { if (navigator.share) { await navigator.share({title: 'Seeded', text: txt, url}); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(txt + ' ' + url); btn.textContent = t('lg_copied'); setTimeout(() => btn.textContent = t('lg_invite'), 2000); }
+  catch (e) { prompt(t('lg_copy_hint'), url); }
 }
 async function ctSave(id, side, btn) {
   const b = btn.closest('[data-ct]'), msg = b.querySelector('[data-msg]'), v = side === 'a' ? 1 : 0;
@@ -1325,7 +1410,8 @@ function route() {
   if (id === 'rating') { const [v0, s0] = (arg || '').split('-'), isV = ['sv', 'rt'].includes(v0);
     rview = isV ? v0 : 'gen'; const sa = isV ? s0 : v0; surf = SFS.includes(sa) ? sa : 'note';
     document.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x.dataset.s === surf)); renderRating(); }
-  if (id === 'contest' && CT.loaded) ctLoad();                       // rafraîchit en revenant sur la page
+  if (id === 'contest' && arg === 'join' && arg2) { CT.invite = arg2.toUpperCase(); CT.inviteInfo = null; if (CT.loaded) ctLoad(); }   // lien d'invitation d'une ligue (point 3d)
+  else if (id === 'contest' && CT.loaded) ctLoad();                       // rafraîchit en revenant sur la page
   if (id === 'calendar') { calCat = ['big', '500', '250', 'C'].includes(arg) ? arg : 'all'; renderCalendar(); }
   if (id === 'predictor' && arg && SLUG[arg] != null) {           // « Comparer » depuis une page joueur
     const k = SLUG[arg]; $('#pa').value = k; if (+$('#pb').value === k) $('#pb').value = k === 0 ? 1 : 0; renderPredictor(); }
