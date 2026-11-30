@@ -10,9 +10,14 @@ def main():
     with urllib.request.urlopen(req, timeout=300) as r:
         blob = r.read()
     print(f"  {len(blob) / 1e6:.1f} Mo reçus")
+    # fichiers Matchstat (classement, dates des matchs, quota) : gardés d'un passage à l'autre (sinon tout serait relevé à nouveau)
+    keep = {p.name: p.read_bytes() for pat in ("rankings_*.json", "match_dates_*.json", "matchstat_quota.json")
+            for p in (DATA.glob(pat) if DATA.exists() else [])}
     if DATA.exists():
         shutil.rmtree(DATA)
     DATA.mkdir()
+    for name, b in keep.items():
+        (DATA / name).write_bytes(b)
     zipfile.ZipFile(io.BytesIO(blob)).extractall(DATA)
     # si l'archive contient un seul dossier racine (ex. tml-data/), on le remonte d'un niveau
     entries = [p for p in DATA.iterdir() if not p.name.startswith(".")]
