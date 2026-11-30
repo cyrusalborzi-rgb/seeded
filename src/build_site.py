@@ -13,7 +13,7 @@ from paths import OUT, SITE, TOURNAMENTS, ROOT
 
 FEEDBACK_FORM = "o9RgDP"        # formulaire Tally « Seeded — Feedback » (réponses : tally.so)
 CONFIG = json.loads((TOURNAMENTS / "tournaments.json").read_text())
-facts_atp = json.loads((OUT / "facts.json").read_text())        # la Méthodologie détaille le backtest ATP (mêmes réglages pour la WTA)
+facts_atp = json.loads((OUT / "facts.json").read_text())        # (point 16 : la Méthodologie WTA a désormais ses propres chiffres)
 
 
 def load_circuit(circ):
@@ -1016,9 +1016,9 @@ function renderMethod() {
   let wn = document.getElementById('m-wta');
   if (CIRCUIT === 'wta') {
     if (!wn) { wn = document.createElement('div'); wn.id = 'm-wta'; wn.className = 'wnote'; $('#p-method').prepend(wn); }
-    wn.innerHTML = L === 'fr'
-      ? `<b>Circuit WTA.</b> Même méthode et mêmes réglages que pour le circuit masculin : nous les avons vérifiés sur les seules données WTA, et aucune variante ne faisait mieux. Backtest 2023-${String(F.last_year).slice(2)} : <b>${pct(F.main.seeded)}</b> de bonnes favorites sur ${num(F.main.n)} matchs, contre ${pct(F.main.atp)} pour le classement WTA ; Grands Chelems : ${pct(F.slams.seeded)} (classement WTA : ${pct(F.slams.atp)}). La gagnante était dans notre top 3 avant ${F.top3.in_top3} des ${F.top3.n} derniers Grands Chelems.<br><span class="meta">Le détail ci-dessous (chiffres compris) porte sur le circuit masculin. Limite propre à la WTA : notre source ne contient pas les WTA 125 ni l'ITF, d'où un classement d'environ ${R.length} joueuses fiables (15 matchs ou plus sur 12 mois).</span>`
-      : `<b>WTA tour.</b> Same method and same settings as for the men's tour: we checked them on WTA data only, and no variant did better. Backtest 2023-${String(F.last_year).slice(2)}: <b>${pct(F.main.seeded)}</b> correct favourites over ${num(F.main.n)} matches, vs ${pct(F.main.atp)} for the WTA ranking; Grand Slams: ${pct(F.slams.seeded)} (WTA ranking: ${pct(F.slams.atp)}). The champion was in our pre-tournament top 3 at ${F.top3.in_top3} of the last ${F.top3.n} Grand Slams.<br><span class="meta">The details below (figures included) are for the men's tour. A WTA-specific limit: our source does not include WTA 125 or ITF events, hence a ranking of about ${R.length} reliable players (15+ matches in 12 months).</span>`;
+    wn.innerHTML = L === 'fr'    // point 16 : tout le détail ci-dessous est désormais avec les chiffres WTA
+      ? `<b>Circuit WTA.</b> Cette page détaille la méthode avec les chiffres de la WTA. Même modèle que pour l'ATP, vérifié sur les seules données WTA.`
+      : `<b>WTA tour.</b> This page explains the method with the WTA's own figures. Same model as for the ATP, checked on WTA data only.`;
   } 
   const blk = document.querySelector(`[data-mlang="${L}"]`);
   // courbe : écart de note -> chance de gagner
@@ -1435,8 +1435,8 @@ SUPABASE_JS = json.dumps({"url": _sb_url, "key": _sb_key}) if (_sb_url and _sb_k
 
 def page(data_obj, facts, tour, circ="atp", files=True):
     h = (HTML.replace("__FAV__", logo.favicon_links(files, circ)).replace("__LOGO__", logo.icon(bg=None)).replace("__LOGO_SVG__", json.dumps(logo.icon(size=128))).replace("__SUPABASE__", SUPABASE_JS)
-             .replace("__FB__", FEEDBACK_FORM).replace("__M_CSS__", methodo.CSS).replace("__M_EN__", methodo.render("en", facts_atp))
-             .replace("__M_FR__", methodo.render("fr", facts_atp)).replace("__CIRCUIT__", circ)
+             .replace("__FB__", FEEDBACK_FORM).replace("__M_CSS__", methodo.CSS).replace("__M_EN__", methodo.render("en", facts, circ))
+             .replace("__M_FR__", methodo.render("fr", facts, circ)).replace("__CIRCUIT__", circ)
              .replace("__TCSS__", T_CSS).replace("__TJS__", T_JS).replace("__FACTS__", json.dumps(facts))
              .replace("__TOUR__", tour).replace("__DATA__", json.dumps(data_obj)))
     if circ == "wta":

@@ -83,10 +83,10 @@ to turn that level into probabilities. Every number on the site is measured and 
 <li>These rankings are <b>for information only</b>: they are not used in the Seeded Rating or in the probabilities. Forehand and backhand: no public data exists for every match, so we do not rank them.</li></ul>
 
 <h2>8. Known limits</h2>
-<ul><li>Ratings are frozen at the start of a tournament (in-tournament updates are coming).</li>
-<li>Fatigue is not modelled: our tests found no reliable effect.</li>
-<li>Results arrive with about one day of delay.</li>
-<li>The ATP rank shown is the player's rank at his last match.</li>
+<ul><li>Fatigue is not modelled: our tests found no reliable effect.</li>
+<li>Injuries are invisible to the model until the player plays again.</li>
+<li>Results arrive when our source publishes them, usually within a few hours (a warning appears if nothing new has arrived for 24 hours during a tournament).</li>
+<li>The official ATP ranking covers the top 500: beyond that, we show the player's rank at his last match (with “≈” when it is old).</li>
 <li>2027 calendar: dates come from the official ATP calendar (January 2026). If the ATP moves a tournament, we update it by hand.</li>
 <li>Young players and comebacks have little data: their rating moves fast and is less certain.</li></ul>
 
@@ -112,6 +112,7 @@ to turn that level into probabilities. Every number on the site is measured and 
 
 <h2>11. Version history</h2>
 <table class="ver">
+<tr><td>v0.29</td><td>Methodology: the WTA version now shows the WTA's own figures (data, results, examples); known limits updated</td></tr>
 <tr><td>v0.28</td><td>“Beat the model”: private leagues between friends (code or invitation link, own leaderboard, Seeded as an optional member)</td></tr>
 <tr><td>v0.27</td><td>Official ATP and WTA rankings, refreshed every night (Matchstat). Outside the official top 500: rank at the last match, marked “≈” when older than 3 weeks and left out of the underrated/overrated gap</td></tr>
 <tr><td>v0.26</td><td>Indoor (hard courts under a roof) as a 4th surface: rating and ranking, surface page, player pages, comparator, calendar, Serve/Return views; used for the probabilities of indoor tournaments</td></tr>
@@ -210,10 +211,10 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 <li>Ces classements sont <b>pour information</b> : ils n'entrent ni dans le Seeded Rating ni dans les probabilités. Coup droit et revers : il n'existe pas de données publiques pour chaque match, donc on ne les classe pas.</li></ul>
 
 <h2>8. Limites connues</h2>
-<ul><li>Les notes sont figées au début du tournoi (la mise à jour pendant le tournoi arrive).</li>
-<li>La fatigue n'est pas prise en compte : nos tests n'ont trouvé aucun effet fiable.</li>
-<li>Les résultats arrivent avec environ un jour de décalage.</li>
-<li>Le classement ATP affiché est celui du joueur à son dernier match.</li>
+<ul><li>La fatigue n'est pas prise en compte : nos tests n'ont trouvé aucun effet fiable.</li>
+<li>Les blessures sont invisibles pour le modèle tant que le joueur n'a pas rejoué.</li>
+<li>Les résultats arrivent quand notre source les publie, en général dans les quelques heures (un avertissement s'affiche si rien de neuf n'est arrivé depuis 24 h pendant un tournoi).</li>
+<li>Le classement ATP officiel couvre le top 500 : au-delà, on affiche le rang du joueur à son dernier match (avec « ≈ » s'il est ancien).</li>
 <li>Calendrier 2027 : dates issues du calendrier officiel ATP (janvier 2026). Si l'ATP déplace un tournoi, on le met à jour à la main.</li>
 <li>Les jeunes joueurs et les retours de blessure ont peu de données : leur note bouge vite et est moins sûre.</li></ul>
 
@@ -239,6 +240,7 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 
 <h2>11. Historique des versions</h2>
 <table class="ver">
+<tr><td>v0.29</td><td>Méthodologie : la version WTA affiche désormais ses propres chiffres (données, résultats, exemples) ; limites connues mises à jour</td></tr>
 <tr><td>v0.28</td><td>« Battez le modèle » : ligues privées entre amis (code ou lien d'invitation, classement à part, Seeded en membre au choix)</td></tr>
 <tr><td>v0.27</td><td>Classements officiels ATP et WTA, relevés chaque nuit (Matchstat). Au-delà du top 500 officiel : rang au dernier match, marqué « ≈ » s'il a plus de 3 semaines et sorti de l'écart sous-coté / surcoté</td></tr>
 <tr><td>v0.26</td><td>Indoor (dur en salle) comme 4e surface : note et classement, page surface, pages joueurs, comparateur, calendrier, vues Service/Retour ; sert aux probabilités des tournois en salle</td></tr>
@@ -271,9 +273,92 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 """
 
 
-def render(lang, f):
-    """Remplit les chiffres (venant du backtest : outputs/facts.json) dans le texte EN ou FR."""
+# Point 16 : version WTA de la Méthodologie — mêmes explications, mais chiffres WTA (outputs/facts_wta.json), exemples
+# WTA et texte au féminin. 1) phrases propres à la WTA, 2) chiffres, 3) passage au féminin (mêmes règles que le site).
+WTA_PATCH = {
+ "en": [("{n_matches_en} ATP, Challenger &amp; qualifying matches since 1995", "{n_matches_en} WTA main-tour matches since 1995"),
+        ("Every ATP main-tour, Challenger and qualifying match since 1995: score, surface, and points won on serve and return.",
+         "Every WTA main-tour match since 1995: score, surface, and points won on serve and return. Our source does not include WTA 125 and ITF events, which is why the ranking covers fewer players than the A_T_P one."),
+        ("(hard courts under a roof: Paris, Vienna, Basel, the ATP Finals…)", "(hard courts under a roof: Linz, Ostrava, Cluj, the WTA Finals…)"),
+        ("Hard courts under a roof (Paris, Vienna, Basel, the ATP Finals…)", "Hard courts under a roof (Linz, Ostrava, Cluj, the WTA Finals…)"),
+        ("<p>The rhythm bonus is used for predictions only: it does not change the Seeded Rating shown on the site.</p>",
+         "<p>The rhythm bonus is used for predictions only: it does not change the Seeded Rating shown on the site.</p>\n<p><b>For the WTA</b>, these tests and settings were first made on the A_T_P. We then checked them on WTA data only (rhythm, dominance mix, surface weight, length of memory): no variant did better (all within ±0.002 log-loss), so the WTA uses exactly the same model. The indoor test was run on both tours.</p>"),
+        ("(log-loss 0.6043 → 0.6042)", "(log-loss 0.6043 → 0.6042, A_T_P test)"),
+        ("ATP better in two of three", "A_T_P better in two of three"),
+        ("(main tour, Challengers and qualifying; about 98% of matches have them)", "(WTA main tour; about 99% of matches have them)"),
+        ("70% of service points won against Challenger returners is not the same as against the best returners on tour",
+         "70% of service points won against weak returners is not the same as against the best returners on tour"),
+        ("<b>Which players have a page?</b>Every player in the Seeded top 300 (15+ matches in the last 12 months).",
+         "<b>Which players have a page?</b>Every player in the Seeded ranking (15+ matches in the last 12 months, about 115 today)."),
+        ("The official ATP ranking covers the top 500: beyond that,", "The official WTA ranking covers the top 500: beyond that,"),
+        ("2027 calendar: dates come from the official ATP calendar (January 2026). If the ATP moves a tournament",
+         "2027 calendar: dates come from the official WTA calendar (October 2026); WTA 125 events are not in it yet. If the WTA moves a tournament"),
+        ],
+ "fr": [("plus de {n_matches_fr} matchs ATP, Challenger et qualifs depuis 1995", "plus de {n_matches_fr} matchs du circuit WTA depuis 1995"),
+        ("Tous les matchs ATP du circuit principal, des Challengers et des qualifications depuis 1995 : score, surface, et points gagnés au service et au retour.",
+         "Tous les matchs du circuit principal WTA depuis 1995 : score, surface, et points gagnés au service et au retour. Notre source n'a pas les tournois WTA 125 et ITF : c'est pourquoi le classement compte moins de joueuses que celui de l'A_T_P."),
+        ("(le dur en salle : Paris, Vienne, Bâle, les ATP Finals…)", "(le dur en salle : Linz, Ostrava, Cluj, les WTA Finals…)"),
+        ("Le dur en salle (Paris, Vienne, Bâle, les ATP Finals…)", "Le dur en salle (Linz, Ostrava, Cluj, les WTA Finals…)"),
+        ("<p>Le bonus de rythme sert uniquement aux prédictions : il ne change pas le Seeded Rating affiché sur le site.</p>",
+         "<p>Le bonus de rythme sert uniquement aux prédictions : il ne change pas le Seeded Rating affiché sur le site.</p>\n<p><b>Pour la WTA</b>, ces tests et réglages ont d'abord été faits sur l'A_T_P. On les a ensuite vérifiés sur les seules données WTA (rythme, mélange avec la domination, poids de la surface, durée de la mémoire) : aucune variante ne faisait mieux (toutes à ±0,002 de log-loss), donc la WTA utilise exactement le même modèle. Le test indoor, lui, a été fait sur les deux circuits.</p>"),
+        ("(log-loss 0,6043 → 0,6042)", "(log-loss 0,6043 → 0,6042, test A_T_P)"),
+        ("ATP mieux sur deux sur trois", "A_T_P mieux sur deux sur trois"),
+        ("(circuit principal, Challengers et qualifs ; environ 98 % des matchs en ont)", "(circuit principal WTA ; environ 99 % des matchs en ont)"),
+        ("gagner 70 % de ses points de service face à des relanceurs de Challenger, ce n'est pas pareil que face aux meilleurs relanceurs du circuit",
+         "gagner 70 % de ses points de service face à des relanceuses faibles, ce n'est pas pareil que face aux meilleures relanceuses du circuit"),
+        ("niveau de service du serveur − niveau de retour du relanceur", "niveau de service de la serveuse − niveau de retour de la relanceuse"),
+        ("<b>Quels joueurs ont une page ?</b>Tous les joueurs du top 300 Seeded (15 matchs ou plus sur 12 mois).",
+         "<b>Quelles joueuses ont une page ?</b>Toutes les joueuses du classement Seeded (15 matchs ou plus sur 12 mois, environ 115 aujourd'hui)."),
+        ("Le classement ATP officiel couvre le top 500 : au-delà,", "Le classement WTA officiel couvre le top 500 : au-delà,"),
+        ("Calendrier 2027 : dates issues du calendrier officiel ATP (janvier 2026). Si l'ATP déplace un tournoi",
+         "Calendrier 2027 : dates issues du calendrier officiel WTA (octobre 2026) ; les WTA 125 n'y sont pas encore. Si la WTA déplace un tournoi"),
+        ("un joueur qui sort d'un marathon gagne", "une joueuse qui sort d'un marathon gagne"),
+        ],
+}
+# 3) passage au féminin, comme le site (règles de build_site.py), plus les pronoms de la Méthodologie
+_FEM_EN = [(r"Slams &amp; Masters( 1000)?", "Slams &amp; WTA 1000"), (r"Masters 1000", "WTA 1000"), (r"\bATP\b", "WTA"),
+           (r"\bhim\b", "her"), (r"\bhis\b", "her"), (r"\bhe\b", "she"), (r"\bHe\b", "She"), (r"\bhimself\b", "herself")]
+_FEM_FR = [(r"Grands Chelems et Masters( 1000)?", "Grands Chelems et WTA 1000"), (r"Masters 1000", "WTA 1000"),
+           (r"\bl'ATP\b", "la WTA"), (r"\bL'ATP\b", "La WTA"), (r"\bATP\b", "WTA"),
+           (r"où il y arrive", "où elle y arrive"), (r"s'il est encore là, c'est qu'il est en forme", "si elle est encore là, c'est qu'elle est en forme"),
+           (r"reste-t-il n°1", "reste-t-elle n°1"),
+           (r"Un joueur lancé", "Une joueuse lancée"), (r"\(affiché à part\)", "(affichée à part)"),
+           (r"est-il mieux noté", "est-elle mieux notée"), (r"Certains joueurs y sont bien meilleurs", "Certaines joueuses y sont bien meilleures"),
+           (r"le mieux classé\b", "la mieux classée"), (r"un autre joueur", "une autre joueuse"), (r"du joueur", "de la joueuse"),
+           (r"\b([Tt])on joueur\b", r"\1a joueuse"), (r"\b([Ss])on favori\b", r"\1a favorite"), (r"au joueur", "à la joueuse"),
+           (r"\bLe joueur\b", "La joueuse"), (r"\ble joueur\b", "la joueuse"), (r"\bUn joueur\b", "Une joueuse"), (r"\bun joueur\b", "une joueuse"),
+           (r"\b([Cc])haque joueur\b", r"\1haque joueuse"), (r"\bjoueurs\b", "joueuses"), (r"\bJoueurs\b", "Joueuses"), (r"\bjoueur\b", "joueuse"),
+           (r"\bLe favori\b", "La favorite"), (r"\ble favori\b", "la favorite"), (r"\bun favori\b", "une favorite"), (r"\b([Ff])avoris\b", r"\1avorites"),
+           (r"\b([Ff])avori\b", r"\1avorite"), (r"\bdu vainqueur\b", "de la gagnante"), (r"\bLe vainqueur\b", "La gagnante"),
+           (r"\ble vainqueur\b", "la gagnante"), (r"\b([Vv])ainqueur\b", lambda m: ("G" if m.group(1) == "V" else "g") + "agnante"),
+           (r"\binactif\b", "inactive"), (r"\bblessé\b", "blessée"), (r"\bsurestimé\b", "surestimée"), (r"\bclassé\b", "classée"),
+           (r"\bles jeunes joueuses\b", "les jeunes joueuses"),
+           # pronoms : seulement dans les tournures de la Méthodologie (relu à la main)
+           (r"qu'il n'a pas joué", "qu'elle n'a pas joué"), (r"tant qu'il n'a pas joué", "tant qu'elle n'a pas joué"),
+           (r"tant que le joueur n'a pas rejoué", "tant que la joueuse n'a pas rejoué"), (r"dès qu'il rejoue", "dès qu'elle rejoue"),
+           (r"s'il est encore là, il est en forme", "si elle est encore là, elle est en forme"), (r"le rang qu'il avait", "le rang qu'elle avait"),
+           (r"Pourquoi un joueur est-il mieux noté", "Pourquoi une joueuse est-elle mieux notée"),
+           (r"reste-t-il n°1 alors qu'il", "reste-t-elle n°1 alors qu'elle"), (r"Le badge « inactif »", "Le badge « inactive »"),
+           (r"chance que Seeded donnait à ta joueuse", "chance que Seeded donnait à ta joueuse"),
+           (r"ce que le joueur gagnerait", "ce que la joueuse gagnerait"), (r"Pour être classé :", "Pour être classée :"),
+           (r"comment</b> une joueuse gagne ses points", "comment</b> une joueuse gagne ses points"),
+           (r"Seeded joue toujours sa favorite", "Seeded joue toujours sa favorite")]
+
+
+def _fem(text, lang):
+    """Passe le texte au féminin, sauf l'historique des versions (il décrit le site, pas une joueuse)."""
+    import re
+    cut = text.find("<h2>11.")
+    head, tail = (text[:cut], text[cut:]) if cut > 0 else (text, "")
+    for a, b in (_FEM_FR if lang == "fr" else _FEM_EN):
+        head = re.sub(a, b, head)
+    return (head + tail).replace("A_T_P", "ATP")
+
+
+def render(lang, f, tour="atp"):
+    """Remplit les chiffres (venant du backtest : outputs/facts.json ou facts_wta.json) dans le texte EN ou FR."""
     fr = lang == "fr"
+    wta = tour == "wta"
     pc = lambda v: (f"{v:.1f}".replace(".", ",") + " %") if fr else f"{v:.1f}%"
     nb = lambda v: f"{v:,}".replace(",", " " if fr else ",")
     t3 = f["top3"]
@@ -290,4 +375,10 @@ def render(lang, f):
             "acc_main": pc(f["main"]["seeded"]), "n_main": nb(f["main"]["n"]), "acc_atp": pc(f["main"]["atp"]),
             "acc_slam": pc(f["slams"]["seeded"]), "acc_slam_atp": pc(f["slams"]["atp"]),
             "top3_en": top3, "top3_fr": top3, "n_calib": f["n_slams_calib"]}
-    return (FR if fr else EN).format(**vals)
+    text = FR if fr else EN
+    if wta:
+        for a, b in WTA_PATCH[lang]:
+            assert a in text, ("phrase WTA introuvable", lang, a[:60])
+            text = text.replace(a, b)
+    text = text.format(**vals)
+    return _fem(text, lang) if wta else text
