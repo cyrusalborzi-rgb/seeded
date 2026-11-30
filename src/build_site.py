@@ -91,6 +91,7 @@ __FLAGS_CSS__
 .card .v{font-size:22px;font-weight:bold;color:#1d3557;margin:3px 0}
 .big{font-size:40px;font-weight:bold;color:#1d3557;line-height:1}
 table.fiche{width:100%} table.fiche td{border:0;padding:3px 6px 3px 0;vertical-align:top;white-space:normal !important} table.fiche td:first-child{color:#666;white-space:nowrap !important;width:1%} table.fiche tr{border-bottom:1px solid #f0f0f0}
+.uo{display:flex;gap:7px;align-items:flex-start;margin:3px 0} .uo>span{font-size:14px;line-height:22px} .uo b{font-size:16px}
 .na-row{margin:0 0 6px} .na-row select{max-width:46%} .na-teams{display:flex;gap:10px;margin:6px 0} .na-teams>div{flex:1;border:1px solid #ddd;padding:6px 8px;font-size:13px}
 .na-teams select{width:100%;margin:2px 0;font-size:12px} .na-tie{border-top:1px solid #eee;padding:6px 0} .na-tie:first-child{border-top:0}
 .pbar{display:flex;height:34px;border:1px solid #999;margin:10px 0;font-weight:bold;color:#fff}
@@ -198,7 +199,7 @@ __TCSS__
     <div class="card"><div class="k" data-i="c1k"></div><div class="v" id="h1"></div><div id="h1s"></div></div>
     <div class="card"><div class="k" data-i="c2k"></div><div class="v" id="c2v"></div><div data-i="c2s"></div></div>
     <div class="card"><div class="k" data-i="c3k"></div><div class="v" id="c3v"></div><div data-i="c3s"></div></div>
-    <div class="card"><div class="k" data-i="c4k"></div><div class="v" id="h4"></div><div id="h4s"></div></div>
+    <div class="card"><div class="k" data-i="c4k"></div><div id="h4"></div></div>
   </div>
   <div class="grid"><div>
     <div class="box"><h2><a class="ql" href="#tournament" data-i="ao_mini_t"></a></h2><div class="boxin">
@@ -411,7 +412,7 @@ const T = {
   lag: (h, w) => `⚠ No new result from our data source for ${h} h (last one received ${w}): the latest matches may be missing. <a href="#method/9">Why?</a>`,
   ad_lb: 'ADVERTISEMENT · 728×90', ad_mr: 'ADVERTISEMENT · 300×250',
   c1k: 'Seeded #1', c2k: () => `Model accuracy (ATP, ${F.first_test_year}–${String(F.last_year).slice(2)})`, c2s: () => `vs ${pct(F.main.atp)} for the ATP ranking`, c3k: () => `Last ${F.top3.n} Grand Slams`,
-  c3s: 'champion was in our pre-tournament top 3', c4k: 'Most underrated (top 50)',
+  c3s: 'champion was in our pre-tournament top 3', c4k: 'Underrated / overrated', uo_up: 'most underrated', uo_down: 'most overrated', uo_more: 'Ranking by gap →',
   ao_mini_t: 'Australian Open 2026 — replay demo (after round 3)', ao_more: 'Full title odds &amp; draw →',
   top10_t: 'Seeded Rating — top 10', rank_more: () => `Full ranking (${R.length} players) →`, movers_t: 'Biggest movers — last 30 days (Seeded top 100)',
   nl_t: 'Newsletter', nl_txt: 'Title odds in your inbox every night of a Grand Slam.', nl_btn: 'Subscribe — free',
@@ -566,7 +567,7 @@ const T = {
   lag: (h, w) => `⚠ Aucun nouveau résultat reçu de notre source depuis ${h} h (dernier reçu le ${w}) : les derniers matchs peuvent manquer. <a href="#method/9">Pourquoi ?</a>`,
   ad_lb: 'PUBLICITÉ · 728×90', ad_mr: 'PUBLICITÉ · 300×250',
   c1k: 'N°1 Seeded', c2k: () => `Précision du modèle (ATP, ${F.first_test_year}-${String(F.last_year).slice(2)})`, c2s: () => `contre ${pct(F.main.atp)} pour le classement ATP`, c3k: () => `${F.top3.n} derniers Grands Chelems`,
-  c3s: 'le vainqueur était dans notre top 3 avant le tournoi', c4k: 'Le plus sous-coté (top 50)',
+  c3s: 'le vainqueur était dans notre top 3 avant le tournoi', c4k: 'Sous-coté / sur-coté', uo_up: 'le plus sous-coté', uo_down: 'le plus sur-coté', uo_more: 'Classement par écart →',
   ao_mini_t: 'Open d\'Australie 2026 — démo rejouée (après le 3e tour)', ao_more: 'Toutes les probabilités et le tableau →',
   top10_t: 'Seeded Rating — top 10', rank_more: () => `Classement complet (${R.length} joueurs) →`, movers_t: 'Plus fortes évolutions — 30 derniers jours (top 100 Seeded)',
   nl_t: 'Newsletter', nl_txt: 'Les chances de titre dans ta boîte mail chaque soir de Grand Chelem.', nl_btn: 'S\'inscrire — gratuit',
@@ -730,7 +731,7 @@ if (CIRCUIT === 'wta') {
     en: x => x.replace(/Slams &amp; Masters( 1000)?/g, 'Slams &amp; WTA 1000').replace(/Masters 1000/g, 'WTA 1000').replace(/\bATP\b/g, 'WTA')
               .replace(/\bhim\b/g, 'her').replace(/\bhis\b/g, 'her').replace(/\bhe\b/g, 'she').replace(/\bHe\b/g, 'She'),
     fr: x => x.replace(/Grands Chelems et Masters( 1000)?/g, 'Grands Chelems et WTA 1000').replace(/Masters 1000/g, 'WTA 1000').replace(/\bATP\b/g, 'WTA')
-              .replace(/Le plus sous-coté/g, 'La plus sous-cotée').replace(/Ceux qui/g, 'Celles qui').replace(/le mieux classé\b/g, 'la mieux classée')
+              .replace(/Le plus sous-coté/g, 'La plus sous-cotée').replace(/le plus sous-coté/g, 'la plus sous-cotée').replace(/le plus sur-coté/g, 'la plus sur-cotée').replace(/Ceux qui/g, 'Celles qui').replace(/le mieux classé\b/g, 'la mieux classée')
               .replace(/un autre joueur/g, 'une autre joueuse').replace(/le 1er joueur/g, 'la 1re joueuse').replace(/du joueur/g, 'de la joueuse')
               .replace(/\b([Tt])on joueur\b/g, (m, x) => x + 'a joueuse').replace(/\b([Ss])on favori\b/g, (m, x) => x + 'a favorite').replace(/au joueur/g, 'à la joueuse').replace(/\b([Ll])e joueur\b/g, (m, l) => (l === 'L' ? 'L' : 'l') + 'a joueuse')
               .replace(/\b([Uu])n joueur\b/g, (m, u) => u + 'ne joueuse').replace(/\bjoueurs\b/g, 'joueuses').replace(/\bJoueurs\b/g, 'Joueuses')
@@ -814,9 +815,13 @@ function spark(vals, w = 80, h = 20) {
 
 function renderHome() {
   $('#h1').innerHTML = plink(0); $('#h1s').textContent = `${fmt(R[0].note)} / 100`;
-  const und = R.filter(r => r.rank <= 50 && r.gap != null).sort((a, b) => b.gap - a.gap)[0];
-  $('#h4').innerHTML = plink(und.rank - 1); const nr = L === 'fr' ? 'n°' : '#';
-  $('#h4s').textContent = `Seeded ${nr}${und.rank} · ${TL} ${nr}${und.atp}`;
+  // point 18 : le plus sous-coté (top 50 Seeded) et le plus sur-coté (top 50 du classement officiel), joueurs en activité seulement
+  const nr = L === 'fr' ? 'n°' : '#', ok = r => r.gap != null && !r.inactive && !r.atp_old;
+  const und = R.filter(r => r.rank <= 50 && ok(r)).sort((a, b) => b.gap - a.gap)[0];
+  const ovr = R.filter(r => r.atp != null && r.atp <= 50 && ok(r)).sort((a, b) => a.gap - b.gap)[0];
+  const line = (r, up) => !r ? '' : `<div class="uo"><span class="${up ? 'up' : 'down'}" title="${t(up ? 'uo_up' : 'uo_down')}">${up ? '▲' : '▼'}</span>
+    <div><b>${plink(r.rank - 1)}</b><div class="meta" style="margin:0">${t(up ? 'uo_up' : 'uo_down')} · Seeded ${nr}${r.rank} · ${TL} ${nr}${r.atp}</div></div></div>`;
+  $('#h4').innerHTML = line(und, true) + line(ovr, false) + `<div style="margin-top:4px"><a class="ql" href="#rating/gap" style="font-size:12px">${t('uo_more')}</a></div>`;
   $('#ao-mini').innerHTML = `<tr><th>${t('h_player')}</th><th>${t('h_qf')}</th><th>${t('h_sf')}</th><th>${t('h_f')}</th><th>${t('h_win')}</th></tr>` +
     D.ao.slice(0, 5).map(r => `<tr><td><b>${nlink(r.player)}</b></td><td class="n">${fmt(r.QF)}</td><td class="n">${fmt(r.SF)}</td><td class="n">${fmt(r.F)}</td><td class="n b">${pct(r.Titre)}</td></tr>`).join('');
   $('#r-mini').innerHTML = `<tr><th>#</th><th>${t('h_player')}</th><th>${t('h_ctry')}</th><th>${t('h_rating')}</th><th>${t('h_trend')}</th><th>${TL}</th><th>${t('h_gap')}</th></tr>` +
@@ -854,12 +859,13 @@ function renderRating() {
     return;
   }
   $('#r-skn').style.display = 'none';
-  const rows = [...R].sort((a, b) => b[surf] - a[surf]).map((r, i) => ({...r, srank: i + 1}))
+  const byGap = surf === 'gap', SK = byGap ? 'note' : surf;      // point 18 : tri par écart Seeded / classement officiel
+  const rows = [...R].sort((a, b) => byGap ? (b.gap ?? -999) - (a.gap ?? -999) : b[SK] - a[SK]).map((r, i) => ({...r, srank: byGap ? r.rank : i + 1}))
     .filter(r => r.name.toLowerCase().includes(q));
   const sh = (k, lab) => `<th><a class="ql" href="#rating/${k}">${lab}</a>${surf === k ? ' ▼' : ''}</th>`;
   // la colonne triée passe juste après le nom (sur téléphone, c'est elle qu'on voit sans faire défiler)
-  const COLS = [surf, ...['note', 'hard', 'clay', 'grass', 'indoor'].filter(k => k !== surf)], lab = k => k === 'note' ? t('h_rating') : t(k);
-  $('#r-full').innerHTML = `<tr><th>#</th><th>${t('h_player')}</th><th>${t('h_ctry')}</th>${sh(COLS[0], lab(COLS[0]))}<th>${t('h_trend')}</th>${COLS.slice(1).map(k => sh(k, lab(k))).join('')}<th>${TL}</th><th>${t('h_gap')}</th><th>${t('h_30')}</th></tr>` +
+  const COLS = [SK, ...['note', 'hard', 'clay', 'grass', 'indoor'].filter(k => k !== SK)], lab = k => k === 'note' ? t('h_rating') : t(k);
+  $('#r-full').innerHTML = `<tr><th>#</th><th>${t('h_player')}</th><th>${t('h_ctry')}</th>${sh(COLS[0], lab(COLS[0]))}<th>${t('h_trend')}</th>${COLS.slice(1).map(k => sh(k, lab(k))).join('')}<th>${TL}</th>${sh('gap', t('h_gap'))}<th>${t('h_30')}</th></tr>` +
     rows.map(r => `<tr><td class="n">${r.srank}</td><td><b>${plink(r.rank - 1)}</b>${r.inactive ? `<span class="tag">${t('inactive')}</span>` : ''}</td><td>${r.ioc}</td>
     <td class="n b">${fmt(r[COLS[0]])}</td><td class="sp">${spark(r.spark)}</td>${COLS.slice(1).map(k => `<td class="n">${fmt(r[k])}</td>`).join('')}
     ${atpCell(r)}${gapCell(r.gap)}<td class="n ${r.d30 > 0 ? 'up' : r.d30 < 0 ? 'down' : 'z'}">${r.d30 == null ? '–' : (r.d30 > 0 ? '+' : '') + fmt(r.d30)}</td></tr>`).join('');
@@ -1678,7 +1684,7 @@ function route() {
   if (id === 'player') { if (arg && SLUG[arg] != null) PL = SLUG[arg]; renderPlayer(); }
   if (id === 'surface') { if (SFS.includes(arg)) SF = arg; renderSurface(); }
   if (id === 'rating') { const [v0, s0] = (arg || '').split('-'), isV = ['sv', 'rt'].includes(v0);
-    rview = isV ? v0 : 'gen'; const sa = isV ? s0 : v0; surf = SFS.includes(sa) ? sa : 'note';
+    rview = isV ? v0 : 'gen'; const sa = isV ? s0 : v0; surf = SFS.includes(sa) || (sa === 'gap' && !isV) ? sa : 'note';
     document.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x.dataset.s === surf)); renderRating(); }
   if (id === 'contest' && arg === 'join' && arg2) { CT.invite = arg2.toUpperCase(); CT.inviteInfo = null; if (CT.loaded) ctLoad(); }   // lien d'invitation d'une ligue (point 3d)
   else if (id === 'contest' && CT.loaded) ctLoad();                       // rafraîchit en revenant sur la page
