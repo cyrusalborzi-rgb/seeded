@@ -108,10 +108,11 @@ to turn that level into probabilities. Every number on the site is measured and 
 </div>
 
 <h2>10. Data &amp; credits</h2>
-<p>Match data: <b>TennisMyLife</b> (stats.tennismylife.org), used for non-commercial purposes. Official ATP and WTA rankings: <b>Matchstat Tennis API</b>, refreshed every night. Thanks to everyone who keeps tennis data open.</p>
+<p>Match data: <b>TennisMyLife</b> (stats.tennismylife.org), used for non-commercial purposes. Official ATP and WTA rankings: <b>Matchstat Tennis API</b>, refreshed every night. Flags: <b>flag-icons</b> (MIT licence). Thanks to everyone who keeps tennis data open.</p>
 
 <h2>11. Version history</h2>
 <table class="ver">
+<tr><td>v0.30</td><td>Flags everywhere: next to every player and every tournament (rankings, calendar, player pages, comparator, archives, contest…)</td></tr>
 <tr><td>v0.29</td><td>Methodology: the WTA version now shows the WTA's own figures (data, results, examples); known limits updated</td></tr>
 <tr><td>v0.28</td><td>“Beat the model”: private leagues between friends (code or invitation link, own leaderboard, Seeded as an optional member)</td></tr>
 <tr><td>v0.27</td><td>Official ATP and WTA rankings, refreshed every night (Matchstat). Outside the official top 500: rank at the last match, marked “≈” when older than 3 weeks and left out of the underrated/overrated gap</td></tr>
@@ -236,10 +237,11 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 </div>
 
 <h2>10. Données et crédits</h2>
-<p>Données des matchs : <b>TennisMyLife</b> (stats.tennismylife.org), utilisées à des fins non commerciales. Classements officiels ATP et WTA : <b>Matchstat Tennis API</b>, relevés chaque nuit. Merci à tous ceux qui gardent les données du tennis ouvertes.</p>
+<p>Données des matchs : <b>TennisMyLife</b> (stats.tennismylife.org), utilisées à des fins non commerciales. Classements officiels ATP et WTA : <b>Matchstat Tennis API</b>, relevés chaque nuit. Drapeaux : <b>flag-icons</b> (licence MIT). Merci à tous ceux qui gardent les données du tennis ouvertes.</p>
 
 <h2>11. Historique des versions</h2>
 <table class="ver">
+<tr><td>v0.30</td><td>Drapeaux partout : à côté de chaque joueur et de chaque tournoi (classements, calendrier, pages joueurs, comparateur, archives, concours…)</td></tr>
 <tr><td>v0.29</td><td>Méthodologie : la version WTA affiche désormais ses propres chiffres (données, résultats, exemples) ; limites connues mises à jour</td></tr>
 <tr><td>v0.28</td><td>« Battez le modèle » : ligues privées entre amis (code ou lien d'invitation, classement à part, Seeded en membre au choix)</td></tr>
 <tr><td>v0.27</td><td>Classements officiels ATP et WTA, relevés chaque nuit (Matchstat). Au-delà du top 500 officiel : rang au dernier match, marqué « ≈ » s'il a plus de 3 semaines et sorti de l'écart sous-coté / surcoté</td></tr>
@@ -381,4 +383,4 @@ def render(lang, f, tour="atp"):
             assert a in text, ("phrase WTA introuvable", lang, a[:60])
             text = text.replace(a, b)
     text = text.format(**vals)
-    return _fem(text, lang) if wta else text
+    return _fem(text, lang) if wta else text.replace("A_T_P", "ATP")

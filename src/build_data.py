@@ -220,7 +220,7 @@ for r in top.itertuples(index=False):
         "last_day": date.fromordinal(max(x["day"] for x in pm)).strftime("%d %b %Y") if pm else None,
         "recent": [fmt_m(x) for x in rec]})
 # ---- point 6a : Service / Retour (12 mois, corrigés du niveau de l'adversaire ; hors note Seeded)
-import skills
+import skills, flags
 _skf = [f for y in (YEAR - 1, YEAR) for f in RAW_FILES(y)] + ONGOING
 SK, _skr = skills.compute(_skf, today, list(top.id), scale=0.8 if TOUR == "wta" else 1.0)
 _SKK = ("sv", "rt", "bps", "bpc")
@@ -253,6 +253,7 @@ _chf = TOURNAMENTS / "challenger_2027.json"
 _ch = json.loads(_chf.read_text()) if (_chf.exists() and TOUR == "atp") else {"events": [], "asof": None}
 CAL["ch"], CAL["ch_asof"] = _ch["events"], _ch.get("asof")
 for e in CAL["ch"]:
+    e["iso"] = flags.IOC.get(e.get("ctry"))          # point 1 : drapeau du pays du Challenger
     e["cat"] = "C"
 
 for c in ("ATP", "C"):
@@ -458,7 +459,8 @@ except Exception:
 out = {"date": date.fromordinal(today).strftime("%d %b %Y"), "live": live, "fresh": fresh, "rank_off": RANK_OFF,
        "built": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(timespec="minutes"),
        "next": {"en": nxt["next"]["en"], "fr": nxt["next"]["fr"]} if nxt else None,
-       "ranking": [{**r_, "sk": _skrow(r_["id"])} for r_ in json.loads(top.to_json(orient="records"))],
+       "ranking": [{**r_, "ioc": flags.fix_ioc(r_["name"], r_.get("ioc")), "sk": _skrow(r_["id"]), "iso": flags.iso_player(flags.fix_ioc(r_["name"], r_.get("ioc")))} for r_ in json.loads(top.to_json(orient="records"))],
+       "tflags": flags.TOURNEYS,              # point 1 : nom de tournoi → pays (drapeaux)
        "circuit": TOUR, "players": players, "season": season, "season_year": YEAR, "cal": CAL, "odds": odds_out, "odds_record": odds_record, "archive": archive_out,
        "ao": json.loads(ao.to_json(orient="records")),
        "bilan": json.loads(bilan.to_json(orient="records")),

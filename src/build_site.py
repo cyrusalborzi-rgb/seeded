@@ -77,6 +77,8 @@ tr:nth-child(even) td{background-color:#fafafa} tr:nth-child(even) td.b{backgrou
 .lock{color:#999;background:#f7f7f7!important;text-align:center}
 .btn{font:inherit;font-size:12px;padding:4px 10px;border:1px solid #bbb;background:#f6f6f6;cursor:pointer;margin-right:3px}
 .btn.on{background:#d9e4f1;border-color:#1d3557;font-weight:bold}
+.fl-big,h1 .fl{width:24px;height:18px;vertical-align:-2px;margin-right:8px}
+__FLAGS_CSS__
 .lag{display:inline-block;margin-left:6px;background:#fff3cd;color:#6b4e00;border:1px solid #e8c766;border-radius:4px;padding:1px 7px;font-size:12px}
 .lag a{color:#6b4e00;text-decoration:underline}
 .rviews{margin:8px 0 2px;display:flex;flex-wrap:wrap;gap:0}
@@ -359,7 +361,7 @@ const $ = s => document.querySelector(s);
 const T = {
  en: {
   nav_home: 'Home', nav_draws: 'Draws', nav_rating: 'Seeded Rating', nav_players: 'Players', nav_predictor: 'Predictor', nav_record: 'Track record', nav_method: 'Methodology',
-  sub: () => (D.live.length ? `<b>Live:</b> ${D.live.join(', ')} · ` : '') + (D.next ? `<b>Next:</b> ${D.next.en.replace(/^([^—]+?)(\s*—|$)/, '<a class="ql" href="#calendar">$1</a>$2')} · ` : '') + 'Data through',
+  sub: () => (D.live.length ? `<b>Live:</b> ${D.live.map(x => tf(x, x)).join(', ')} · ` : '') + (D.next ? `<b>Next:</b> ${D.next.en.replace(/^([^—]+?)(\s*—|$)/, '<a class="ql" href="#calendar">$1</a>$2')} · ` : '') + 'Data through',
   upd_at: w => `site updated ${w}`,
   lag: (h, w) => `⚠ No new result from our data source for ${h} h (last one received ${w}): the latest matches may be missing. <a href="#method/9">Why?</a>`,
   ad_lb: 'ADVERTISEMENT · 728×90', ad_mr: 'ADVERTISEMENT · 300×250',
@@ -488,7 +490,7 @@ const T = {
  },
  fr: {
   nav_home: 'Accueil', nav_draws: 'Tableaux', nav_rating: 'Seeded Rating', nav_players: 'Joueurs', nav_predictor: 'Comparateur', nav_record: 'Bilan', nav_method: 'Méthodologie',
-  sub: () => (D.live.length ? `<b>En cours :</b> ${D.live.join(', ')} · ` : '') + (D.next ? `<b>À venir :</b> ${D.next.fr.replace(/^([^—]+?)(\s*—|$)/, '<a class="ql" href="#calendar">$1</a>$2')} · ` : '') + 'Données au',
+  sub: () => (D.live.length ? `<b>En cours :</b> ${D.live.map(x => tf(x, x)).join(', ')} · ` : '') + (D.next ? `<b>À venir :</b> ${D.next.fr.replace(/^([^—]+?)(\s*—|$)/, '<a class="ql" href="#calendar">$1</a>$2')} · ` : '') + 'Données au',
   upd_at: w => `site mis à jour le ${w}`,
   lag: (h, w) => `⚠ Aucun nouveau résultat reçu de notre source depuis ${h} h (dernier reçu le ${w}) : les derniers matchs peuvent manquer. <a href="#method/9">Pourquoi ?</a>`,
   ad_lb: 'PUBLICITÉ · 728×90', ad_mr: 'PUBLICITÉ · 300×250',
@@ -666,7 +668,12 @@ const atpCell = r => !r.atp ? '<td class="n"></td>' : r.atp_off ? `<td class="n"
 const slug = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const SLUG = {}, BYNAME = {};
 R.forEach((r, i) => { let s = slug(r.name); if (SLUG[s] != null) s += '-' + (i + 1); r.slug = s; SLUG[s] = i; BYNAME[r.name] = i; });
-const plink = (i, txt) => i == null || !R[i] ? (txt ?? '') : `<a class="pl" href="#player/${R[i].slug}">${txt ?? R[i].name}</a>`;
+// point 1 : drapeaux (images dans la feuille de style .fl-xx ; joueurs russes et biélorusses neutres, comme sur les sites ATP/WTA)
+const flagH = iso => iso ? `<span class="fl fl-${iso}"></span>` : '';
+const tKey = n => String(n || '').trim().toLowerCase().replace(/^(atp|wta)\s+(?!finals)/, '').replace(/\s+\d{4}$/, '');
+const tIso = n => { const T = D.tflags || {}, k = tKey(n), k2 = k.replace(/\s+\d+$/, '').replace(/\s+#\d+$/, ''); return T[k] || T[k2] || T[k2.replace(/\s+(challenger|open)$/, '')] || null; };
+const tf = (n, txt) => flagH(tIso(n)) + (txt ?? t('tour', n));
+const plink = (i, txt) => i == null || !R[i] ? (txt ?? '') : `<a class="pl" href="#player/${R[i].slug}">${flagH(R[i].iso)}${txt ?? R[i].name}</a>`;
 const nlink = name => plink(BYNAME[name], name);
 window.SEEDED_PLINK = nlink;                       // page tournoi intégrée : noms du tableau des chances -> pages joueurs
 
@@ -784,7 +791,7 @@ function renderCalendar() {
       // point 36b : favori annoncé 7 jours avant chaque tournoi, puis figé jusqu'à la fin (✓ / ✗ une fois le vainqueur connu)
       const fv = e.fav ? `<div class="calfav">${t('cal_fav')} ${e.fav_i != null ? plink(e.fav_i, e.fav) : e.fav}` +
         (e.win ? (e.win === e.fav ? ' <span class="ok">✓</span>' : ' <span class="ko">✗</span>') : '') + '</div>' : '';
-      h += `<tr class="${nx && e === nx ? 'nx' : ''}"><td class="${e.sure ? '' : 'tbc'}">${dfmt(e.d, e.sure)}</td><td>${['G', 'M', 'F'].includes(e.cat) ? '<b>' + t('tour', e.name) + '</b>' : t('tour', e.name)}${e.ctry ? ` <span class="meta" style="margin:0">${e.ctry}</span>` : ''}${fv}</td>
+      h += `<tr class="${nx && e === nx ? 'nx' : ''}"><td class="${e.sure ? '' : 'tbc'}">${dfmt(e.d, e.sure)}</td><td>${['G', 'M', 'F'].includes(e.cat) ? '<b>' + tf(e.name) + '</b>' : e.iso ? flagH(e.iso) + t('tour', e.name) : tf(e.name)}${e.ctry && !e.iso ? ` <span class="meta" style="margin:0">${e.ctry}</span>` : ''}${fv}</td>
         <td>${catChip(e.cat, e.lvl)}</td><td>${sfChip(e.surf)}</td></tr>`;
     });
     if (calCat === 'C' && !CH.length) h += `<tr><td colspan="4" class="z">${t('cal_noC')}</td></tr>`;
@@ -810,7 +817,7 @@ function renderSurface() {
   $('#sf-spec').innerHTML = [...R.slice(0, 100)].sort((a, b) => gain(b) - gain(a)).slice(0, 8)
     .map(r => `<tr><td><b>${plink(r.rank - 1)}</b></td><td class="n">${nr}${r.rank} → ${nr}${srk[r.id]}</td>${sp(r)}</tr>`).join('');
   const up = D.cal.events.filter(e => inSf(e.surf, SF) && e.d >= today).slice(0, 6);
-  $('#sf-next').innerHTML = up.length ? up.map(e => `<tr><td class="${e.sure ? '' : 'tbc'}">${e.sure ? dfmt(e.d) : monthName(e.d)}</td><td><a class="ql" href="#calendar">${t('tour', e.name)}</a></td><td>${catChip(e.cat)}</td></tr>`).join('') : `<tr><td>${t('sf_none')}</td></tr>`;
+  $('#sf-next').innerHTML = up.length ? up.map(e => `<tr><td class="${e.sure ? '' : 'tbc'}">${e.sure ? dfmt(e.d) : monthName(e.d)}</td><td><a class="ql" href="#calendar">${tf(e.name)}</a></td><td>${catChip(e.cat)}</td></tr>`).join('') : `<tr><td>${t('sf_none')}</td></tr>`;
   $('#sf-titles-t').textContent = t('sf_titles_t', D.season_year);
   const cnt = {}; D.season.filter(e => e.win && e.cat !== 'C' && inSf(e.surf, SF)).forEach(e => { (cnt[e.win] = cnt[e.win] || {n: 0, i: e.win_i, big: 0}).n++; if (['G', 'M', 'F'].includes(e.cat)) cnt[e.win].big++; });
   const tl = Object.entries(cnt).sort((a, b) => b[1].n - a[1].n || b[1].big - a[1].big).slice(0, 8);
@@ -818,7 +825,7 @@ function renderSurface() {
 }
 function renderHomeNext() {
   $('#home-next').innerHTML = (D.cal.events.length ? '' : `<tr><td class="z" style="white-space:normal">${t('cal_none')}</td></tr>`) + D.cal.events.filter(e => e.d >= today).slice(0, 5).map(e =>
-    `<tr><td class="${e.sure ? '' : 'tbc'}">${e.sure ? dfmt(e.d) : monthName(e.d)}</td><td><a class="ql" href="#calendar">${t('tour', e.name)}</a></td><td>${sfChip(e.surf)}</td></tr>`).join('');
+    `<tr><td class="${e.sure ? '' : 'tbc'}">${e.sure ? dfmt(e.d) : monthName(e.d)}</td><td><a class="ql" href="#calendar">${tf(e.name)}</a></td><td>${sfChip(e.surf)}</td></tr>`).join('');
   $('#r-sflinks').innerHTML = t('sf_links') + ' ' + SFS.map(k => `<a href="#surface/${k}">${t(k)}</a>`).join(' · ');
 }
 document.querySelectorAll('[data-cc]').forEach(b => b.onclick = () => { location.hash = '#calendar/' + b.dataset.cc; });
@@ -833,7 +840,7 @@ wrapTables();
 // ------------------------------------------------------------ Seeded contre les bookmakers (affichage seulement)
 const OD = (D.odds && D.odds.events) || [];
 const oName = (i, n) => i == null ? n : plink(i, n);
-const oTour = x => t('tour', /^(ATP|WTA) Finals/i.test(x) ? x.slice(0, 3).toUpperCase() + ' Finals' : x.replace(/^(ATP|WTA)\s+/, '').replace(/\s+-\s+.*$/, ''));
+const oTour = x => { const n = /^(ATP|WTA) Finals/i.test(x) ? x.slice(0, 3).toUpperCase() + ' Finals' : x.replace(/^(ATP|WTA)\s+/, '').replace(/\s+-\s+.*$/, ''); return tf(n); };
 const oWhen = iso => new Date(iso).toLocaleString(L === 'fr' ? 'fr-FR' : 'en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
 const oGap = e => e.ps == null ? null : Math.round(100 * (e.ps - e.pm));
 function oddsRows(list, withTour) {
@@ -879,7 +886,7 @@ function renderPlayer() {
   if (!$('#pl-list').children.length) $('#pl-list').innerHTML = R.map(r => `<option value="${r.name}">`).join('');
   $('#pl-prev').innerHTML = i > 0 ? `◀ ${nr}${i} ${plink(i - 1)}` : '';
   $('#pl-next').innerHTML = i < R.length - 1 ? `${plink(i + 1)} ${nr}${i + 2} ▶` : '';
-  $('#pl-name').textContent = I.name;
+  $('#pl-name').innerHTML = flagH(I.iso) + esc(I.name);
   $('#pl-note').textContent = fmt(I.note);
   const d30 = I.d30 == null ? '' : `<br><span class="meta">${t('pl_d30', `<b class="${I.d30 > 0 ? 'up' : I.d30 < 0 ? 'down' : ''}">${(I.d30 > 0 ? '+' : '') + fmt(I.d30)}</b>`)}</span>`;
   $('#pl-rank').innerHTML = `<a class="ql" href="#rating/note/${I.slug}">Seeded <b>${nr}${I.rank}</b></a>` + (I.inactive ? `<span class="tag">${t('inactive')}</span>` : '') + d30;
@@ -909,9 +916,9 @@ function fillPlayer(I, P) {
     [['pl_all', rc.all], ['hard', rc.hard], ['clay', rc.clay], ['grass', rc.grass], ['indoor', rc.indoor || [0, 0]], ['pl_main', rc.main], ['pl_top10', rc.top10]]
       .map(([k, x], j) => `<tr><td style="white-space:normal">${j === 0 ? '<b>' + t(k) + '</b>' : SFS.includes(k) ? `<a class="ql" href="#surface/${k}">${t(k)}</a>` : t(k)}</td><td class="n">${wl(x)}</td><td class="n${j === 0 ? ' b' : ''}">${wp(x)}</td></tr>`).join('');
   const bw = P.best;
-  $('#pl-best').innerHTML = bw ? t('pl_best_txt', `<b>${plink(bw.opp_i, bw.opp)}</b>`, fmt(bw.opp_note), t('tour', bw.t), t('round', bw.rd), dt(bw.date)) + ` · <b>${bw.score}</b>` : t('pl_nobest');
+  $('#pl-best').innerHTML = bw ? t('pl_best_txt', `<b>${plink(bw.opp_i, bw.opp)}</b>`, fmt(bw.opp_note), tf(bw.t), t('round', bw.rd), dt(bw.date)) + ` · <b>${bw.score}</b>` : t('pl_nobest');
   $('#pl-recent').innerHTML = `<tr><th>${t('h_date')}</th><th>${t('h_tourn')}</th><th>${t('h_rd')}</th><th>${t('h_opp')}</th><th>${t('h_opprt')}</th><th></th><th>${t('h_score')}</th><th>${t('h_dur')}</th><th>${t('h_pts')}</th></tr>` +
-    P.recent.map(m => `<tr><td>${dt(m.date)}</td><td>${t('tour', m.t)}</td><td>${t('round', m.rd)}</td><td>${plink(m.opp_i, m.opp)}</td><td class="n">${fmt(m.opp_note)}</td>
+    P.recent.map(m => `<tr><td>${dt(m.date)}</td><td>${tf(m.t)}</td><td>${t('round', m.rd)}</td><td>${plink(m.opp_i, m.opp)}</td><td class="n">${fmt(m.opp_note)}</td>
     <td class="${m.res === 'W' ? 'up' : 'down'}">${m.res === 'W' ? t('win') : t('loss')}</td><td>${m.score}</td><td class="n">${dur(m.min) || '–'}</td><td class="n">${pct(m.dom)}</td></tr>`).join('');
   $('#pl-dur').innerHTML = (I.m3 || I.m5) ? t('pl_dur', dur(I.m3), I.n3, dur(I.m5), I.n5) : '';
   // courbe 24 mois (les mois sans note fiable sont laissés vides)
@@ -1001,10 +1008,10 @@ function renderCompare(a, b, sf) {
   const last = list[0], lw = winnerIdx(last);
   const ln = s => s.split(' ').slice(-1)[0];
   let h = `<div class="h2hbig">${ln(R[a].name)}<b>${wa} – ${wb}</b>${ln(R[b].name)}</div>
-    <div class="h2hsub">${t('on_surf', t(sf))}${L === 'fr' ? ' :' : ':'} <b>${sa} – ${onS.length - sa}</b> · ${t('last_meet')}${L === 'fr' ? ' :' : ':'} ${t('tour', last[1])} ${last[0].slice(0, 4)} (${t('round', last[2])}), ${t('won', R[lw].name)} ${last[5]}</div>
+    <div class="h2hsub">${t('on_surf', t(sf))}${L === 'fr' ? ' :' : ':'} <b>${sa} – ${onS.length - sa}</b> · ${t('last_meet')}${L === 'fr' ? ' :' : ':'} ${tf(last[1])} ${last[0].slice(0, 4)} (${t('round', last[2])}), ${t('won', R[lw].name)} ${last[5]}</div>
     <table><tr><th>${t('h_date2')}</th><th>${t('h_tourn')}</th><th>${t('h_rd')}</th><th>${t('h_surf')}</th><th>${t('h_winner')}</th><th>${t('h_score')}</th></tr>` +
     list.slice(0, 12).map(m => { const w = winnerIdx(m);
-      return `<tr><td>${monthYear(m[0])}</td><td>${t('tour', m[1])}</td><td>${t('round', m[2])}</td><td><a class="ql" href="#surface/${SURF_KEY[m[3]] || 'hard'}">${t(SURF_KEY[m[3]] || 'hard')}</a></td>
+      return `<tr><td>${monthYear(m[0])}</td><td>${tf(m[1])}</td><td>${t('round', m[2])}</td><td><a class="ql" href="#surface/${SURF_KEY[m[3]] || 'hard'}">${t(SURF_KEY[m[3]] || 'hard')}</a></td>
       <td class="${w === a ? 'wa' : ''}">${ln(R[w].name)}</td><td>${m[5]}</td></tr>`; }).join('') + '</table>' +
     (list.length > 12 ? `<div class="meta" style="margin-top:4px">${t('more', list.length - 12)}</div>` : '');
   $('#ch').innerHTML = h;
@@ -1059,7 +1066,7 @@ function renderRecord() {
   const fav = s => s.replace(/(.*) \(([\d.]+) %\)/, (m, n, v) => `${n} (${pct(parseFloat(v))})`);
   $('#bilan').innerHTML = `<tr><th>${t('h_tourn')}</th><th>${t('h_champ')}</th><th>${t('h_odds')}</th><th>${t('h_ourrk')}</th><th>${t('h_fav')}</th></tr>` +
     D.bilan.map(r => { const [tn, yr] = [r.Tournoi.replace(/ \d{4}$/, ''), r.Tournoi.slice(-4)];
-      return `<tr><td>${t('tour', tn)} ${yr}</td><td><b>${r.Vainqueur}</b></td><td class="n">${pct(parseFloat(r['Proba du vainqueur']))}</td>
+      return `<tr><td>${tf(tn)} ${yr}</td><td><b>${r.Vainqueur}</b></td><td class="n">${pct(parseFloat(r['Proba du vainqueur']))}</td>
       <td>${r['Rang chez Seeded'].replace('favori n°', L === 'fr' ? 'n°' : '#')}</td><td>${fav(r['Favori n°1 de Seeded'])}</td></tr>`; }).join('');
   const lab = {'moins de 5 %': '< 5', '5-15 %': '5–15', '15-30 %': '15–30', '30-50 %': '30–50', '50 % et +': '50+'};
   $('#calib').innerHTML = `<tr><th>${t('h_said')}</th><th>${t('h_exp')}</th><th>${t('h_act')}</th></tr>` +
@@ -1097,13 +1104,13 @@ function renderArchives() {
   $('#arc-rec').innerHTML = h;
   const pn = (i, n) => i == null ? n : plink(i, n), CF = A.cal_favs || [];
   $('#arc-cf').innerHTML = CF.length ? `<table><tr><th>${t('h_tourn')}</th><th>${t('h_ourfav')}</th><th>${t('h_saved')}</th><th>${t('h_winner')}</th><th>${t('h_res')}</th></tr>` +
-    CF.map(f => `<tr><td>${t('tour', f.name)} ${f.d.slice(0, 4)}</td><td><b>${pn(f.fav_i, f.fav)}</b></td><td>${dshort(f.fav_at)}</td><td>${f.win ? pn(f.win_i, f.win) : '–'}</td>` +
+    CF.map(f => `<tr><td>${tf(f.name)} ${f.d.slice(0, 4)}</td><td><b>${pn(f.fav_i, f.fav)}</b></td><td>${dshort(f.fav_at)}</td><td>${f.win ? pn(f.win_i, f.win) : '–'}</td>` +
       `<td style="text-align:center">${!f.win ? `<span class="meta" style="margin:0">${t('arc_pend')}</span>` : f.win === f.fav ? '<span class="ok">✓</span>' : '<span class="ko">✗</span>'}</td></tr>`).join('') + '</table>'
     : `<p class="meta" style="margin:0">${t('arc_cf_none')}</p>`;
   $('#arc-t').innerHTML = A.tours.length ? A.tours.map(x => {
     const nm = (L === 'fr' ? x.name_fr : x.name), b0 = x.snaps[0];
     const wp = x.winner ? x.snaps.find(s => s.stage === 'before') : null;
-    return `<div class="arc-t"><h3>${nm}${x.demo ? ` <span class="tag demo">${t('arc_demo_tag')}</span>` : ''} ${sfChip({h: 'H', c: 'CL', g: 'G', i: 'IH'}[x.surf[0]] || 'H')}</h3>
+    return `<div class="arc-t"><h3>${tf(x.name, nm)}${x.demo ? ` <span class="tag demo">${t('arc_demo_tag')}</span>` : ''} ${sfChip({h: 'H', c: 'CL', g: 'G', i: 'IH'}[x.surf[0]] || 'H')}</h3>
       <p>${x.winner ? t('arc_win', pn(x.wi, x.winner), x.w_rank, wp && wp.wp != null ? pct(wp.wp, 1) : '') : t('arc_live')}</p>
       <table><tr><th>${t('h_stage')}</th>${x.winner ? `<th>${t('h_wchances', last(x.winner))}</th>` : ''}<th>${t('h_ourfav')}</th>${x.demo ? '' : `<th>${t('h_saved')}</th>`}</tr>` +
       x.snaps.map(s => `<tr><td>${t('arc_stage', s.stage)}</td>` + (x.winner ? `<td class="n b">${s.wp == null ? '–' : pct(s.wp, 1)}</td>` : '') +
@@ -1115,7 +1122,7 @@ function renderArchives() {
     M.slice(0, AN).map(m => { const fa = m.pa >= .5, pf = fa ? m.pa : 1 - m.pa, fn = fa ? pn(m.ai, m.a) : pn(m.bi, m.b), on = fa ? pn(m.bi, m.b) : pn(m.ai, m.a);
       const res = !m.w ? `<span class="meta" style="margin:0">${t('arc_pend')}</span>` : ((m.w === 'a') === fa ? '<span class="ok">✓</span>' : '<span class="ko">✗</span>');
       return `<tr><td><b>${fn}</b> – ${on}</td><td class="n">${pct(100 * pf, 0)}</td><td style="text-align:center">${res}</td><td>${m.rd ? t('round', m.rd) : '–'}</td>
-        <td>${t('tour', m.t.replace(/ \d{4}$/, ''))}${/\d{4}$/.test(m.t) ? ' ' + m.t.slice(-4) : ''}</td><td>${m.demo ? '–' : dshort(m.at)}</td></tr>`; }).join('');
+        <td>${tf(m.t.replace(/ \d{4}$/, ''))}${/\d{4}$/.test(m.t) ? ' ' + m.t.slice(-4) : ''}</td><td>${m.demo ? '–' : dshort(m.at)}</td></tr>`; }).join('');
   $('#arc-more').innerHTML = `<div class="meta" style="margin:0 0 6px">${t('arc_leg')}</div>` + (M.length > AN ? `<button class="btn" id="arc-more-b">${t('arc_more', Math.min(60, M.length - AN))}</button>` : '');
   if (M.length > AN) $('#arc-more-b').onclick = () => { AN += 60; renderArchives(); };
 }
@@ -1433,12 +1440,20 @@ import os
 _sb_url, _sb_key = os.environ.get("SUPABASE_URL", "").rstrip("/"), os.environ.get("SUPABASE_PUBLISHABLE_KEY", "")
 SUPABASE_JS = json.dumps({"url": _sb_url, "key": _sb_key}) if (_sb_url and _sb_key.startswith("sb_publishable_")) else "null"
 
+import flags
+def flag_css(d):
+    """Point 1 : feuille de style des drapeaux, réduite aux pays présents dans les données de la page."""
+    used = {r.get("iso") for r in d.get("ranking", [])} | set((d.get("tflags") or {}).values())
+    used |= {e.get("iso") for e in (d.get("cal") or {}).get("ch", []) if isinstance(e, dict)}
+    return "\n".join(l for l in flags.css().split("\n") if not l.startswith(".fl-") or l[4:l.index("{")] in used)
+
 def page(data_obj, facts, tour, circ="atp", files=True):
     h = (HTML.replace("__FAV__", logo.favicon_links(files, circ)).replace("__LOGO__", logo.icon(bg=None)).replace("__LOGO_SVG__", json.dumps(logo.icon(size=128))).replace("__SUPABASE__", SUPABASE_JS)
              .replace("__FB__", FEEDBACK_FORM).replace("__M_CSS__", methodo.CSS).replace("__M_EN__", methodo.render("en", facts, circ))
              .replace("__M_FR__", methodo.render("fr", facts, circ)).replace("__CIRCUIT__", circ)
              .replace("__TCSS__", T_CSS).replace("__TJS__", T_JS).replace("__FACTS__", json.dumps(facts))
-             .replace("__TOUR__", tour).replace("__DATA__", json.dumps(data_obj)))
+             .replace("__TOUR__", tour).replace("__DATA__", json.dumps(data_obj))
+             .replace("__FLAGS_CSS__", flag_css(data_obj)))
     if circ == "wta":
         h = h.replace("<title>Seeded — tennis by the numbers</title>", "<title>Seeded WTA — tennis by the numbers</title>")
         for a, b in WTA_THEME.items():
