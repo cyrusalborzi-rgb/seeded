@@ -58,6 +58,7 @@ if "--download" in sys.argv:
     step("1b. Cotes du marché (affichage seulement, jamais utilisées par le modèle)", ["fetch_odds.py"])
     step("1b. Cotes WTA (si les dernières ont plus de 12 h, quota partagé)", ["fetch_odds.py", "--wta", "--if-older", "12"])
     step("1c. Classement officiel ATP/WTA (Matchstat, 1 relevé par jour)", ["fetch_rankings.py", "--if-older", "6"])
+    step("1d. Dates exactes des matchs (Matchstat, tournois récents + rattrapage 12 mois, quota gratuit)", ["fetch_match_dates.py"])
 step("2. Backtest (chiffres de précision)", ["backtest.py"])
 step("2. Backtest WTA", ["backtest.py", "--wta"])
 for t in json.loads((TOURNAMENTS / "tournaments.json").read_text()):
