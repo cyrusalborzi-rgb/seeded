@@ -485,7 +485,7 @@ const T = {
   ev_note: 'Finals since 1990, from the same match data as the rest of the site. A tournament that changed city, surface or category keeps its name here (the Surface column shows it).',
   fi_t: 'Player profile', fi_born: 'Born', fi_bday: 'Happy birthday! 🎂', fi_ctry: 'Country', fi_res: 'Lives in', fi_body: 'Height / weight', fi_plays: 'Plays',
   fi_coach: 'Coach', fi_pro: 'Turned pro', fi_best: 'Career-high ranking', fi_titles: 'Titles', fi_car: 'Career record', fi_age: a => `${a} years old`,
-  fi_best_v: (r, d) => `#${r} <span class="meta" style="margin:0">(reached by ${d} at the latest)</span>`, fi_car_v: (w, l) => `${w}–${l} <span class="meta" style="margin:0">(main tour since 1990)</span>`,
+  fi_best_v: (r, d) => `#${r} <span class="meta" style="margin:0">(first reached in ${d})</span>`, fi_car_v: (w, l) => `${w}–${l} <span class="meta" style="margin:0">(main tour since 1990)</span>`,
   fi_src: has => 'Ranking, titles and record: our match data (since 1990).' + (has ? ' Profile: Matchstat.' : ' Full profile (date of birth, backhand, coach…) coming in the next few days.'),
   fi_plays_v: p => p, fi_r: 'Right-handed', fi_l: 'Left-handed',
   pal_t: 'Career titles', pal_tab_w: n => `Titles (${n})`, pal_tab_l: n => `Finals lost (${n})`, pal_tab_c: n => `Challenger titles (${n})`,
@@ -640,7 +640,7 @@ const T = {
   ev_note: 'Finales depuis 1990, avec les mêmes données de matchs que le reste du site. Un tournoi qui a changé de ville, de surface ou de catégorie garde ici son nom (la colonne Surface le montre).',
   fi_t: 'Fiche du joueur', fi_born: 'Naissance', fi_bday: 'Joyeux anniversaire ! 🎂', fi_ctry: 'Pays', fi_res: 'Résidence', fi_body: 'Taille / poids', fi_plays: 'Jeu',
   fi_coach: 'Entraîneur', fi_pro: 'Pro depuis', fi_best: 'Meilleur classement', fi_titles: 'Titres', fi_car: 'Bilan en carrière', fi_age: a => `${a} ans`,
-  fi_best_v: (r, d) => `n°${r} <span class="meta" style="margin:0">(atteint au plus tard le ${d})</span>`, fi_car_v: (w, l) => `${w}-${l} <span class="meta" style="margin:0">(circuit principal depuis 1990)</span>`,
+  fi_best_v: (r, d) => `n°${r} <span class="meta" style="margin:0">(atteint pour la première fois en ${d})</span>`, fi_car_v: (w, l) => `${w}-${l} <span class="meta" style="margin:0">(circuit principal depuis 1990)</span>`,
   fi_src: has => 'Classement, titres et bilan : nos données de matchs (depuis 1990).' + (has ? ' Fiche : Matchstat.' : ' Fiche complète (date de naissance, revers, entraîneur…) en cours de récupération, elle arrive dans les prochains jours.'),
   fi_plays_v: p => p.replace(/Right-Handed/i, 'droitier').replace(/Left-Handed/i, 'gaucher').replace(/Two-Handed Backhand/i, 'revers à deux mains').replace(/One-Handed Backhand/i, 'revers à une main'),
   fi_r: 'Droitier', fi_l: 'Gaucher',
@@ -1020,7 +1020,7 @@ function renderFiche(I, P) {
   if (f.plays) { const pv = t('fi_plays_v', f.plays); rows.push([t('fi_plays'), esc(pv[0].toUpperCase() + pv.slice(1))]); } else if (b.hand) rows.push([t('fi_plays'), t(b.hand === 'L' ? 'fi_l' : 'fi_r')]);
   if (f.coach) rows.push([t('fi_coach'), esc(f.coach)]);
   if (f.turned_pro) rows.push([t('fi_pro'), esc(f.turned_pro)]);
-  if (f.best) rows.push([t('fi_best'), t('fi_best_v', f.best, dLong(f.best_d))]);
+  if (f.best) rows.push([t('fi_best'), t('fi_best_v', f.best, new Date(f.best_d + 'T12:00:00').toLocaleDateString(L === 'fr' ? 'fr-FR' : 'en-GB', {month: 'long', year: 'numeric'}))]);
   const nt = (P.pal || []).filter(x => x[7] && x[2] !== 'C').length; rows.push([t('fi_titles'), `<a class="ql" href="javascript:void 0" onclick="document.getElementById('pl-pal-box').scrollIntoView({behavior:'smooth'})">${nt}</a>`]);
   if (f.car) rows.push([t('fi_car'), t('fi_car_v', f.car[0], f.car[1])]);
   $('#pl-fiche').innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
