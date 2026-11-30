@@ -168,7 +168,7 @@ calib = pd.read_csv(OUT / f"calibration_titres{SUF}.csv")
 # ---- comparateur : face-à-face (tous niveaux, abandons compris, forfaits exclus) + forme récente
 idx = {pid: i for i, pid in enumerate(top.id)}
 RAWCOLS = {"tourney_id", "tourney_name", "tourney_level", "surface", "indoor", "tourney_date", "round", "winner_id", "loser_id", "score",
-           "winner_age", "winner_hand", "winner_ht", "loser_age", "loser_hand", "loser_ht", "winner_name", "loser_name", "winner_ioc", "loser_ioc"}
+           "winner_age", "winner_hand", "winner_ht", "loser_age", "loser_hand", "loser_ht", "winner_name", "loser_name", "winner_ioc", "loser_ioc", "winner_rank", "loser_rank"}
 frames = []
 for y in range(1990, YEAR + 1):
     for f in RAW_FILES(y):
@@ -279,6 +279,26 @@ for pid, g in bio_rows.groupby("id"):
     ht = g.ht.dropna()
     bio[pid] = {"age": None if age is None else int(age), "hand": hand.iloc[-1] if len(hand) and hand.iloc[-1] in ("R", "L") else None,
                 "ht": int(ht.iloc[-1]) if len(ht) else None}
+# ---- point 20 : fiche complète — meilleur classement et bilan en carrière (nos données, depuis 1990) + fiche Matchstat
+_rk = pd.concat([allm_all[["tourney_date", "winner_id", "winner_rank"]].set_axis(["d", "id", "rk"], axis=1),
+                 allm_all[["tourney_date", "loser_id", "loser_rank"]].set_axis(["d", "id", "rk"], axis=1)])
+_rk = _rk[_rk.id.isin(idx)].dropna(subset=["rk"]).sort_values(["rk", "d"])
+BEST = {pid: (int(g.rk.iloc[0]), str(int(g.d.iloc[0]))) for pid, g in _rk.groupby("id")}
+_car = allm[(allm.tourney_level.astype(str) != "C") & ~allm["round"].astype(str).str.startswith("Q")]
+CAREER = {pid: [int((_car.winner_id == pid).sum()), int((_car.loser_id == pid).sum())] for pid in idx}
+try:
+    _pf = json.loads((DATA / f"ms_profiles_{TOUR}.json").read_text())
+except (OSError, ValueError):
+    _pf = {}
+PROF = {_n(k): v for k, v in _pf.items() if "error" not in v}
+print("fiches joueurs :", sum(1 for r in top.itertuples(index=False) if _n(r.name) in PROF), "fiches Matchstat sur", len(top))
+def _fiche(r):
+    p = PROF.get(_n(r.name), {})
+    b, f = BEST.get(r.id), {k: p.get(k) for k in ("birthday", "birthplace", "residence", "plays", "coach", "turned_pro", "weight", "height") if p.get(k)}
+    if b:
+        f["best"], f["best_d"] = b[0], f"{b[1][:4]}-{b[1][4:6]}-{b[1][6:8]}"
+    f["car"] = CAREER.get(r.id)
+    return f
 mlabels = [date.fromordinal(d).strftime("%b %y") for d in month_marks]
 SURFS = ["Hard", "Clay", "Grass"]
 players = []
@@ -291,7 +311,7 @@ for r in top.itertuples(index=False):
     fmt_m = lambda x: {**{k: v for k, v in x.items() if k not in ("day", "dday", "est", "opp_id", "lvl", "src", "bo", "in")}, "date": date.fromordinal(x["dday"]).strftime("%d %b %y"), **({"e": 1} if x["est"] else {}), "opp_iso": PISO.get(x["opp_id"]),
                        "opp_i": idx.get(x["opp_id"])}
     players.append({
-        "id": r.id, "bio": bio.get(r.id, {}),
+        "id": r.id, "bio": bio.get(r.id, {}), "fiche": _fiche(r),
         "history": [[lb, mm.get(r.id)] for lb, mm in zip(mlabels, monthly)] + [["Now", r.note]],
         "record": {"all": wl(pm), **{s.lower(): wl([x for x in pm if x["surf"] == s]) for s in SURFS}, "indoor": wl([x for x in pm if x["in"]]),
                    "top10": wl([x for x in pm if x["opp_atp"] and x["opp_atp"] <= 10]),

@@ -18,7 +18,10 @@ from paths import DATA
 
 HOST = "tennis-api-atp-wta-itf.p.rapidapi.com"
 KEY = os.environ.get("MATCHSTAT_KEY", "").strip()
-MAX_CALLS = 40          # par passage
+MAX_CALLS = 42          # par passage (fiches joueurs + dates des matchs)
+PROFILE_MAX = 12        # point 20 : fiches joueurs relevées par passage (le reste du quota va aux dates des matchs)
+PROFILE_TOP = {"atp": 300, "wta": 150}   # fiches des joueurs/joueuses du classement officiel jusqu'à ce rang
+PROFILE_DAYS = 90       # une fiche est relevée à nouveau après 90 jours (entraîneur, poids… peuvent changer)
 RESERVE = 6             # appels gardés pour le classement du lendemain et les relances
 WINDOW = 380            # jours de rattrapage (pages joueurs = 12 mois)
 LIVE_DAYS = 18          # un tournoi commencé il y a moins de 18 jours peut encore avoir des matchs : relevé chaque nuit
@@ -53,6 +56,54 @@ def keep(tour, ev):
     return (ev.get("rankId") or 0) >= (1 if tour == "atp" else 2) or "grand slam" in tier or "finals" in tier
 
 
+def _prof(d):
+    """Garde seulement les champs utiles de la fiche Matchstat."""
+    d = d.get("data") or d
+    inf = d.get("information") or {}
+    return {"id": d.get("id"), "birthday": str(d.get("birthday") or "")[:10] or None, "turned_pro": inf.get("turnedPro"),
+            "weight": inf.get("weight"), "height": inf.get("height") or d.get("height"), "birthplace": inf.get("birthplace"),
+            "residence": inf.get("residence"), "plays": inf.get("plays"), "coach": inf.get("coach") or d.get("coach")}
+
+
+def profiles(today, now):
+    """Point 20 : fiches joueurs (date de naissance, jeu, entraîneur, pro depuis…), du n°1 vers le bas, PROFILE_MAX par passage."""
+    import urllib.parse
+    todo = []
+    st = {}
+    for tour in ("atp", "wta"):
+        f = DATA / f"ms_profiles_{tour}.json"
+        st[tour] = json.loads(f.read_text()) if f.exists() else {}
+        try:
+            rows = json.loads((DATA / f"rankings_{tour}.json").read_text())["rows"]
+        except (OSError, ValueError, KeyError):
+            continue
+        for x in rows:
+            if x["pos"] > PROFILE_TOP[tour]:
+                continue
+            p = st[tour].get(x["name"])
+            if not p or (today - date.fromisoformat(p["fetched"][:10])).days >= PROFILE_DAYS:
+                todo.append((x["pos"], tour, x))
+    todo.sort(key=lambda t: (t[0], t[1]))
+    got = 0
+    for _, tour, x in todo:
+        if got >= PROFILE_MAX or not can_call():
+            break
+        key = x.get("id") or urllib.parse.quote(x["name"])
+        try:
+            body = get(f"/tennis/v2/{tour}/player/profile/{key}")
+            st[tour][x["name"]] = {"fetched": now, **_prof(body)}
+        except urllib.error.HTTPError as e:              # nom partagé par plusieurs joueurs, joueur inconnu… : on note et on passe
+            st[tour][x["name"]] = {"fetched": now, "error": e.code}
+        except (urllib.error.URLError, ValueError, TimeoutError) as e:
+            print(f"fiche {x['name']} : échec ({e})"); continue
+        got += 1
+    for tour in ("atp", "wta"):
+        if st.get(tour) is not None:
+            (DATA / f"ms_profiles_{tour}.json").write_text(json.dumps(st[tour], ensure_ascii=False))
+    n = {t: sum(1 for v in st.get(t, {}).values() if "error" not in v) for t in ("atp", "wta")}
+    print(f"fiches joueurs : {got} relevée(s) · en cache ATP {n['atp']}, WTA {n['wta']} · reste {max(0, len(todo) - got)}")
+
+
 def main():
     if not KEY:
         print("dates des matchs : pas de clé MATCHSTAT_KEY → ignoré"); return
@@ -68,6 +119,7 @@ def main():
         print(f"dates des matchs : quota du jour presque épuisé ({left} appels restants) → rien à faire"); return
     today = date.today()
     now = datetime.now(timezone.utc).isoformat(timespec="minutes")
+    profiles(today, now)
     files, states, todo = {}, {}, []
     for tour in ("atp", "wta"):
         f = files[tour] = DATA / f"match_dates_{tour}.json"

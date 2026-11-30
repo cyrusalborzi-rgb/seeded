@@ -33,7 +33,7 @@ def main():
             with urllib.request.urlopen(req, timeout=30) as r:
                 left = r.headers.get("X-RateLimit-Requests-Remaining")
                 body = json.loads(r.read().decode("utf-8"))
-            rows = [{"pos": int(x["position"]), "pts": x.get("point"), "name": x["player"]["name"],
+            rows = [{"pos": int(x["position"]), "pts": x.get("point"), "name": x["player"]["name"], "id": x["player"].get("id"),
                      "ioc": x["player"].get("countryAcr") or (x["player"].get("country") or {}).get("acronym")}
                     for x in body.get("data", []) if x.get("position") and x.get("player")]
             if len(rows) < 100:

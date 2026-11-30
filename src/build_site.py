@@ -90,6 +90,7 @@ __FLAGS_CSS__
 .card .k{font-size:11px;color:#777;text-transform:uppercase;letter-spacing:.5px}
 .card .v{font-size:22px;font-weight:bold;color:#1d3557;margin:3px 0}
 .big{font-size:40px;font-weight:bold;color:#1d3557;line-height:1}
+table.fiche{width:100%} table.fiche td{border:0;padding:3px 6px 3px 0;vertical-align:top;white-space:normal !important} table.fiche td:first-child{color:#666;white-space:nowrap !important;width:1%} table.fiche tr{border-bottom:1px solid #f0f0f0}
 .na-row{margin:0 0 6px} .na-row select{max-width:46%} .na-teams{display:flex;gap:10px;margin:6px 0} .na-teams>div{flex:1;border:1px solid #ddd;padding:6px 8px;font-size:13px}
 .na-teams select{width:100%;margin:2px 0;font-size:12px} .na-tie{border-top:1px solid #eee;padding:6px 0} .na-tie:first-child{border-top:0}
 .pbar{display:flex;height:34px;border:1px solid #999;margin:10px 0;font-weight:bold;color:#fff}
@@ -252,6 +253,7 @@ __TCSS__
       <div class="meta" id="pl-pal-note" style="margin-top:6px"></div></div></div>
   </div><div>
     <div class="box"><div class="boxin" style="text-align:center"><a id="pl-cmp" class="btn" style="display:inline-block"></a> <button class="btn shb" data-share="player" data-i="sh_btn"></button></div></div>
+    <div class="box" id="pl-fiche-box"><h2 data-i="fi_t"></h2><div class="boxin"><table id="pl-fiche" class="fiche"></table><div class="meta" id="pl-fiche-src" style="margin-top:6px"></div></div></div>
     <div class="box"><h2 data-i="pl_surf_t"></h2><div class="boxin"><table id="pl-rec"></table><div class="meta" id="pl-dur" style="margin-top:6px"></div></div></div>
     <div class="box"><h2 data-i="pl_best"></h2><div class="boxin" id="pl-best" style="line-height:1.6"></div></div>
     <div class="ad mr" data-i="ad_mr"></div>
@@ -481,6 +483,11 @@ const T = {
   ev_meta: d => `${CALY} edition: ${d}`, ev_since: y => `since ${y}`, ev_tie: n => `${n} players tied`, ev_none2: 'Nobody has won it twice since 1990.',
   ev_none: 'No history for this tournament in our data yet.', ev_last: (y, s) => `${y} · final: ${s}`, ev_link: 'History of the tournament',
   ev_note: 'Finals since 1990, from the same match data as the rest of the site. A tournament that changed city, surface or category keeps its name here (the Surface column shows it).',
+  fi_t: 'Player profile', fi_born: 'Born', fi_bday: 'Happy birthday! 🎂', fi_ctry: 'Country', fi_res: 'Lives in', fi_body: 'Height / weight', fi_plays: 'Plays',
+  fi_coach: 'Coach', fi_pro: 'Turned pro', fi_best: 'Career-high ranking', fi_titles: 'Titles', fi_car: 'Career record', fi_age: a => `${a} years old`,
+  fi_best_v: (r, d) => `#${r} <span class="meta" style="margin:0">(reached by ${d} at the latest)</span>`, fi_car_v: (w, l) => `${w}–${l} <span class="meta" style="margin:0">(main tour since 1990)</span>`,
+  fi_src: has => 'Ranking, titles and record: our match data (since 1990).' + (has ? ' Profile: Matchstat.' : ' Full profile (date of birth, backhand, coach…) coming in the next few days.'),
+  fi_plays_v: p => p, fi_r: 'Right-handed', fi_l: 'Left-handed',
   pal_t: 'Career titles', pal_tab_w: n => `Titles (${n})`, pal_tab_l: n => `Finals lost (${n})`, pal_tab_c: n => `Challenger titles (${n})`,
   pal_none: 'No title yet.', pal_none_l: 'No final lost.', pal_more: n => `Show all (${n})`, pal_less: 'Show less',
   h_year: 'Year', h_fin_w: 'Final against', h_fin_l: 'Lost to', carpet: 'Carpet',
@@ -631,6 +638,12 @@ const T = {
   ev_meta: d => `Édition ${CALY} : ${d}`, ev_since: y => `depuis ${y}`, ev_tie: n => `${n} ex æquo`, ev_none2: 'Personne ne l\'a gagné deux fois depuis 1990.',
   ev_none: 'Pas encore d\'historique pour ce tournoi dans nos données.', ev_last: (y, s) => `${y} · finale : ${s}`, ev_link: 'Historique du tournoi',
   ev_note: 'Finales depuis 1990, avec les mêmes données de matchs que le reste du site. Un tournoi qui a changé de ville, de surface ou de catégorie garde ici son nom (la colonne Surface le montre).',
+  fi_t: 'Fiche du joueur', fi_born: 'Naissance', fi_bday: 'Joyeux anniversaire ! 🎂', fi_ctry: 'Pays', fi_res: 'Résidence', fi_body: 'Taille / poids', fi_plays: 'Jeu',
+  fi_coach: 'Entraîneur', fi_pro: 'Pro depuis', fi_best: 'Meilleur classement', fi_titles: 'Titres', fi_car: 'Bilan en carrière', fi_age: a => `${a} ans`,
+  fi_best_v: (r, d) => `n°${r} <span class="meta" style="margin:0">(atteint au plus tard le ${d})</span>`, fi_car_v: (w, l) => `${w}-${l} <span class="meta" style="margin:0">(circuit principal depuis 1990)</span>`,
+  fi_src: has => 'Classement, titres et bilan : nos données de matchs (depuis 1990).' + (has ? ' Fiche : Matchstat.' : ' Fiche complète (date de naissance, revers, entraîneur…) en cours de récupération, elle arrive dans les prochains jours.'),
+  fi_plays_v: p => p.replace(/Right-Handed/i, 'droitier').replace(/Left-Handed/i, 'gaucher').replace(/Two-Handed Backhand/i, 'revers à deux mains').replace(/One-Handed Backhand/i, 'revers à une main'),
+  fi_r: 'Droitier', fi_l: 'Gaucher',
   pal_t: 'Palmarès', pal_tab_w: n => `Titres (${n})`, pal_tab_l: n => `Finales perdues (${n})`, pal_tab_c: n => `Titres Challenger (${n})`,
   pal_none: 'Aucun titre pour l\'instant.', pal_none_l: 'Aucune finale perdue.', pal_more: n => `Tout afficher (${n})`, pal_less: 'Réduire',
   h_year: 'Année', h_fin_w: 'Finale contre', h_fin_l: 'Battu par', carpet: 'Moquette',
@@ -990,9 +1003,28 @@ function renderPlayer() {
     `<tr><td><a class="ql" href="${rHash(v, 'note')}/${I.slug}">${t('v_' + v)}</a></td><td class="n b">${pct(skv(I, v, 'note'))}</td><td class="n meta" style="margin:0"><a class="ql" href="${rHash(v, 'note')}/${I.slug}">${nr}${skRank(I, v, 'note')}</a></td></tr>`).join('');
   $('#pl-skn').innerHTML = !I.sk || !I.sk.all ? t('sk_none') : t('sk_pl_note');
   $('#pl-cmp').textContent = t('pl_cmp'); $('#pl-cmp').href = `#predictor/${I.slug}`;
-  ['#pl-wl', '#pl-wls', '#pl-recent', '#pl-rec', '#pl-dur', '#pl-best', '#pl-chart', '#pl-pal-sum', '#pl-pal-tabs', '#pl-pal', '#pl-pal-more', '#pl-pal-note'].forEach(s => $(s).innerHTML = '');
+  ['#pl-wl', '#pl-wls', '#pl-recent', '#pl-rec', '#pl-dur', '#pl-best', '#pl-chart', '#pl-pal-sum', '#pl-pal-tabs', '#pl-pal', '#pl-pal-more', '#pl-pal-note', '#pl-fiche', '#pl-fiche-src'].forEach(s => $(s).innerHTML = '');
   $('#pl-meta').textContent = I.ioc;
   playerData(i, P => fillPlayer(I, P));
+}
+// point 20 : fiche complète du joueur
+const dLong = iso => new Date(iso + 'T12:00:00').toLocaleDateString(L === 'fr' ? 'fr-FR' : 'en-GB', {day: 'numeric', month: 'long', year: 'numeric'});
+function renderFiche(I, P) {
+  const f = P.fiche || {}, b = P.bio || {}, rows = [], today = new Date().toISOString().slice(5, 10);
+  if (f.birthday) { const age = Math.floor((Date.now() - new Date(f.birthday + 'T12:00:00')) / 31557600000);
+    rows.push([t('fi_born'), `${dLong(f.birthday)} (${t('fi_age', age)})${f.birthplace ? ', ' + esc(f.birthplace) : ''}` + (f.birthday.slice(5) === today ? ` <b>${t('fi_bday')}</b>` : '')]); }
+  else if (b.age) rows.push([t('fi_born'), t('fi_age', b.age)]);
+  rows.push([t('fi_ctry'), `${flagH(I.iso)}${I.iso ? ctryName(I.iso) : I.ioc}`]);
+  if (f.residence) rows.push([t('fi_res'), esc(f.residence)]);
+  const ht = f.height || b.ht; if (ht || f.weight) rows.push([t('fi_body'), [ht && num((ht / 100).toFixed(2)) + ' m', f.weight && f.weight + ' kg'].filter(Boolean).join(' · ')]);
+  if (f.plays) { const pv = t('fi_plays_v', f.plays); rows.push([t('fi_plays'), esc(pv[0].toUpperCase() + pv.slice(1))]); } else if (b.hand) rows.push([t('fi_plays'), t(b.hand === 'L' ? 'fi_l' : 'fi_r')]);
+  if (f.coach) rows.push([t('fi_coach'), esc(f.coach)]);
+  if (f.turned_pro) rows.push([t('fi_pro'), esc(f.turned_pro)]);
+  if (f.best) rows.push([t('fi_best'), t('fi_best_v', f.best, dLong(f.best_d))]);
+  const nt = (P.pal || []).filter(x => x[7] && x[2] !== 'C').length; rows.push([t('fi_titles'), `<a class="ql" href="javascript:void 0" onclick="document.getElementById('pl-pal-box').scrollIntoView({behavior:'smooth'})">${nt}</a>`]);
+  if (f.car) rows.push([t('fi_car'), t('fi_car_v', f.car[0], f.car[1])]);
+  $('#pl-fiche').innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+  $('#pl-fiche-src').textContent = t('fi_src', !!f.birthday || !!f.plays);
 }
 // point 10 : palmarès (finales depuis 1990 : [date, tournoi, catégorie, surface, adversaire, index adversaire, score, gagnée])
 const CIRC = D.circuit === 'wta' ? 'WTA' : 'ATP';
@@ -1148,6 +1180,7 @@ function fillPlayer(I, P) {
     <td class="${m.res === 'W' ? 'up' : 'down'}">${m.res === 'W' ? t('win') : t('loss')}</td><td>${m.score}</td><td class="n">${dur(m.min) || '–'}</td><td class="n">${pct(m.dom)}</td></tr>`).join('');
   $('#pl-dur').innerHTML = (I.m3 || I.m5) ? t('pl_dur', dur(I.m3), I.n3, dur(I.m5), I.n5) : '';
   renderPal(P.pal || []);
+  renderFiche(I, P);
   // courbe 24 mois (les mois sans note fiable sont laissés vides)
   const mob = window.innerWidth < 760, h = P.history, W = mob ? 400 : 820, H = mob ? 210 : 190, Lm = 34, B = 25, Tm = 14;
   $('#pl-chart').setAttribute('viewBox', `0 0 ${W} ${H}`);
