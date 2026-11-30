@@ -493,6 +493,38 @@ for e in CAL["events"] + CAL["ch"]:
     cal_favs.append({k2: e[k2] for k2 in ("d", "name", "cat", "surf", "fav", "fav_i", "fav_at", "win", "win_i")})
 print("favoris du calendrier :", len(cal_favs), "(dont", _new, "nouveau(x))", "— date simulée " + _sim_day if _sim_day else "")
 
+# ---- point 18 : Coupe Davis / Billie Jean King Cup
+# (1) les 3 étapes 2027 dans le calendrier (dates officielles pas encore publiées : « à confirmer », sur le modèle de 2026)
+TEAM_EV = ([("2027-02-01", "Davis Cup — Qualifiers, 1st round", "Coupe Davis — qualifications, 1er tour"),
+            ("2027-09-13", "Davis Cup — Qualifiers, 2nd round", "Coupe Davis — qualifications, 2e tour"),
+            ("2027-11-22", "Davis Cup — Final 8 (Bologna)", "Coupe Davis — Final 8 (Bologne)")] if TOUR != "wta" else
+           [("2027-04-05", "Billie Jean King Cup — Qualifiers", "Billie Jean King Cup — qualifications"),
+            ("2027-09-20", "Billie Jean King Cup — Finals (Shenzhen)", "Billie Jean King Cup — Finals (Shenzhen)"),
+            ("2027-11-15", "Billie Jean King Cup — Play-offs", "Billie Jean King Cup — play-offs")])
+for d_, n_, f_ in TEAM_EV:
+    CAL["events"].append({"d": d_, "name": n_, "fr": f_, "cat": "T", "surf": "", "sure": False, "team": 1})
+CAL["events"].sort(key=lambda e: e["d"])
+# (2) rencontres des 12 derniers mois (simples seulement : la source n'a pas les doubles), pays déduits des joueurs
+_tm = allm_all[(allm_all.tourney_level.astype(str) == "D")].copy()
+_tm["day"] = pd.to_datetime(_tm.tourney_date.astype(str), format="%Y%m%d", errors="coerce")
+_tm = _tm[_tm.day >= pd.Timestamp(date.fromordinal(today)) - pd.Timedelta(days=380)].sort_values("tourney_date")
+ties, _tg = [], {}
+for r in _tm.itertuples(index=False):                      # une rencontre = un tournoi « D » + une paire de pays
+    wi, li = PISO.get(r.winner_id), PISO.get(r.loser_id)
+    if "W/O" in str(r.score) or not wi or not li or wi == li:
+        continue
+    t_ = _tg.setdefault((r.tourney_name, tuple(sorted((wi, li)))), {"n": str(r.tourney_name), "d": str(r.tourney_date), "s": "" if pd.isna(r.surface) else str(r.surface), "cw": {}, "r": []})
+    t_["d"] = min(t_["d"], str(r.tourney_date))
+    t_["cw"][wi] = t_["cw"].get(wi, 0) + 1; t_["cw"].setdefault(li, 0)
+    t_["r"].append([str(r.winner_name), idx.get(r.winner_id), wi, str(r.loser_name), idx.get(r.loser_id), li, str(r.score)])
+for (tn, pair), t_ in _tg.items():
+    if not any(x[1] is not None or x[4] is not None for x in t_["r"]):       # au moins un joueur du classement Seeded
+        continue
+    c = sorted(pair, key=lambda k: -t_["cw"][k])
+    ties.append({"n": t_["n"], "d": f"{t_['d'][:4]}-{t_['d'][4:6]}-{t_['d'][6:8]}", "c": c, "w": [t_["cw"][k] for k in c], "s": t_["s"], "r": t_["r"]})
+ties.sort(key=lambda t: t["d"], reverse=True)
+print("Coupe Davis / BJK Cup :", len(ties), "rencontres sur 12 mois,", sum(len(t["r"]) for t in ties), "simples")
+
 # ---- point 16 : archives publiques des prédictions
 # Vraies archives (state/archive*.json, écrites par tournoi.py avant chaque match / tour) + matchs du bilan contre
 # le marché (notre proba enregistrée avant le match ; la proba du marché n'est pas reprise ici).
@@ -552,7 +584,7 @@ out = {"date": date.fromordinal(today).strftime("%d %b %Y"), "live": live, "fres
        "next": {"en": nxt["next"]["en"], "fr": nxt["next"]["fr"]} if nxt else None,
        "ranking": [{**r_, "ioc": flags.fix_ioc(r_["name"], r_.get("ioc")), "sk": _skrow(r_["id"]), "iso": flags.iso_player(flags.fix_ioc(r_["name"], r_.get("ioc")))} for r_ in json.loads(top.to_json(orient="records"))],
        "tflags": flags.TOURNEYS, "pal_isos": sorted(i for i in pal_isos | {i for v in EVH.values() for x in v for i in (x[3], x[6], x[10])} if i),
-       "evh": EVH, "evk": {k: 1 for k in EVH},   # point 10 : drapeaux des tournois du palmarès              # point 1 : nom de tournoi → pays (drapeaux)
+       "evh": EVH, "evk": {k: 1 for k in EVH}, "ties": ties,   # point 10 : drapeaux des tournois du palmarès              # point 1 : nom de tournoi → pays (drapeaux)
        "circuit": TOUR, "players": players, "season": season, "season_year": YEAR, "cal": CAL, "odds": odds_out, "odds_record": odds_record, "archive": archive_out,
        "ao": json.loads(ao.to_json(orient="records")),
        "bilan": json.loads(bilan.to_json(orient="records")),

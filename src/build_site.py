@@ -90,6 +90,8 @@ __FLAGS_CSS__
 .card .k{font-size:11px;color:#777;text-transform:uppercase;letter-spacing:.5px}
 .card .v{font-size:22px;font-weight:bold;color:#1d3557;margin:3px 0}
 .big{font-size:40px;font-weight:bold;color:#1d3557;line-height:1}
+.na-row{margin:0 0 6px} .na-row select{max-width:46%} .na-teams{display:flex;gap:10px;margin:6px 0} .na-teams>div{flex:1;border:1px solid #ddd;padding:6px 8px;font-size:13px}
+.na-teams select{width:100%;margin:2px 0;font-size:12px} .na-tie{border-top:1px solid #eee;padding:6px 0} .na-tie:first-child{border-top:0}
 .pbar{display:flex;height:34px;border:1px solid #999;margin:10px 0;font-weight:bold;color:#fff}
 .pbar div{display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
 select,input{font:inherit;padding:4px 6px;border:1px solid #bbb}
@@ -132,7 +134,7 @@ tr.click{cursor:pointer} tr.click:hover td{background:#eef4fb!important}
 .sf{display:inline-block;color:#fff;font-size:10.5px;padding:1px 6px;border-radius:2px;white-space:nowrap} .sf:hover{text-decoration:none;opacity:.85}
 .sf.H{background:#2f6db5} .sf.IH{background:#4a5f7a} .sf.CL{background:#c4622d} .sf.G{background:#3f8f2f}
 .ct{font-size:10.5px;font-weight:bold;padding:1px 5px;border:1px solid #bbb;background:#f6f6f6;white-space:nowrap}
-.ct.G{background:#1d3557;color:#fff;border-color:#1d3557} .ct.M{background:#e6dcf5;border-color:#b9a3dc;color:#4b2a7a} .ct.c5{background:#d9e4f1;border-color:#9fb3cc;color:#1d3557} .ct.c2{background:#eef0f2;border-color:#c9ced4;color:#444} .ct.O{background:#f6dc8a;border-color:#d9b84a;color:#5c4300} .ct.F{background:#9fd36b;border-color:#7fb34b;color:#1d3557} .ct.C{background:#fff;color:#777;border-color:#ddd;font-weight:normal}
+.ct.G{background:#1d3557;color:#fff;border-color:#1d3557} .ct.M{background:#e6dcf5;border-color:#b9a3dc;color:#4b2a7a} .ct.c5{background:#d9e4f1;border-color:#9fb3cc;color:#1d3557} .ct.c2{background:#eef0f2;border-color:#c9ced4;color:#444} .ct.T,a.ct.T{background:#b3261e;border-color:#b3261e;color:#fff} .ct.O{background:#f6dc8a;border-color:#d9b84a;color:#5c4300} .ct.F{background:#9fd36b;border-color:#7fb34b;color:#1d3557} .ct.C{background:#fff;color:#777;border-color:#ddd;font-weight:normal}
 tr.mo td{background:#eef2f7!important;font-weight:bold;color:#1d3557;font-size:12px}
 tr.nx td,tr.hl td{background:#fffbe6!important} td.tbc{color:#999} a.pl:hover{color:#1d4f91;text-decoration:underline}
 .ql{color:inherit;text-decoration:underline dotted #9aa8bb;text-underline-offset:3px} .ql:hover{color:#1d4f91;text-decoration:underline solid}
@@ -260,9 +262,30 @@ __TCSS__
 <!-- ================= CALENDAR ================= -->
 <div class="page" id="p-calendar">
   <h1 id="cal-h"></h1><div class="meta" id="cal-meta"></div>
+  <div style="margin:6px 0 0"><a class="btn" href="#nations" id="cal-na" style="display:inline-block"></a></div>
   <div style="margin:6px 0"><button class="btn" data-cc="all"></button><button class="btn" data-cc="big"></button><button class="btn" data-cc="500"></button><button class="btn" data-cc="250"></button><button class="btn" data-cc="C"></button></div>
   <div class="note" id="cal-sum" style="max-width:1000px"></div>
   <table id="cal-t" style="max-width:1000px"></table>
+</div>
+
+<!-- ================= NATIONS : Coupe Davis / BJK Cup (#nations, point 18) ================= -->
+<div class="page" id="p-nations">
+  <div class="meta" style="margin:0 0 4px"><a class="ql" href="#calendar" data-i="ev_back"></a></div>
+  <h1 id="na-h" style="margin:0"></h1><div class="meta" id="na-meta" style="margin:4px 0 10px"></div>
+  <div class="grid"><div>
+    <div class="box"><h2 data-i="na_sim_t"></h2><div class="boxin">
+      <div class="na-row"><select id="na-a"></select> <b>vs</b> <select id="na-b"></select></div>
+      <div class="na-row"><select id="na-s"><option value="hard" data-i="hard"></option><option value="clay" data-i="clay"></option><option value="grass" data-i="grass"></option><option value="indoor" data-i="indoor"></option></select>
+        <select id="na-f"><option value="fin" data-i="na_f_fin"></option><option value="qual" data-i="na_f_qual"></option></select></div>
+      <div class="na-teams"><div id="na-ta"></div><div id="na-tb"></div></div>
+      <div class="pbar"><div id="na-ba" style="background:#1d3557"></div><div id="na-bb" style="background:#7a8ea8"></div></div>
+      <table id="na-rub"></table>
+      <div class="meta" style="margin-top:6px" data-i="na_note"></div>
+    </div></div>
+    <div class="box"><h2 data-i="na_ties_t"></h2><div class="boxin"><div id="na-ties"></div><div class="meta" style="margin-top:6px" data-i="na_ties_note"></div></div></div>
+  </div><div>
+    <div class="box"><h2 data-i="na_rank_t"></h2><div class="boxin"><div id="na-rs" class="ct-tabs"></div><table id="na-rank"></table><div class="meta" style="margin-top:6px" id="na-rnote"></div></div></div>
+  </div></div>
 </div>
 
 <!-- ================= TOURNOI : historique (#event/<clé>, point 10 bis) ================= -->
@@ -444,6 +467,15 @@ const T = {
   pl_best_txt: (o, n, tr, rd, d) => `${o} <span class="meta">(rated ${n})</span><br>${tr} · ${rd} · ${d}`, pl_d30: d => `30 days: ${d}`,
   recent_note: 'Points won = share of all points won in the match (the core of the Seeded Rating). ≈ = date estimated from the round (our source sometimes only gives the start date of the tournament).',
   d_est: 'Date estimated from the round: our source only gives the start date of this tournament',
+  na_h: c => c === 'wta' ? 'Billie Jean King Cup' : 'Davis Cup', na_btn: c => c === 'wta' ? '🏆 Billie Jean King Cup' : '🏆 Davis Cup',
+  na_meta: c => c === 'wta' ? '2027: Qualifiers in April, Finals in Shenzhen in September, Play-offs in November (exact dates to be confirmed).' : '2027: Qualifiers in February and September, Final 8 in Bologna in November (exact dates to be confirmed).',
+  na_sim_t: 'Simulate a tie', na_f_fin: 'Finals (2 singles + 1 doubles)', na_f_qual: 'Qualifiers (4 singles + 1 doubles)',
+  na_s1: 'Singles No. 1', na_s2: 'Singles No. 2', na_dbl: 'Doubles', na_rub_t: 'Rubber', na_dbl_lbl: 'Doubles',
+  na_note: 'Each rubber uses the Seeded Rating on the chosen surface; the doubles uses the average rating of the two players who play it (we have no doubles ratings). Players are picked by default as the two best of each country on the surface; change them once the teams are announced.',
+  na_rank_t: 'Strongest nations (Seeded)', na_rank_note: n => `Team rating = average of the two best players of the country on the surface (Seeded top ${n} only). Russia and Belarus are suspended from team competitions.`,
+  na_team: 'Team', na_p1: 'No. 1', na_p2: 'No. 2', na_ties_t: 'Ties of the last 12 months',
+  na_ties_note: 'Singles only (our source has no doubles): a 1–1 tie was decided in the doubles.', na_none: 'No tie in our data over the last 12 months.',
+  na_singles: (a, b) => `${a}–${b} in singles`, na_bt: 'd.',
   ev_back: '← Calendar', ev_holder: 'Defending champion', ev_most: 'Most titles since 1990', ev_editions: 'Finals in our data',
   ev_list_t: 'Roll of honour', ev_most_t: 'Most titles', ev_ctry_t: 'Titles by country', h_champ: 'Champion', h_finalist: 'Runner-up', h_titles: 'Titles',
   ev_meta: d => `${CALY} edition: ${d}`, ev_since: y => `since ${y}`, ev_tie: n => `${n} players tied`, ev_none2: 'Nobody has won it twice since 1990.',
@@ -585,6 +617,15 @@ const T = {
   pl_best_txt: (o, n, tr, rd, d) => `${o} <span class="meta">(noté ${n})</span><br>${tr} · ${rd} · ${d}`, pl_d30: d => `30 jours : ${d}`,
   recent_note: 'Points gagnés = part de tous les points du match remportés par le joueur (le cœur du Seeded Rating). ≈ = date estimée d\'après le tour (notre source ne donne parfois que la date de début du tournoi).',
   d_est: 'Date estimée d\'après le tour : notre source ne donne que la date de début de ce tournoi',
+  na_h: c => c === 'wta' ? 'Billie Jean King Cup' : 'Coupe Davis', na_btn: c => c === 'wta' ? '🏆 Billie Jean King Cup' : '🏆 Coupe Davis',
+  na_meta: c => c === 'wta' ? '2027 : qualifications en avril, Finals à Shenzhen en septembre, play-offs en novembre (dates exactes à confirmer).' : '2027 : qualifications en février et en septembre, Final 8 à Bologne en novembre (dates exactes à confirmer).',
+  na_sim_t: 'Simuler une rencontre', na_f_fin: 'Phase finale (2 simples + 1 double)', na_f_qual: 'Qualifications (4 simples + 1 double)',
+  na_s1: 'Simple n°1', na_s2: 'Simple n°2', na_dbl: 'Double', na_rub_t: 'Match', na_dbl_lbl: 'Double',
+  na_note: 'Chaque simple utilise le Seeded Rating sur la surface choisie ; le double utilise la moyenne des notes des deux joueurs qui le jouent (nous n\'avons pas de note de double). Par défaut, les deux meilleurs joueurs du pays sur la surface ; change-les quand les équipes sont annoncées.',
+  na_rank_t: 'Les nations les plus fortes (Seeded)', na_rank_note: n => `Note d'équipe = moyenne des deux meilleurs joueurs du pays sur la surface (top ${n} Seeded seulement). La Russie et la Biélorussie sont suspendues des compétitions par équipes.`,
+  na_team: 'Équipe', na_p1: 'N°1', na_p2: 'N°2', na_ties_t: 'Rencontres des 12 derniers mois',
+  na_ties_note: 'Simples seulement (notre source n\'a pas les doubles) : une rencontre à 1-1 s\'est jouée au double.', na_none: 'Aucune rencontre dans nos données sur les 12 derniers mois.',
+  na_singles: (a, b) => `${a}-${b} en simples`, na_bt: 'bat',
   ev_back: '← Calendrier', ev_holder: 'Tenant du titre', ev_most: 'Le plus titré depuis 1990', ev_editions: 'Finales dans nos données',
   ev_list_t: 'Palmarès du tournoi', ev_most_t: 'Les plus titrés', ev_ctry_t: 'Titres par pays', h_champ: 'Vainqueur', h_finalist: 'Finaliste', h_titles: 'Titres',
   ev_meta: d => `Édition ${CALY} : ${d}`, ev_since: y => `depuis ${y}`, ev_tie: n => `${n} ex æquo`, ev_none2: 'Personne ne l\'a gagné deux fois depuis 1990.',
@@ -817,21 +858,22 @@ const SFKEY = {H: 'hard', IH: 'indoor', CL: 'clay', G: 'grass'}, SFCODE = {hard:
 const inSf = (c, sf) => sf === 'hard' ? ['H', 'IH'].includes(c) : SFKEY[c] === sf;
 const sfChip = c => `<a class="sf ${c}" href="#surface/${SFKEY[c]}">${t('surf2', c)}</a>`;
 const CATF = {G: 'big', M: 'big', F: 'big', '500': '500', '250': '250', C: 'C'};
-const catChip = (c, lvl) => CATF[c] ? `<a class="ct ${({'500': 'c5', '250': 'c2'})[c] || c}" href="#calendar/${CATF[c]}">${t('cat', c)}${lvl ? ' ' + lvl : ''}</a>` : `<span class="ct ${c}">${t('cat', c)}${lvl ? ' ' + lvl : ''}</span>`;
+const catChip = (c, lvl) => c === 'T' ? `<a class="ct T" href="#nations">${D.circuit === 'wta' ? 'BJK Cup' : (L === 'fr' ? 'Coupe Davis' : 'Davis Cup')}</a>` : catChip0(c, lvl);
+const catChip0 = (c, lvl) => CATF[c] ? `<a class="ct ${({'500': 'c5', '250': 'c2'})[c] || c}" href="#calendar/${CATF[c]}">${t('cat', c)}${lvl ? ' ' + lvl : ''}</a>` : `<span class="ct ${c}">${t('cat', c)}${lvl ? ' ' + lvl : ''}</span>`;
 const dfmt = (iso, sure = true) => { const d = new Date(iso + 'T12:00:00');
   return sure ? d.toLocaleDateString(L === 'fr' ? 'fr-FR' : 'en-GB', {day: 'numeric', month: 'short'}) : t('tbc'); };
 const monthName = iso => { const s = new Date(iso + 'T12:00:00').toLocaleDateString(L === 'fr' ? 'fr-FR' : 'en-GB', {month: 'long', year: 'numeric'}); return s[0].toUpperCase() + s.slice(1); };
 const last = n => n.split(' ').slice(-1)[0];
 const topOn = (sk, k) => [...R].sort((a, b) => b[sk] - a[sk]).slice(0, k);
 const CALY = D.cal.events.length ? +D.cal.events[0].d.slice(0, 4) : D.season_year + 1, today = new Date().toISOString().slice(0, 10);
-const nextEv = () => D.cal.events.find(e => e.d >= today);
+const nextEv = () => D.cal.events.find(e => e.d >= today && !e.team);
 let calCat = 'all';
 const catOk = c => calCat === 'all' ? true : calCat === 'big' ? ['G', 'M', 'F'].includes(c) : c === calCat;
 function renderCalendar() {
   document.querySelectorAll('[data-cc]').forEach(b => { b.classList.toggle('on', b.dataset.cc === calCat); b.style.display = b.dataset.cc === 'C' && CIRCUIT === 'wta' ? 'none' : ''; b.innerHTML = /^\d+$/.test(b.dataset.cc) ? TL + ' ' + b.dataset.cc : b.dataset.cc === 'C' ? 'Challenger' : t('cc_' + b.dataset.cc); });
   const nx = nextEv();
   {
-    $('#cal-h').textContent = t('cal_h', CALY); $('#cal-meta').textContent = t('cal_meta');
+    $('#cal-h').textContent = t('cal_h', CALY); $('#cal-meta').textContent = t('cal_meta'); $('#cal-na').textContent = t('na_btn', D.circuit);
     let mo = '', h = `<tr><th>${t('h_date')}</th><th>${t('h_tourn')}</th><th>${t('h_cat')}</th><th>${t('h_surf2')}</th></tr>`;
     const CH = D.cal.ch || [];
     const rows = calCat === 'C' ? CH : calCat === 'all' ? [...D.cal.events, ...CH].sort((a, b) => a.d.localeCompare(b.d) || (a.cat === 'C') - (b.cat === 'C')) : D.cal.events.filter(e => catOk(e.cat));
@@ -840,15 +882,15 @@ function renderCalendar() {
       // point 36b : favori annoncé 7 jours avant chaque tournoi, puis figé jusqu'à la fin (✓ / ✗ une fois le vainqueur connu)
       const fv = e.fav ? `<div class="calfav">${t('cal_fav')} ${e.fav_i != null ? plink(e.fav_i, e.fav) : e.fav}` +
         (e.win ? (e.win === e.fav ? ' <span class="ok">✓</span>' : ' <span class="ko">✗</span>') : '') + '</div>' : '';
-      h += `<tr class="${nx && e === nx ? 'nx' : ''}"><td class="${e.sure ? '' : 'tbc'}">${dfmt(e.d, e.sure)}</td><td>${evA(e.hk, ['G', 'M', 'F'].includes(e.cat) ? '<b>' + tf(e.name) + '</b>' : e.iso ? flagH(e.iso) + t('tour', e.name) : tf(e.name))}${e.ctry && !e.iso ? ` <span class="meta" style="margin:0">${e.ctry}</span>` : ''}${fv}</td>
-        <td>${catChip(e.cat, e.lvl)}</td><td>${sfChip(e.surf)}</td></tr>`;
+      h += `<tr class="${nx && e === nx ? 'nx' : ''}"><td class="${e.sure ? '' : 'tbc'}">${dfmt(e.d, e.sure)}</td><td>${e.team ? `<a class="ql" href="#nations"><b>${esc(L === 'fr' && e.fr ? e.fr : e.name)}</b></a>` : evA(e.hk, ['G', 'M', 'F'].includes(e.cat) ? '<b>' + tf(e.name) + '</b>' : e.iso ? flagH(e.iso) + t('tour', e.name) : tf(e.name))}${e.ctry && !e.iso ? ` <span class="meta" style="margin:0">${e.ctry}</span>` : ''}${fv}</td>
+        <td>${catChip(e.cat, e.lvl)}</td><td>${e.surf ? sfChip(e.surf) : '–'}</td></tr>`;
     });
     if (calCat === 'C' && !CH.length) h += `<tr><td colspan="4" class="z">${t('cal_noC')}</td></tr>`;
     if (!rows.length && calCat !== 'C') h += `<tr><td colspan="4" class="z" style="white-space:normal">${t('cal_none')}</td></tr>`;
     $('#cal-t').innerHTML = h;
     const ev = rows;
     const chNote = CH.length && ['all', 'C'].includes(calCat) ? '<br><span class="meta">' + t('cal_chNote', dfmt(CH[CH.length - 1].d), D.cal.ch_asof ? dfmt(D.cal.ch_asof) : '') + '</span>' : '';
-    $('#cal-sum').innerHTML = calCat === 'C' ? t('cal_sum_ch', CH.length) + chNote : t('cal_sum_next', ev.length, ev.filter(e => ['G', 'M'].includes(e.cat)).length, nx ? `${t('tour', nx.name)} (${nx.sure ? dfmt(nx.d) : monthName(nx.d)})` : '') + chNote;
+    $('#cal-sum').innerHTML = calCat === 'C' ? t('cal_sum_ch', CH.length) + chNote : t('cal_sum_next', ev.filter(e => !e.team).length, ev.filter(e => ['G', 'M'].includes(e.cat)).length, nx ? `${t('tour', nx.name)} (${nx.sure ? dfmt(nx.d) : monthName(nx.d)})` : '') + chNote;
   }
 }
 let SF = 'hard';
@@ -873,7 +915,7 @@ function renderSurface() {
   $('#sf-titles').innerHTML = tl.length ? tl.map(([n, v]) => `<tr><td><b>${plink(v.i, n)}</b></td><td class="n b">${v.n}</td></tr>`).join('') : `<tr><td>${t('sf_none')}</td></tr>`;
 }
 function renderHomeNext() {
-  $('#home-next').innerHTML = (D.cal.events.length ? '' : `<tr><td class="z" style="white-space:normal">${t('cal_none')}</td></tr>`) + D.cal.events.filter(e => e.d >= today).slice(0, 5).map(e =>
+  $('#home-next').innerHTML = (D.cal.events.length ? '' : `<tr><td class="z" style="white-space:normal">${t('cal_none')}</td></tr>`) + D.cal.events.filter(e => e.d >= today && !e.team).slice(0, 5).map(e =>
     `<tr><td class="${e.sure ? '' : 'tbc'}">${e.sure ? dfmt(e.d) : monthName(e.d)}</td><td><a class="ql" href="${e.hk && D.evk && D.evk[e.hk] ? '#event/' + encodeURIComponent(e.hk) : '#calendar'}">${tf(e.name)}</a></td><td>${sfChip(e.surf)}</td></tr>`).join('');
   $('#r-sflinks').innerHTML = t('sf_links') + ' ' + SFS.map(k => `<a href="#surface/${k}">${t(k)}</a>`).join(' · ');
 }
@@ -982,6 +1024,75 @@ function drawPal() {
   $('#pl-pal-more').innerHTML = rows.length > N ? `<a class="ql" href="javascript:void 0" id="pl-pal-mb">${palAll ? t('pal_less') : t('pal_more', rows.length)}</a>` : '';
   const mb = $('#pl-pal-mb'); if (mb) mb.onclick = () => { palAll = !palAll; drawPal(); };
 }
+// point 18 : Coupe Davis / BJK Cup — classement des nations, simulateur de rencontre, rencontres récentes
+const NA_BAN = ['ru', 'by'];                       // suspendues des compétitions par équipes
+let naSf = 'hard', naRs = 'hard', naSel = {};
+const naP = (x, y) => 1 / (1 + Math.pow(10, -((x - y) * 15) / 400));
+function naCountries(sf) {
+  const by = {};
+  R.forEach((r, i) => { if (r.iso && !NA_BAN.includes(r.iso) && r[sf] != null) (by[r.iso] = by[r.iso] || []).push(i); });
+  Object.values(by).forEach(l => l.sort((a, b) => R[b][sf] - R[a][sf]));
+  return by;
+}
+function naAtLeastK(ps, k) {                       // probabilité de gagner au moins k matchs sur des matchs indépendants
+  let dp = [1]; ps.forEach(p => { const n = new Array(dp.length + 1).fill(0); dp.forEach((v, j) => { n[j] += v * (1 - p); n[j + 1] += v * p; }); dp = n; });
+  return dp.slice(k).reduce((a, b) => a + b, 0);
+}
+function renderNations() {
+  const C = D.circuit;
+  $('#na-h').textContent = t('na_h', C); $('#na-meta').textContent = t('na_meta', C); $('#na-rnote').textContent = t('na_rank_note', R.length);
+  // classement des nations
+  $('#na-rs').innerHTML = SFS.map(k => `<button data-nrs="${k}" class="${k === naRs ? 'on' : ''}">${t(k)}</button>`).join('');
+  $('#na-rs').querySelectorAll('button').forEach(b => b.onclick = () => { naRs = b.dataset.nrs; renderNations(); });
+  const byR = naCountries(naRs), nr = L === 'fr' ? 'n°' : '#';
+  const rk = Object.entries(byR).filter(([, l]) => l.length >= 2).map(([c, l]) => [c, l, (R[l[0]][naRs] + R[l[1]][naRs]) / 2]).sort((a, b) => b[2] - a[2]);
+  $('#na-rank').innerHTML = `<tr><th>#</th><th>${t('h_ctry')}</th><th>${t('na_team')}</th></tr>` +
+    rk.slice(0, 20).map(([c, l, v], k) => `<tr><td class="n">${k + 1}</td><td style="white-space:normal">${flagH(c)}<b>${ctryName(c)}</b>
+      <div class="meta" style="margin:1px 0 0;font-size:11.5px">${[0, 1].map(j => `<a class="ql" href="#player/${R[l[j]].slug}">${R[l[j]].name}</a> ${fmt(R[l[j]][naRs])}`).join(' · ')}</div></td><td class="n b">${fmt(v)}</td></tr>`).join('');
+  // simulateur
+  naSf = $('#na-s').value || naSf; $('#na-s').value = naSf;
+  const by = naCountries(naSf), list = Object.keys(by).filter(c => by[c].length >= 2).sort((a, b) => ctryName(a).localeCompare(ctryName(b)));
+  if (!naSel.a || !by[naSel.a]) naSel.a = rk[0] ? rk[0][0] : list[0];
+  if (!naSel.b || !by[naSel.b] || naSel.b === naSel.a) naSel.b = (rk[1] ? rk[1][0] : list[1]);
+  const copt = sel => list.map(c => `<option value="${c}"${c === sel ? ' selected' : ''}>${ctryName(c)}</option>`).join('');
+  $('#na-a').innerHTML = copt(naSel.a); $('#na-b').innerHTML = copt(naSel.b);
+  const team = side => {                           // sélection : simple 1, simple 2, double (2 joueurs) ; par défaut les 2 meilleurs
+    const c = naSel[side], l = by[c], cur = naSel[side + 'p'] && naSel[side + 'p'].c === c && naSel[side + 'p'].sf === naSf ? naSel[side + 'p'] : null;
+    const pick = cur ? cur.p : [l[0], l[1], l[0], l[1]];
+    if (pick[3] === pick[2]) pick[3] = l.find(i => i !== pick[2]);      // un double se joue à deux joueurs différents
+    naSel[side + 'p'] = {c, sf: naSf, p: pick};
+    const opt = v => l.map(i => `<option value="${i}"${i === v ? ' selected' : ''}>${R[i].name} (${fmt(R[i][naSf])})</option>`).join('');
+    $('#na-t' + side).innerHTML = `${flagH(c)}<b>${ctryName(c)}</b>` + [['na_s1', 0], ['na_s2', 1], ['na_dbl', 2], ['', 3]].map(([lb, k]) =>
+      `${lb ? `<div class="meta" style="margin:4px 0 0">${t(lb)}</div>` : ''}<select data-ns="${side}" data-k="${k}">${k === 3 ? l.filter(i => i !== pick[2]).map(i => `<option value="${i}"${i === pick[3] ? ' selected' : ''}>${R[i].name} (${fmt(R[i][naSf])})</option>`).join('') : opt(pick[k])}</select>`).join('');
+  };
+  team('a'); team('b');
+  document.querySelectorAll('[data-ns]').forEach(sl => sl.onchange = () => { naSel[sl.dataset.ns + 'p'].p[+sl.dataset.k] = +sl.value; renderNations(); });
+  const A = naSel.ap.p, B = naSel.bp.p, v = i => R[i][naSf];
+  const dA = (v(A[2]) + v(A[3])) / 2, dB = (v(B[2]) + v(B[3])) / 2;
+  const fin = $('#na-f').value !== 'qual';
+  const rub = fin ? [[A[1], B[1]], [A[0], B[0]], 'D'] : [[A[0], B[1]], [A[1], B[0]], 'D', [A[0], B[0]], [A[1], B[1]]];
+  const ps = rub.map(x => x === 'D' ? naP(dA, dB) : naP(v(x[0]), v(x[1])));
+  const pt = naAtLeastK(ps, fin ? 2 : 3), na = ctryName(naSel.a), nb = ctryName(naSel.b);
+  $('#na-ba').style.width = (100 * pt) + '%'; $('#na-bb').style.width = (100 * (1 - pt)) + '%';
+  $('#na-ba').textContent = `${na} ${pct(100 * pt, 0)}`; $('#na-bb').textContent = `${pct(100 * (1 - pt), 0)} ${nb}`;
+  // chaque match : les % des deux côtés, le favori en gras, et une petite barre
+  const side = (html, p, right) => { const f = p > 0.5; return right
+    ? `<td class="n${f ? ' b' : ''}" style="${f ? '' : 'color:#888'}">${pct(100 * p, 0)}</td><td${f ? ' style="font-weight:bold"' : ''}>${html}</td>`
+    : `<td${f ? ' style="font-weight:bold"' : ''}>${html}</td><td class="n${f ? ' b' : ''}" style="${f ? '' : 'color:#888'}">${pct(100 * p, 0)}</td>`; };
+  const mob = window.innerWidth < 760, sn = i => mob ? R[i].name.split(' ').slice(1).join(' ') || R[i].name : R[i].name;   // téléphone : noms de famille
+  const mini = p => mob ? '' : `<td style="width:70px;padding:0 4px"><div style="display:flex;height:8px;border-radius:4px;overflow:hidden;background:#7a8ea8"><div style="width:${100 * p}%;background:#1d3557"></div></div></td>`;
+  $('#na-rub').innerHTML = `<tr><th>${t('na_rub_t')}</th><th colspan="2">${flagH(naSel.a)}${na}</th>${mob ? '' : '<th></th>'}<th colspan="2">${flagH(naSel.b)}${nb}</th></tr>` + rub.map((x, k) => {
+    const pa = ps[k], la = x === 'D' ? `${sn(A[2])} / ${sn(A[3])}` : plink(x[0], sn(x[0])), lb = x === 'D' ? `${sn(B[2])} / ${sn(B[3])}` : plink(x[1], sn(x[1]));
+    return `<tr><td>${x === 'D' ? t('na_dbl_lbl') : k + 1}</td>${side(la, pa, false)}${mini(pa)}${side(lb, 1 - pa, true)}</tr>`; }).join('');
+  // rencontres récentes
+  const T = D.ties || [];
+  $('#na-ties').innerHTML = !T.length ? t('na_none') : T.slice(0, 15).map(x => `<div class="na-tie"><div><b>${flagH(x.c[0])}${ctryName(x.c[0])} ${x.w[0]}–${x.w[1]} ${flagH(x.c[1])}${ctryName(x.c[1])}</b>
+      <span class="meta" style="margin:0"> · ${esc(x.n)} · ${dt(x.d.slice(8, 10) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+x.d.slice(5, 7) - 1] + ' ' + x.d.slice(2, 4))}</span></div>
+      <div class="meta" style="margin:2px 0 0">${x.r.map(m => `${oppL(m[1], m[0], m[2])} ${t('na_bt')} ${oppL(m[4], m[3], m[5])} ${esc(m[6])}`).join('<br>')}</div></div>`).join('');
+}
+document.addEventListener('change', e => { if (['na-a', 'na-b'].includes(e.target.id)) { naSel[e.target.id === 'na-a' ? 'a' : 'b'] = e.target.value; renderNations(); }
+  if (['na-s', 'na-f'].includes(e.target.id)) renderNations(); });
+
 // point 10 bis : historique d'un tournoi (finales depuis 1990) ; D.evh chargé à part dans la version publiée
 let EVK = null;
 const ctryName = c => { try { return new Intl.DisplayNames([L], {type: 'region'}).of(c.toUpperCase()); } catch (e) { return c.toUpperCase(); } };
@@ -1513,7 +1624,7 @@ function fbToggle(force) {
 }
 function renderFeedback() { $('#fb-btn').textContent = t('fb_btn'); $('#fb-title').textContent = t('fb_title'); }
 
-function renderAll() { renderFeedback(); renderStatic(); renderHome(); renderHomeNext(); renderOdds(); renderRating(); renderCalendar(); renderSurface(); renderPlayer(); renderPredictor(); renderRecord(); renderArchives(); renderContest(); renderMethod(); if (EVK) renderEvent();
+function renderAll() { renderFeedback(); renderStatic(); renderHome(); renderHomeNext(); renderOdds(); renderRating(); renderCalendar(); renderSurface(); renderPlayer(); renderPredictor(); renderRecord(); renderArchives(); renderContest(); renderMethod(); if (EVK) renderEvent(); if (location.hash.startsWith('#nations')) renderNations();
   if (TOUR) TOUR.setLang(L); else TOUR = SeededTournament($('#tour-app'), DT, L); }
 
 // ------------------------------------------------------------ interactions
@@ -1536,11 +1647,12 @@ function route() {
   if (id === 'contest' && arg === 'join' && arg2) { CT.invite = arg2.toUpperCase(); CT.inviteInfo = null; if (CT.loaded) ctLoad(); }   // lien d'invitation d'une ligue (point 3d)
   else if (id === 'contest' && CT.loaded) ctLoad();                       // rafraîchit en revenant sur la page
   if (id === 'event') { EVK = decodeURIComponent(arg || ''); renderEvent(); }
+  if (id === 'nations') renderNations();
   if (id === 'calendar') { calCat = ['big', '500', '250', 'C'].includes(arg) ? arg : 'all'; renderCalendar(); }
   if (id === 'predictor' && arg && SLUG[arg] != null) {           // « Comparer » depuis une page joueur
     const k = SLUG[arg]; $('#pa').value = k; if (+$('#pb').value === k) $('#pb').value = k === 0 ? 1 : 0; renderPredictor(); }
   document.querySelectorAll('.page').forEach(p => p.style.display = p.id === 'p-' + id ? 'block' : 'none');
-  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (['surface', 'event'].includes(id) ? 'calendar' : id)));
+  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (['surface', 'event', 'nations'].includes(id) ? 'calendar' : id)));
   window.scrollTo(0, 0);
   if (id === 'rating' && arg2 && SLUG[arg2] != null) {          // #rating/clay/carlos-alcaraz : surligne le joueur dans le classement
     const a = document.querySelector(`#r-full a[href="#player/${arg2}"]`), tr = a && a.closest('tr');
