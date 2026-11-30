@@ -19,6 +19,13 @@ RAW_FILES = (lambda y: [DATA / f"{y}_wta.csv"]) if TOUR == "wta" else \
 ONGOING = [DATA / "wta_ongoing_tourneys.csv"] if TOUR == "wta" else [DATA / "ongoing_tourneys.csv", DATA / "challenger_ongoing_tourneys.csv"]
 
 m = load_matches(DATA, 1995, YEAR, tour=TOUR)
+# point 16 : date estimée de chaque match (affichage seulement ; le modèle garde la date de la source)
+import match_dates
+_recent = m[m.day >= m.day.max() - 400]
+EST = match_dates.estimate(zip(_recent.tourney_id, _recent["round"], _recent.day, _recent.tourney_level), wta=(TOUR == "wta"))
+# vraies dates relevées chez Matchstat (fetch_match_dates.py, cache privé) : (vainqueur, perdant) → dates des matchs
+MSD = match_dates.load_real(DATA / f"match_dates_{TOUR}.json")
+_msd_hit = _msd_try = 0
 sr = SeededRating()
 today = int(m.day.max())
 
@@ -63,8 +70,23 @@ for r in m.itertuples(index=False):
                 "opp_id": opp, "opp": opp_name, "opp_note": round(float(to_100(sr.level(opp, r.day))), 1),
                 "opp_atp": None if pd.isna(opp_rank) else int(opp_rank),
                 "res": "W" if won else "L", "score": r.score, "src": r.source, "dom": round(100 * (r.dom if won else 1 - r.dom), 1),
-                "bo": int(r.best_of), "min": clean_minutes(r.minutes, r.best_of)})
+                "bo": int(r.best_of), "min": clean_minutes(r.minutes, r.best_of),
+                **dict(zip(("dday", "est"), EST.get((r.tourney_id, r.round), (int(r.day), False))))})
+            if pmatches[me][-1]["est"] and won:                 # une fois par match (côté vainqueur), puis recopié chez le perdant
+                _msd_try += 1
+                _real = match_dates.real_day(MSD, r.winner_name, r.loser_name, int(r.day), pmatches[me][-1]["dday"])
+                if _real:
+                    _msd_hit += 1
+                    pmatches[me][-1].update(dday=_real, est=False)
+            elif pmatches[me][-1]["est"]:
+                _real = match_dates.real_day(MSD, r.winner_name, r.loser_name, int(r.day), pmatches[me][-1]["dday"])
+                if _real:
+                    pmatches[me][-1].update(dday=_real, est=False)
+            if r.round == "RR" and pmatches[me][-1]["est"]:      # poules : 3 matchs étalés (début +1, +3, +5 jours)
+                _k = sum(1 for x in pmatches[me][:-1] if x["t"] == r.tourney_name and x["rd"] == "RR" and x["est"] and x["day"] == int(r.day))
+                pmatches[me][-1]["dday"] = int(r.day) + 1 + 2 * _k
     sr.update(r)
+print(f"dates des matchs : {_msd_hit} sur {_msd_try} matchs sans date dans la source retrouvés chez Matchstat ({len(MSD)} paires en cache)")
 while len(monthly) < len(month_marks):          # mois pas encore atteints (sécurité)
     monthly.append({})
 
@@ -265,8 +287,8 @@ for r in top.itertuples(index=False):
     wl = lambda ms: [sum(x["res"] == "W" for x in ms), sum(x["res"] == "L" for x in ms)]
     wins = [x for x in pm if x["res"] == "W"]
     best = max(wins, key=lambda x: x["opp_note"]) if wins else None
-    rec = sorted(pm, key=lambda x: x["day"], reverse=True)[:15]
-    fmt_m = lambda x: {**{k: v for k, v in x.items() if k not in ("day", "opp_id", "lvl", "src", "bo", "in")}, "date": date.fromordinal(x["day"]).strftime("%d %b %y"), "opp_iso": PISO.get(x["opp_id"]),
+    rec = sorted(pm, key=lambda x: (x["dday"], x["day"]), reverse=True)[:15]
+    fmt_m = lambda x: {**{k: v for k, v in x.items() if k not in ("day", "dday", "est", "opp_id", "lvl", "src", "bo", "in")}, "date": date.fromordinal(x["dday"]).strftime("%d %b %y"), **({"e": 1} if x["est"] else {}), "opp_iso": PISO.get(x["opp_id"]),
                        "opp_i": idx.get(x["opp_id"])}
     players.append({
         "id": r.id, "bio": bio.get(r.id, {}),
@@ -277,7 +299,8 @@ for r in top.itertuples(index=False):
         "titles": sum(1 for x in pm if x["res"] == "W" and x["rd"] == "F"),
         "pal": palm.get(r.id, []),
         "best": None if best is None else fmt_m(best),
-        "last_day": date.fromordinal(max(x["day"] for x in pm)).strftime("%d %b %Y") if pm else None,
+        "last_day": date.fromordinal(max(x["dday"] for x in pm)).strftime("%d %b %Y") if pm else None,
+        "last_e": bool(pm) and max(pm, key=lambda x: x["dday"])["est"],
         "recent": [fmt_m(x) for x in rec]})
 # ---- point 6a : Service / Retour (12 mois, corrigés du niveau de l'adversaire ; hors note Seeded)
 import skills, flags

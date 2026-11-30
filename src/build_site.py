@@ -442,15 +442,16 @@ const T = {
   pl_surf_t: 'Record — last 12 months', h_wl: 'W–L', h_wpct: 'Win %', pl_all: 'All matches', pl_main: 'Tour level (no Challengers/qualifying)',
   pl_top10: 'vs top 10 (ATP rank at the time)', pl_best: 'Best win — last 12 months', pl_nobest: 'No win in the last 12 months.',
   pl_best_txt: (o, n, tr, rd, d) => `${o} <span class="meta">(rated ${n})</span><br>${tr} · ${rd} · ${d}`, pl_d30: d => `30 days: ${d}`,
-  recent_note: 'Points won = share of all points won in the match (the core of the Seeded Rating).',
+  recent_note: 'Points won = share of all points won in the match (the core of the Seeded Rating). ≈ = date estimated from the round (our source sometimes only gives the start date of the tournament).',
+  d_est: 'Date estimated from the round: our source only gives the start date of this tournament',
   ev_back: '← Calendar', ev_holder: 'Defending champion', ev_most: 'Most titles since 1990', ev_editions: 'Finals in our data',
-  ev_list_t: 'Roll of honour', ev_most_t: 'Most titles', ev_ctry_t: 'Titles by country', h_winner: 'Champion', h_finalist: 'Runner-up', h_titles: 'Titles',
+  ev_list_t: 'Roll of honour', ev_most_t: 'Most titles', ev_ctry_t: 'Titles by country', h_champ: 'Champion', h_finalist: 'Runner-up', h_titles: 'Titles',
   ev_meta: d => `${CALY} edition: ${d}`, ev_since: y => `since ${y}`, ev_tie: n => `${n} players tied`, ev_none2: 'Nobody has won it twice since 1990.',
   ev_none: 'No history for this tournament in our data yet.', ev_last: (y, s) => `${y} · final: ${s}`, ev_link: 'History of the tournament',
   ev_note: 'Finals since 1990, from the same match data as the rest of the site. A tournament that changed city, surface or category keeps its name here (the Surface column shows it).',
   pal_t: 'Career titles', pal_tab_w: n => `Titles (${n})`, pal_tab_l: n => `Finals lost (${n})`, pal_tab_c: n => `Challenger titles (${n})`,
   pal_none: 'No title yet.', pal_none_l: 'No final lost.', pal_more: n => `Show all (${n})`, pal_less: 'Show less',
-  h_year: 'Year', h_cat: 'Category', h_surf: 'Surface', h_fin_w: 'Final against', h_fin_l: 'Lost to', carpet: 'Carpet',
+  h_year: 'Year', h_fin_w: 'Final against', h_fin_l: 'Lost to', carpet: 'Carpet',
   pal_sum: (n, l) => `<b>${n}</b> title${n === 1 ? '' : 's'} · ${l} final${l === 1 ? '' : 's'} lost`,
   pal_note: wta => 'Since 1990 · main-tour finals (team events and exhibitions excluded) · titles won by retirement or walkover included.' + (wta ? ' WTA 125 and ITF events are not in our data.' : ''),
   pcat: (c, n, k) => ({G: k > 1 ? 'Grand Slams' : 'Grand Slam', O: k ? 'Olympic gold' : 'Olympics', M: 'Masters 1000', C: 'Challenger', PM: 'Premier Mandatory', P5: 'Premier 5', P: 'Premier', I: 'International', T1: 'Tier I', T2: 'Tier II', T3: 'Tier III', T4: 'Tier IV', T5: 'Tier V', W: 'WTA'})[c],
@@ -582,15 +583,16 @@ const T = {
   pl_surf_t: 'Bilan — 12 derniers mois', h_wl: 'V-D', h_wpct: '% vict.', pl_all: 'Tous les matchs', pl_main: 'Circuit principal (hors Challengers et qualifs)',
   pl_top10: 'Contre le top 10 (classement ATP du moment)', pl_best: 'Plus belle victoire — 12 derniers mois', pl_nobest: 'Aucune victoire sur les 12 derniers mois.',
   pl_best_txt: (o, n, tr, rd, d) => `${o} <span class="meta">(noté ${n})</span><br>${tr} · ${rd} · ${d}`, pl_d30: d => `30 jours : ${d}`,
-  recent_note: 'Points gagnés = part de tous les points du match remportés par le joueur (le cœur du Seeded Rating).',
+  recent_note: 'Points gagnés = part de tous les points du match remportés par le joueur (le cœur du Seeded Rating). ≈ = date estimée d\'après le tour (notre source ne donne parfois que la date de début du tournoi).',
+  d_est: 'Date estimée d\'après le tour : notre source ne donne que la date de début de ce tournoi',
   ev_back: '← Calendrier', ev_holder: 'Tenant du titre', ev_most: 'Le plus titré depuis 1990', ev_editions: 'Finales dans nos données',
-  ev_list_t: 'Palmarès du tournoi', ev_most_t: 'Les plus titrés', ev_ctry_t: 'Titres par pays', h_winner: 'Vainqueur', h_finalist: 'Finaliste', h_titles: 'Titres',
+  ev_list_t: 'Palmarès du tournoi', ev_most_t: 'Les plus titrés', ev_ctry_t: 'Titres par pays', h_champ: 'Vainqueur', h_finalist: 'Finaliste', h_titles: 'Titres',
   ev_meta: d => `Édition ${CALY} : ${d}`, ev_since: y => `depuis ${y}`, ev_tie: n => `${n} ex æquo`, ev_none2: 'Personne ne l\'a gagné deux fois depuis 1990.',
   ev_none: 'Pas encore d\'historique pour ce tournoi dans nos données.', ev_last: (y, s) => `${y} · finale : ${s}`, ev_link: 'Historique du tournoi',
   ev_note: 'Finales depuis 1990, avec les mêmes données de matchs que le reste du site. Un tournoi qui a changé de ville, de surface ou de catégorie garde ici son nom (la colonne Surface le montre).',
   pal_t: 'Palmarès', pal_tab_w: n => `Titres (${n})`, pal_tab_l: n => `Finales perdues (${n})`, pal_tab_c: n => `Titres Challenger (${n})`,
   pal_none: 'Aucun titre pour l\'instant.', pal_none_l: 'Aucune finale perdue.', pal_more: n => `Tout afficher (${n})`, pal_less: 'Réduire',
-  h_year: 'Année', h_cat: 'Catégorie', h_surf: 'Surface', h_fin_w: 'Finale contre', h_fin_l: 'Battu par', carpet: 'Moquette',
+  h_year: 'Année', h_fin_w: 'Finale contre', h_fin_l: 'Battu par', carpet: 'Moquette',
   pal_sum: (n, l) => `<b>${n}</b> titre${n > 1 ? 's' : ''} · ${l} finale${l > 1 ? 's' : ''} perdue${l > 1 ? 's' : ''}`,
   pal_note: wta => 'Depuis 1990 · finales du circuit principal (hors épreuves par équipes et exhibitions) · titres gagnés sur abandon ou forfait compris.' + (wta ? ' Les WTA 125 et ITF ne sont pas dans nos données.' : ''),
   pcat: (c, n, k) => ({G: k > 1 ? 'Grands Chelems' : 'Grand Chelem', O: k ? 'or olympique' : 'JO', M: 'Masters 1000', C: 'Challenger', PM: 'Premier Mandatory', P5: 'Premier 5', P: 'Premier', I: 'International', T1: 'Tier I', T2: 'Tier II', T3: 'Tier III', T4: 'Tier IV', T5: 'Tier V', W: 'WTA'})[c],
@@ -1011,14 +1013,16 @@ function drawEvent() {
   const cc = {}; rows.forEach(x => { if (x[3]) cc[x[3]] = (cc[x[3]] || 0) + 1; });
   $('#ev-ctry').innerHTML = Object.entries(cc).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([c, n]) => `<tr><td>${flagH(c)}${ctryName(c)}</td><td class="n b">${n}</td></tr>`).join('');
   const srf = s => s ? (t(s === 'Carpet' ? 'carpet' : (SURF_KEY[s] || s.toLowerCase())) || s) : '–';
-  $('#ev-list').innerHTML = `<tr><th>${t('h_year')}</th><th>${t('h_winner')}</th><th>${t('h_finalist')}</th><th>${t('h_score')}</th><th>${t('h_surf')}</th></tr>` +
+  $('#ev-list').innerHTML = `<tr><th>${t('h_year')}</th><th>${t('h_champ')}</th><th>${t('h_finalist')}</th><th>${t('h_score')}</th><th>${t('h_surf')}</th></tr>` +
     rows.map(x => `<tr><td>${x[0]}</td><td><b>${who(x[1], x[2], x[3])}</b></td><td>${who(x[4], x[5], x[6])}</td><td style="white-space:nowrap">${esc(x[7])}</td><td>${srf(x[8])}</td></tr>`).join('');
 }
+// point 16 : « ≈ » devant une date estimée d'après le tour (la source ne donne parfois que le début du tournoi)
+const edt = (d, e) => e ? `<span title="${t('d_est')}" style="cursor:help">≈&nbsp;${dt(d)}</span>` : dt(d);
 function fillPlayer(I, P) {
   window._curP = P;                                        // pour le visuel à partager (point 15)
   const nr = L === 'fr' ? 'n°' : '#', b = P.bio || {}, sep = ' · ';
   $('#pl-meta').innerHTML = [I.ioc, b.age && t('pl_age', b.age), b.ht && num((b.ht / 100).toFixed(2)) + ' m', b.hand && t('pl_hand', b.hand),
-    P.last_day && `${t('last_match')} ${dt(P.last_day)}`, I.n14 ? `<a class="ql" href="#method/2">${t('pl_rhythm', I.n14)}</a>` : ''].filter(Boolean).join(sep);
+    P.last_day && `${t('last_match')} ${edt(P.last_day, P.last_e)}`, I.n14 ? `<a class="ql" href="#method/2">${t('pl_rhythm', I.n14)}</a>` : ''].filter(Boolean).join(sep);
   const rc = P.record, wl = x => `${x[0]}${L === 'fr' ? '-' : '–'}${x[1]}`;
   $('#pl-wl').textContent = wl(rc.all);
   $('#pl-wls').innerHTML = [t('pl_titles', P.titles), t('pl_vs10', ...rc.top10)].join(sep);
@@ -1027,9 +1031,9 @@ function fillPlayer(I, P) {
     [['pl_all', rc.all], ['hard', rc.hard], ['clay', rc.clay], ['grass', rc.grass], ['indoor', rc.indoor || [0, 0]], ['pl_main', rc.main], ['pl_top10', rc.top10]]
       .map(([k, x], j) => `<tr><td style="white-space:normal">${j === 0 ? '<b>' + t(k) + '</b>' : SFS.includes(k) ? `<a class="ql" href="#surface/${k}">${t(k)}</a>` : t(k)}</td><td class="n">${wl(x)}</td><td class="n${j === 0 ? ' b' : ''}">${wp(x)}</td></tr>`).join('');
   const bw = P.best;
-  $('#pl-best').innerHTML = bw ? t('pl_best_txt', `<b>${oppL(bw.opp_i, bw.opp, bw.opp_iso)}</b>`, fmt(bw.opp_note), tf(bw.t), t('round', bw.rd), dt(bw.date)) + ` · <b>${bw.score}</b>` : t('pl_nobest');
+  $('#pl-best').innerHTML = bw ? t('pl_best_txt', `<b>${oppL(bw.opp_i, bw.opp, bw.opp_iso)}</b>`, fmt(bw.opp_note), tf(bw.t), t('round', bw.rd), edt(bw.date, bw.e)) + ` · <b>${bw.score}</b>` : t('pl_nobest');
   $('#pl-recent').innerHTML = `<tr><th>${t('h_date')}</th><th>${t('h_tourn')}</th><th>${t('h_rd')}</th><th>${t('h_opp')}</th><th>${t('h_opprt')}</th><th></th><th>${t('h_score')}</th><th>${t('h_dur')}</th><th>${t('h_pts')}</th></tr>` +
-    P.recent.map(m => `<tr><td>${dt(m.date)}</td><td>${tf(m.t)}</td><td>${t('round', m.rd)}</td><td>${oppL(m.opp_i, m.opp, m.opp_iso)}</td><td class="n">${fmt(m.opp_note)}</td>
+    P.recent.map(m => `<tr><td style="white-space:nowrap">${edt(m.date, m.e)}</td><td>${tf(m.t)}</td><td>${t('round', m.rd)}</td><td>${oppL(m.opp_i, m.opp, m.opp_iso)}</td><td class="n">${fmt(m.opp_note)}</td>
     <td class="${m.res === 'W' ? 'up' : 'down'}">${m.res === 'W' ? t('win') : t('loss')}</td><td>${m.score}</td><td class="n">${dur(m.min) || '–'}</td><td class="n">${pct(m.dom)}</td></tr>`).join('');
   $('#pl-dur').innerHTML = (I.m3 || I.m5) ? t('pl_dur', dur(I.m3), I.n3, dur(I.m5), I.n5) : '';
   renderPal(P.pal || []);
