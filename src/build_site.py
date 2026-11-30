@@ -715,7 +715,10 @@ const flagH = iso => iso ? `<span class="fl fl-${iso}"></span>` : '';
 const tKey = n => String(n || '').trim().toLowerCase().replace(/^(atp|wta)\s+(?!finals)/, '').replace(/\s+\d{4}$/, '');
 const tIso = n => { const T = D.tflags || {}, k = tKey(n), k2 = k.replace(/\s+\d+$/, '').replace(/\s+#\d+$/, ''); return T[k] || T[k2] || T[k2.replace(/\s+(challenger|open)$/, '')] || null; };
 const tf = (n, txt) => flagH(tIso(n)) + (txt ?? t('tour', n));
-const oppL = (i, txt, iso) => i != null && R[i] ? plink(i, txt) : flagH(iso) + esc(txt);
+// adversaire : on vérifie que l'index pointe bien vers le même nom (sinon recherche par nom) ; drapeau même hors top 300
+const NIDX = {}; R.forEach((r, k) => { NIDX[r.name] = k; });
+const oppL = (i, txt, iso) => { const k = i != null && R[i] && R[i].name === txt ? i : NIDX[txt]; return k != null ? plink(k, txt) : flagH(iso) + esc(txt); };
+const VQ = '?v=' + encodeURIComponent(D.built || '');      // fichiers à part : toujours ceux de la même mise à jour que la page
 const evA = (k, html) => k && D.evk && D.evk[k] ? `<a class="ql" href="#event/${encodeURIComponent(k)}" title="${t('ev_link')}">${html}</a>` : html;
 const plink = (i, txt) => i == null || !R[i] ? (txt ?? '') : `<a class="pl" href="#player/${R[i].slug}">${flagH(R[i].iso)}${txt ?? R[i].name}</a>`;
 const nlink = name => plink(BYNAME[name], name);
@@ -922,7 +925,7 @@ const PCACHE = {};
 function playerData(i, cb) {                       // site publié : un petit fichier par joueur, chargé à la demande
   if (D.players) return cb(D.players[i]);
   if (PCACHE[i]) return cb(PCACHE[i]);
-  fetch(`data/${CIRCUIT === 'wta' ? 'w' : 'p'}/${R[i].id}.json`).then(r => r.json()).then(j => { PCACHE[i] = j; if (PL === i) cb(j); }).catch(() => {});
+  fetch(`data/${CIRCUIT === 'wta' ? 'w' : 'p'}/${R[i].id}.json` + VQ).then(r => r.json()).then(j => { PCACHE[i] = j; if (PL === i) cb(j); }).catch(() => {});
 }
 function renderPlayer() {
   const i = PL, I = R[i], nr = L === 'fr' ? 'n°' : '#';
@@ -983,7 +986,7 @@ const ctryName = c => { try { return new Intl.DisplayNames([L], {type: 'region'}
 function evData(cb) {
   if (D.evh) return cb();
   $('#ev-list').innerHTML = '<tr><td>…</td></tr>';
-  fetch(CIRCUIT === 'wta' ? 'data/events_wta.json' : 'data/events.json').then(r => r.json()).then(j => { D.evh = j; cb(); }).catch(() => {});
+  fetch((CIRCUIT === 'wta' ? 'data/events_wta.json' : 'data/events.json') + VQ).then(r => r.json()).then(j => { D.evh = j; cb(); }).catch(() => {});
 }
 function renderEvent() { evData(drawEvent); }
 function drawEvent() {
@@ -1106,7 +1109,7 @@ function renderCompare(a, b, sf) {
   if (a === b) { $('#ch').innerHTML = ''; return; }
   if (!D.h2h) {                                   // face-à-face chargé à la demande (fichier séparé)
     $('#ch').innerHTML = '<div class="h2hsub" style="margin:30px 0">…</div>';
-    if (!window._h2hLoading) { window._h2hLoading = fetch(CIRCUIT === 'wta' ? 'data/h2h_wta.json' : 'data/h2h.json').then(r => r.json()).then(j => { D.h2h = j; renderPredictor(); }).catch(() => {}); }
+    if (!window._h2hLoading) { window._h2hLoading = fetch((CIRCUIT === 'wta' ? 'data/h2h_wta.json' : 'data/h2h.json') + VQ).then(r => r.json()).then(j => { D.h2h = j; renderPredictor(); }).catch(() => {}); }
     return;
   }
   const key = Math.min(a, b) + '-' + Math.max(a, b), list = (D.h2h[key] || []).slice().reverse();
