@@ -23,16 +23,21 @@ RESERVE = 6             # appels gardés pour le classement du lendemain et les 
 WINDOW = 380            # jours de rattrapage (pages joueurs = 12 mois)
 LIVE_DAYS = 18          # un tournoi commencé il y a moins de 18 jours peut encore avoir des matchs : relevé chaque nuit
 left = None             # appels restants aujourd'hui (lu dans les en-têtes de Matchstat)
+reset_at = None         # heure (UTC) de remise à zéro du quota
 calls = 0
+QUOTA = DATA / "matchstat_quota.json"   # dernier état connu du quota : évite de « tester » le quota quand il est déjà épuisé
 
 
 def get(path):
-    global left, calls
+    global left, calls, reset_at
     req = urllib.request.Request(f"https://{HOST}{path}", headers={"X-RapidAPI-Key": KEY, "X-RapidAPI-Host": HOST})
     with urllib.request.urlopen(req, timeout=40) as r:
         calls += 1
         v = r.headers.get("X-RateLimit-Requests-Remaining")
         left = int(v) if v and v.isdigit() else left
+        rs = r.headers.get("X-RateLimit-Requests-Reset")
+        if rs and rs.isdigit():
+            reset_at = (datetime.now(timezone.utc) + timedelta(seconds=int(rs))).isoformat(timespec="minutes")
         return json.loads(r.read().decode("utf-8"))
 
 
@@ -52,11 +57,21 @@ def main():
     if not KEY:
         print("dates des matchs : pas de clé MATCHSTAT_KEY → ignoré"); return
     DATA.mkdir(exist_ok=True)
+    global left
+    try:                                          # quota déjà épuisé lors d'un passage précédent ? (plusieurs passages par jour)
+        q = json.loads(QUOTA.read_text())
+        if q.get("reset_at") and datetime.fromisoformat(q["reset_at"]) > datetime.now(timezone.utc):
+            left = q.get("left")
+    except (OSError, ValueError):
+        pass
+    if left is not None and left <= RESERVE:
+        print(f"dates des matchs : quota du jour presque épuisé ({left} appels restants) → rien à faire"); return
     today = date.today()
     now = datetime.now(timezone.utc).isoformat(timespec="minutes")
+    files, states, todo = {}, {}, []
     for tour in ("atp", "wta"):
-        f = DATA / f"match_dates_{tour}.json"
-        st = json.loads(f.read_text()) if f.exists() else {}
+        f = files[tour] = DATA / f"match_dates_{tour}.json"
+        st = states[tour] = json.loads(f.read_text()) if f.exists() else {}
         cal, seasons = st.setdefault("cal", {}), st.setdefault("seasons", {})
         # 1) calendrier (année en cours chaque semaine ; année d'avant une fois)
         for y in (today.year - 1, today.year):
@@ -71,45 +86,49 @@ def main():
                     print(f"dates {tour.upper()} : calendrier {y} → {len(evs)} tournois")
                 except (urllib.error.URLError, ValueError, KeyError, TimeoutError) as e:
                     print(f"dates {tour.upper()} : calendrier {y} en échec ({e})")
-        # 2) tournois à relever : en cours d'abord, puis rattrapage du plus récent au plus ancien
-        todo = []
+        # 2) tournois à relever : jamais relevés, ou pas encore définitifs (au plus 1 fois par jour)
         for y in (today.year, today.year - 1):
             for e in (cal.get(str(y)) or {}).get("events", []):
                 d0 = date.fromisoformat(e["d"])
                 age = (today - d0).days
                 if age < 0 or age > WINDOW:
                     continue
-                s = seasons.get(str(e["id"]))
-                # à relever : jamais relevé, ou pas encore définitif et pas déjà relevé aujourd'hui (au plus 1 fois par jour)
-                if not s or (not s.get("final") and s.get("fetched", "")[:10] < today.isoformat()):
-                    todo.append((0 if age < LIVE_DAYS else 1, -d0.toordinal(), e))
-        todo.sort(key=lambda x: (x[0], x[1]))
-        got = 0
-        for _, _, e in todo:
-            if not can_call():
-                break
-            try:
-                body = get(f"/tennis/v2/{tour}/tournament/results/{e['id']}")
-            except (urllib.error.URLError, ValueError, TimeoutError) as ex:
-                print(f"dates {tour.upper()} : {e['name']} en échec ({ex})"); continue
-            rows = []
-            for x in ((body.get("data") or {}).get("singles") or []):
-                if not x.get("result") or not x.get("date"):
-                    continue
-                p1, p2 = (x.get("player1") or {}).get("name"), (x.get("player2") or {}).get("name")
-                w = x.get("match_winner")
-                if not p1 or not p2:
-                    continue
-                win, los = (p1, p2) if w in (None, x.get("player1Id")) else (p2, p1)
-                rows.append([str(x["date"])[:10], x.get("roundId"), win, los])
-            age = (today - date.fromisoformat(e["d"])).days
-            seasons[str(e["id"])] = {"name": e["name"], "d": e["d"], "fetched": now, "final": age >= LIVE_DAYS, "m": rows}
-            got += 1
-        f.write_text(json.dumps(st, ensure_ascii=False))
-        n = sum(len(s.get("m", [])) for s in seasons.values())
-        rest = sum(1 for x in todo if not seasons.get(str(x[2]["id"]), {}).get("final"))
-        print(f"dates {tour.upper()} : {got} tournoi(s) relevé(s) · {len(seasons)} en cache, {n} matchs datés · reste à rattraper : {rest} · appels restants : {left}")
-
+                sv = seasons.get(str(e["id"]))
+                if not sv or (not sv.get("final") and sv.get("fetched", "")[:10] < today.isoformat()):
+                    # ordre : tournois en cours (les deux circuits), puis rattrapage WTA (aucune date par match dans
+                    # notre source), puis rattrapage ATP (Challengers et saisons passées), du plus récent au plus ancien
+                    todo.append((0 if age < LIVE_DAYS else (1 if tour == "wta" else 2), -d0.toordinal(), tour, e))
+    todo.sort(key=lambda x: (x[0], x[1]))
+    got = {"atp": 0, "wta": 0}
+    for _, _, tour, e in todo:
+        if not can_call():
+            break
+        try:
+            body = get(f"/tennis/v2/{tour}/tournament/results/{e['id']}")
+        except (urllib.error.URLError, ValueError, TimeoutError) as ex:
+            print(f"dates {tour.upper()} : {e['name']} en échec ({ex})"); continue
+        rows = []
+        for x in ((body.get("data") or {}).get("singles") or []):
+            if not x.get("result") or not x.get("date"):
+                continue
+            p1, p2 = (x.get("player1") or {}).get("name"), (x.get("player2") or {}).get("name")
+            w = x.get("match_winner")
+            if not p1 or not p2:
+                continue
+            win, los = (p1, p2) if w in (None, x.get("player1Id")) else (p2, p1)
+            rows.append([str(x["date"])[:10], x.get("roundId"), win, los])
+        age = (today - date.fromisoformat(e["d"])).days
+        states[tour]["seasons"][str(e["id"])] = {"name": e["name"], "d": e["d"], "fetched": now, "final": age >= LIVE_DAYS, "m": rows}
+        got[tour] += 1
+    for tour in ("atp", "wta"):
+        files[tour].write_text(json.dumps(states[tour], ensure_ascii=False))
+        seasons = states[tour]["seasons"]
+        n = sum(len(sv.get("m", [])) for sv in seasons.values())
+        rest = sum(1 for x in todo if x[2] == tour and not seasons.get(str(x[3]["id"]), {}).get("final"))
+        print(f"dates {tour.upper()} : {got[tour]} tournoi(s) relevé(s) · {len(seasons)} en cache, {n} matchs datés · reste à rattraper : {rest}")
+    if calls:
+        QUOTA.write_text(json.dumps({"left": left, "reset_at": reset_at}))
+    print(f"dates des matchs : {calls} appel(s) · appels restants aujourd'hui : {left}")
 
 if __name__ == "__main__":
     try:
