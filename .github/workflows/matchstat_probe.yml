@@ -6,6 +6,10 @@ on:
         description: "chemins à tester (séparés par des espaces)"
         required: false
         default: ""
+      grep:
+        description: "n'afficher que les lignes contenant ce mot (facultatif)"
+        required: false
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -19,4 +23,5 @@ jobs:
       - name: Sonde
         env:
           MATCHSTAT_KEY: ${{ secrets.MATCHSTAT_KEY }}
+          GREP: ${{ github.event.inputs.grep }}
         run: python tools/matchstat_probe.py ${{ github.event.inputs.paths }}
