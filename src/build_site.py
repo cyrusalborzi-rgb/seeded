@@ -132,7 +132,7 @@ tr.click{cursor:pointer} tr.click:hover td{background:#eef4fb!important}
 .sf{display:inline-block;color:#fff;font-size:10.5px;padding:1px 6px;border-radius:2px;white-space:nowrap} .sf:hover{text-decoration:none;opacity:.85}
 .sf.H{background:#2f6db5} .sf.IH{background:#4a5f7a} .sf.CL{background:#c4622d} .sf.G{background:#3f8f2f}
 .ct{font-size:10.5px;font-weight:bold;padding:1px 5px;border:1px solid #bbb;background:#f6f6f6;white-space:nowrap}
-.ct.G{background:#1d3557;color:#fff;border-color:#1d3557} .ct.M{background:#f6dc8a;border-color:#d9b84a;color:#5c4300} .ct.c5{background:#d9e4f1;border-color:#9fb3cc;color:#1d3557} .ct.c2{background:#eef0f2;border-color:#c9ced4;color:#444} .ct.F{background:#9fd36b;border-color:#7fb34b;color:#1d3557} .ct.C{background:#fff;color:#777;border-color:#ddd;font-weight:normal}
+.ct.G{background:#1d3557;color:#fff;border-color:#1d3557} .ct.M{background:#e6dcf5;border-color:#b9a3dc;color:#4b2a7a} .ct.c5{background:#d9e4f1;border-color:#9fb3cc;color:#1d3557} .ct.c2{background:#eef0f2;border-color:#c9ced4;color:#444} .ct.O{background:#f6dc8a;border-color:#d9b84a;color:#5c4300} .ct.F{background:#9fd36b;border-color:#7fb34b;color:#1d3557} .ct.C{background:#fff;color:#777;border-color:#ddd;font-weight:normal}
 tr.mo td{background:#eef2f7!important;font-weight:bold;color:#1d3557;font-size:12px}
 tr.nx td,tr.hl td{background:#fffbe6!important} td.tbc{color:#999} a.pl:hover{color:#1d4f91;text-decoration:underline}
 .ql{color:inherit;text-decoration:underline dotted #9aa8bb;text-underline-offset:3px} .ql:hover{color:#1d4f91;text-decoration:underline solid}
@@ -951,7 +951,7 @@ function renderPlayer() {
 const CIRC = D.circuit === 'wta' ? 'WTA' : 'ATP';
 const catLbl = (c, n, k) => c === 'F' ? (/Zhuhai|Elite/i.test(n || '') ? 'Elite Trophy' : /Tournament of Champions/i.test(n || '') ? 'Tournament of Champions' : CIRC + ' Finals')
   : ['1000', '500', '250'].includes(c) ? `${CIRC} ${c}` : (t('pcat', c, n, k) || c);
-const PCLS = {G: 'G', F: 'F', O: 'F', M: 'M', '1000': 'M', PM: 'M', P5: 'M', T1: 'M', '500': 'c5', P: 'c5', T2: 'c5', '250': 'c2', I: 'c2', T3: 'c2', T4: 'c2', T5: 'c2', W: 'c2', C: 'C'};
+const PCLS = {G: 'G', F: 'F', O: 'O', M: 'M', '1000': 'M', PM: 'M', P5: 'M', T1: 'M', '500': 'c5', P: 'c5', T2: 'c5', '250': 'c2', I: 'c2', T3: 'c2', T4: 'c2', T5: 'c2', W: 'c2', C: 'C'};
 const PAL_ORD = ['G', 'F', 'O', 'M', '1000', 'PM', 'P5', 'T1', '500', 'P', 'T2', '250', 'I', 'T3', 'T4', 'T5'];
 let palTab = 'w', palAll = false, palRows = [];
 function renderPal(pal) {
