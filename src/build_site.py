@@ -132,7 +132,7 @@ tr.click{cursor:pointer} tr.click:hover td{background:#eef4fb!important}
 .sf{display:inline-block;color:#fff;font-size:10.5px;padding:1px 6px;border-radius:2px;white-space:nowrap} .sf:hover{text-decoration:none;opacity:.85}
 .sf.H{background:#2f6db5} .sf.IH{background:#4a5f7a} .sf.CL{background:#c4622d} .sf.G{background:#3f8f2f}
 .ct{font-size:10.5px;font-weight:bold;padding:1px 5px;border:1px solid #bbb;background:#f6f6f6;white-space:nowrap}
-.ct.G{background:#1d3557;color:#fff;border-color:#1d3557} .ct.M{background:#d9e4f1;border-color:#9fb3cc;color:#1d3557} .ct.F{background:#9fd36b;border-color:#7fb34b;color:#1d3557} .ct.C{background:#fff;color:#777;border-color:#ddd;font-weight:normal}
+.ct.G{background:#1d3557;color:#fff;border-color:#1d3557} .ct.M{background:#f6dc8a;border-color:#d9b84a;color:#5c4300} .ct.c5{background:#d9e4f1;border-color:#9fb3cc;color:#1d3557} .ct.c2{background:#eef0f2;border-color:#c9ced4;color:#444} .ct.F{background:#9fd36b;border-color:#7fb34b;color:#1d3557} .ct.C{background:#fff;color:#777;border-color:#ddd;font-weight:normal}
 tr.mo td{background:#eef2f7!important;font-weight:bold;color:#1d3557;font-size:12px}
 tr.nx td,tr.hl td{background:#fffbe6!important} td.tbc{color:#999} a.pl:hover{color:#1d4f91;text-decoration:underline}
 .ql{color:inherit;text-decoration:underline dotted #9aa8bb;text-underline-offset:3px} .ql:hover{color:#1d4f91;text-decoration:underline solid}
@@ -245,6 +245,9 @@ __TCSS__
     <div class="box"><h2 data-i="chart_t"></h2><div class="boxin"><svg id="pl-chart" width="100%" height="190" viewBox="0 0 820 190"></svg></div></div>
     <div class="box"><h2 data-i="recent_t"></h2><div class="boxin"><table id="pl-recent"></table>
       <div class="meta" style="margin-top:6px" data-i="recent_note"></div></div></div>
+    <div class="box" id="pl-pal-box"><h2 data-i="pal_t"></h2><div class="boxin"><div class="meta" id="pl-pal-sum" style="margin:0 0 8px;font-size:13px;color:#333"></div>
+      <div id="pl-pal-tabs" class="ct-tabs"></div><table id="pl-pal"></table><div id="pl-pal-more" style="margin-top:6px"></div>
+      <div class="meta" id="pl-pal-note" style="margin-top:6px"></div></div></div>
   </div><div>
     <div class="box"><div class="boxin" style="text-align:center"><a id="pl-cmp" class="btn" style="display:inline-block"></a> <button class="btn shb" data-share="player" data-i="sh_btn"></button></div></div>
     <div class="box"><h2 data-i="pl_surf_t"></h2><div class="boxin"><table id="pl-rec"></table><div class="meta" id="pl-dur" style="margin-top:6px"></div></div></div>
@@ -260,6 +263,23 @@ __TCSS__
   <div style="margin:6px 0"><button class="btn" data-cc="all"></button><button class="btn" data-cc="big"></button><button class="btn" data-cc="500"></button><button class="btn" data-cc="250"></button><button class="btn" data-cc="C"></button></div>
   <div class="note" id="cal-sum" style="max-width:1000px"></div>
   <table id="cal-t" style="max-width:1000px"></table>
+</div>
+
+<!-- ================= TOURNOI : historique (#event/<clé>, point 10 bis) ================= -->
+<div class="page" id="p-event">
+  <div class="meta" style="margin:0 0 4px"><a class="ql" href="#calendar" data-i="ev_back"></a></div>
+  <h1 id="ev-h" style="margin:0"></h1><div class="meta" id="ev-meta" style="margin:4px 0 10px"></div>
+  <div class="hero">
+    <div class="card"><div class="k" data-i="ev_holder"></div><div class="v" id="ev-holder"></div><div class="meta" id="ev-holder2" style="margin:2px 0 0"></div></div>
+    <div class="card"><div class="k" data-i="ev_most"></div><div class="v" id="ev-most"></div><div class="meta" id="ev-most2" style="margin:2px 0 0"></div></div>
+    <div class="card"><div class="k" data-i="ev_editions"></div><div class="v" id="ev-n"></div><div class="meta" id="ev-n2" style="margin:2px 0 0"></div></div>
+  </div>
+  <div class="grid"><div>
+    <div class="box"><h2 data-i="ev_list_t"></h2><div class="boxin"><table id="ev-list"></table><div class="meta" style="margin-top:6px" data-i="ev_note"></div></div></div>
+  </div><div>
+    <div class="box"><h2 data-i="ev_most_t"></h2><div class="boxin"><table id="ev-most-t"></table></div></div>
+    <div class="box"><h2 data-i="ev_ctry_t"></h2><div class="boxin"><table id="ev-ctry"></table></div></div>
+  </div></div>
 </div>
 
 <!-- ================= SURFACE (#surface/hard|clay|grass|indoor) ================= -->
@@ -423,6 +443,17 @@ const T = {
   pl_top10: 'vs top 10 (ATP rank at the time)', pl_best: 'Best win — last 12 months', pl_nobest: 'No win in the last 12 months.',
   pl_best_txt: (o, n, tr, rd, d) => `${o} <span class="meta">(rated ${n})</span><br>${tr} · ${rd} · ${d}`, pl_d30: d => `30 days: ${d}`,
   recent_note: 'Points won = share of all points won in the match (the core of the Seeded Rating).',
+  ev_back: '← Calendar', ev_holder: 'Defending champion', ev_most: 'Most titles since 1990', ev_editions: 'Finals in our data',
+  ev_list_t: 'Roll of honour', ev_most_t: 'Most titles', ev_ctry_t: 'Titles by country', h_winner: 'Champion', h_finalist: 'Runner-up', h_titles: 'Titles',
+  ev_meta: d => `${CALY} edition: ${d}`, ev_since: y => `since ${y}`, ev_tie: n => `${n} players tied`, ev_none2: 'Nobody has won it twice since 1990.',
+  ev_none: 'No history for this tournament in our data yet.', ev_last: (y, s) => `${y} · final: ${s}`, ev_link: 'History of the tournament',
+  ev_note: 'Finals since 1990, from the same match data as the rest of the site. A tournament that changed city, surface or category keeps its name here (the Surface column shows it).',
+  pal_t: 'Career titles', pal_tab_w: n => `Titles (${n})`, pal_tab_l: n => `Finals lost (${n})`, pal_tab_c: n => `Challenger titles (${n})`,
+  pal_none: 'No title yet.', pal_none_l: 'No final lost.', pal_more: n => `Show all (${n})`, pal_less: 'Show less',
+  h_year: 'Year', h_cat: 'Category', h_surf: 'Surface', h_fin_w: 'Final against', h_fin_l: 'Lost to', carpet: 'Carpet',
+  pal_sum: (n, l) => `<b>${n}</b> title${n === 1 ? '' : 's'} · ${l} final${l === 1 ? '' : 's'} lost`,
+  pal_note: wta => 'Since 1990 · main-tour finals (team events and exhibitions excluded) · titles won by retirement or walkover included.' + (wta ? ' WTA 125 and ITF events are not in our data.' : ''),
+  pcat: (c, n, k) => ({G: k > 1 ? 'Grand Slams' : 'Grand Slam', O: k ? 'Olympic gold' : 'Olympics', M: 'Masters 1000', C: 'Challenger', PM: 'Premier Mandatory', P5: 'Premier 5', P: 'Premier', I: 'International', T1: 'Tier I', T2: 'Tier II', T3: 'Tier III', T4: 'Tier IV', T5: 'Tier V', W: 'WTA'})[c],
   pl_plus_t: 'Seeded+ · player stats', pl_plus: '🔒 Serve &amp; return profile, clutch stats',
   pred_meta: 'Pick two players and a surface — powered by the Seeded Rating (real data)', bo3: 'Best of 3', bo5: 'Best of 5',
   rec_meta: 'Every number published before the tournament, checked after it. No hiding.',
@@ -552,6 +583,17 @@ const T = {
   pl_top10: 'Contre le top 10 (classement ATP du moment)', pl_best: 'Plus belle victoire — 12 derniers mois', pl_nobest: 'Aucune victoire sur les 12 derniers mois.',
   pl_best_txt: (o, n, tr, rd, d) => `${o} <span class="meta">(noté ${n})</span><br>${tr} · ${rd} · ${d}`, pl_d30: d => `30 jours : ${d}`,
   recent_note: 'Points gagnés = part de tous les points du match remportés par le joueur (le cœur du Seeded Rating).',
+  ev_back: '← Calendrier', ev_holder: 'Tenant du titre', ev_most: 'Le plus titré depuis 1990', ev_editions: 'Finales dans nos données',
+  ev_list_t: 'Palmarès du tournoi', ev_most_t: 'Les plus titrés', ev_ctry_t: 'Titres par pays', h_winner: 'Vainqueur', h_finalist: 'Finaliste', h_titles: 'Titres',
+  ev_meta: d => `Édition ${CALY} : ${d}`, ev_since: y => `depuis ${y}`, ev_tie: n => `${n} ex æquo`, ev_none2: 'Personne ne l\'a gagné deux fois depuis 1990.',
+  ev_none: 'Pas encore d\'historique pour ce tournoi dans nos données.', ev_last: (y, s) => `${y} · finale : ${s}`, ev_link: 'Historique du tournoi',
+  ev_note: 'Finales depuis 1990, avec les mêmes données de matchs que le reste du site. Un tournoi qui a changé de ville, de surface ou de catégorie garde ici son nom (la colonne Surface le montre).',
+  pal_t: 'Palmarès', pal_tab_w: n => `Titres (${n})`, pal_tab_l: n => `Finales perdues (${n})`, pal_tab_c: n => `Titres Challenger (${n})`,
+  pal_none: 'Aucun titre pour l\'instant.', pal_none_l: 'Aucune finale perdue.', pal_more: n => `Tout afficher (${n})`, pal_less: 'Réduire',
+  h_year: 'Année', h_cat: 'Catégorie', h_surf: 'Surface', h_fin_w: 'Finale contre', h_fin_l: 'Battu par', carpet: 'Moquette',
+  pal_sum: (n, l) => `<b>${n}</b> titre${n > 1 ? 's' : ''} · ${l} finale${l > 1 ? 's' : ''} perdue${l > 1 ? 's' : ''}`,
+  pal_note: wta => 'Depuis 1990 · finales du circuit principal (hors épreuves par équipes et exhibitions) · titres gagnés sur abandon ou forfait compris.' + (wta ? ' Les WTA 125 et ITF ne sont pas dans nos données.' : ''),
+  pcat: (c, n, k) => ({G: k > 1 ? 'Grands Chelems' : 'Grand Chelem', O: k ? 'or olympique' : 'JO', M: 'Masters 1000', C: 'Challenger', PM: 'Premier Mandatory', P5: 'Premier 5', P: 'Premier', I: 'International', T1: 'Tier I', T2: 'Tier II', T3: 'Tier III', T4: 'Tier IV', T5: 'Tier V', W: 'WTA'})[c],
   pl_plus_t: 'Seeded+ · stats joueur', pl_plus: '🔒 Profil service / retour, stats sur les points importants',
   pred_meta: 'Choisis deux joueurs et une surface — calculé avec le Seeded Rating (vraies données)', bo3: '2 sets gagnants', bo5: '3 sets gagnants',
   rec_meta: 'Chaque chiffre publié avant le tournoi, vérifié après. Sans rien cacher.',
@@ -640,7 +682,7 @@ if (CIRCUIT === 'wta') {
               .replace(/\b([Ll])e favori\b/g, (m, l) => (l === 'L' ? 'L' : 'l') + 'a favorite').replace(/\bun favori\b/g, 'une favorite')
               .replace(/\b([Ff])avoris\b/g, '$1avorites').replace(/\b([Ff])avori\b/g, '$1avorite')
               .replace(/\bdu vainqueur\b/g, 'de la gagnante').replace(/\b([Ll])e vainqueur\b/g, (m, l) => (l === 'L' ? 'L' : 'l') + 'a gagnante')
-              .replace(/\b([Vv])ainqueur\b/g, (m, v) => (v === 'V' ? 'G' : 'g') + 'agnante').replace(/\binactif\b/g, 'inactive').replace(/\bdroitier\b/g, 'droitière').replace(/\bgaucher\b/g, 'gauchère')};
+              .replace(/\b([Vv])ainqueur\b/g, (m, v) => (v === 'V' ? 'G' : 'g') + 'agnante').replace(/\binactif\b/g, 'inactive').replace(/\bdroitier\b/g, 'droitière').replace(/\bgaucher\b/g, 'gauchère').replace(/\bBattu par\b/g, 'Battue par').replace(/Le plus titré/g, 'La plus titrée').replace(/Les plus titrés/g, 'Les plus titrées').replace(/Tenant du titre/g, 'Tenante du titre')};
   T.en.cal_meta = T.en.cal_meta.replace('January 2026', 'October 2026'); T.fr.cal_meta = T.fr.cal_meta.replace('janvier 2026', 'octobre 2026');
   window.SEEDED_TR = W; window.SEEDED_TL = 'WTA';                   // aussi pour la page tournoi intégrée
   for (const l of ['en', 'fr']) for (const k in T[l]) { const v = T[l][k];
@@ -673,6 +715,8 @@ const flagH = iso => iso ? `<span class="fl fl-${iso}"></span>` : '';
 const tKey = n => String(n || '').trim().toLowerCase().replace(/^(atp|wta)\s+(?!finals)/, '').replace(/\s+\d{4}$/, '');
 const tIso = n => { const T = D.tflags || {}, k = tKey(n), k2 = k.replace(/\s+\d+$/, '').replace(/\s+#\d+$/, ''); return T[k] || T[k2] || T[k2.replace(/\s+(challenger|open)$/, '')] || null; };
 const tf = (n, txt) => flagH(tIso(n)) + (txt ?? t('tour', n));
+const oppL = (i, txt, iso) => i != null && R[i] ? plink(i, txt) : flagH(iso) + esc(txt);
+const evA = (k, html) => k && D.evk && D.evk[k] ? `<a class="ql" href="#event/${encodeURIComponent(k)}" title="${t('ev_link')}">${html}</a>` : html;
 const plink = (i, txt) => i == null || !R[i] ? (txt ?? '') : `<a class="pl" href="#player/${R[i].slug}">${flagH(R[i].iso)}${txt ?? R[i].name}</a>`;
 const nlink = name => plink(BYNAME[name], name);
 window.SEEDED_PLINK = nlink;                       // page tournoi intégrée : noms du tableau des chances -> pages joueurs
@@ -768,7 +812,7 @@ const SFKEY = {H: 'hard', IH: 'indoor', CL: 'clay', G: 'grass'}, SFCODE = {hard:
 const inSf = (c, sf) => sf === 'hard' ? ['H', 'IH'].includes(c) : SFKEY[c] === sf;
 const sfChip = c => `<a class="sf ${c}" href="#surface/${SFKEY[c]}">${t('surf2', c)}</a>`;
 const CATF = {G: 'big', M: 'big', F: 'big', '500': '500', '250': '250', C: 'C'};
-const catChip = (c, lvl) => CATF[c] ? `<a class="ct ${c}" href="#calendar/${CATF[c]}">${t('cat', c)}${lvl ? ' ' + lvl : ''}</a>` : `<span class="ct ${c}">${t('cat', c)}${lvl ? ' ' + lvl : ''}</span>`;
+const catChip = (c, lvl) => CATF[c] ? `<a class="ct ${({'500': 'c5', '250': 'c2'})[c] || c}" href="#calendar/${CATF[c]}">${t('cat', c)}${lvl ? ' ' + lvl : ''}</a>` : `<span class="ct ${c}">${t('cat', c)}${lvl ? ' ' + lvl : ''}</span>`;
 const dfmt = (iso, sure = true) => { const d = new Date(iso + 'T12:00:00');
   return sure ? d.toLocaleDateString(L === 'fr' ? 'fr-FR' : 'en-GB', {day: 'numeric', month: 'short'}) : t('tbc'); };
 const monthName = iso => { const s = new Date(iso + 'T12:00:00').toLocaleDateString(L === 'fr' ? 'fr-FR' : 'en-GB', {month: 'long', year: 'numeric'}); return s[0].toUpperCase() + s.slice(1); };
@@ -791,7 +835,7 @@ function renderCalendar() {
       // point 36b : favori annoncé 7 jours avant chaque tournoi, puis figé jusqu'à la fin (✓ / ✗ une fois le vainqueur connu)
       const fv = e.fav ? `<div class="calfav">${t('cal_fav')} ${e.fav_i != null ? plink(e.fav_i, e.fav) : e.fav}` +
         (e.win ? (e.win === e.fav ? ' <span class="ok">✓</span>' : ' <span class="ko">✗</span>') : '') + '</div>' : '';
-      h += `<tr class="${nx && e === nx ? 'nx' : ''}"><td class="${e.sure ? '' : 'tbc'}">${dfmt(e.d, e.sure)}</td><td>${['G', 'M', 'F'].includes(e.cat) ? '<b>' + tf(e.name) + '</b>' : e.iso ? flagH(e.iso) + t('tour', e.name) : tf(e.name)}${e.ctry && !e.iso ? ` <span class="meta" style="margin:0">${e.ctry}</span>` : ''}${fv}</td>
+      h += `<tr class="${nx && e === nx ? 'nx' : ''}"><td class="${e.sure ? '' : 'tbc'}">${dfmt(e.d, e.sure)}</td><td>${evA(e.hk, ['G', 'M', 'F'].includes(e.cat) ? '<b>' + tf(e.name) + '</b>' : e.iso ? flagH(e.iso) + t('tour', e.name) : tf(e.name))}${e.ctry && !e.iso ? ` <span class="meta" style="margin:0">${e.ctry}</span>` : ''}${fv}</td>
         <td>${catChip(e.cat, e.lvl)}</td><td>${sfChip(e.surf)}</td></tr>`;
     });
     if (calCat === 'C' && !CH.length) h += `<tr><td colspan="4" class="z">${t('cal_noC')}</td></tr>`;
@@ -817,7 +861,7 @@ function renderSurface() {
   $('#sf-spec').innerHTML = [...R.slice(0, 100)].sort((a, b) => gain(b) - gain(a)).slice(0, 8)
     .map(r => `<tr><td><b>${plink(r.rank - 1)}</b></td><td class="n">${nr}${r.rank} → ${nr}${srk[r.id]}</td>${sp(r)}</tr>`).join('');
   const up = D.cal.events.filter(e => inSf(e.surf, SF) && e.d >= today).slice(0, 6);
-  $('#sf-next').innerHTML = up.length ? up.map(e => `<tr><td class="${e.sure ? '' : 'tbc'}">${e.sure ? dfmt(e.d) : monthName(e.d)}</td><td><a class="ql" href="#calendar">${tf(e.name)}</a></td><td>${catChip(e.cat)}</td></tr>`).join('') : `<tr><td>${t('sf_none')}</td></tr>`;
+  $('#sf-next').innerHTML = up.length ? up.map(e => `<tr><td class="${e.sure ? '' : 'tbc'}">${e.sure ? dfmt(e.d) : monthName(e.d)}</td><td><a class="ql" href="${e.hk && D.evk && D.evk[e.hk] ? '#event/' + encodeURIComponent(e.hk) : '#calendar'}">${tf(e.name)}</a></td><td>${catChip(e.cat)}</td></tr>`).join('') : `<tr><td>${t('sf_none')}</td></tr>`;
   $('#sf-titles-t').textContent = t('sf_titles_t', D.season_year);
   const cnt = {}; D.season.filter(e => e.win && e.cat !== 'C' && inSf(e.surf, SF)).forEach(e => { (cnt[e.win] = cnt[e.win] || {n: 0, i: e.win_i, big: 0}).n++; if (['G', 'M', 'F'].includes(e.cat)) cnt[e.win].big++; });
   const tl = Object.entries(cnt).sort((a, b) => b[1].n - a[1].n || b[1].big - a[1].big).slice(0, 8);
@@ -825,7 +869,7 @@ function renderSurface() {
 }
 function renderHomeNext() {
   $('#home-next').innerHTML = (D.cal.events.length ? '' : `<tr><td class="z" style="white-space:normal">${t('cal_none')}</td></tr>`) + D.cal.events.filter(e => e.d >= today).slice(0, 5).map(e =>
-    `<tr><td class="${e.sure ? '' : 'tbc'}">${e.sure ? dfmt(e.d) : monthName(e.d)}</td><td><a class="ql" href="#calendar">${tf(e.name)}</a></td><td>${sfChip(e.surf)}</td></tr>`).join('');
+    `<tr><td class="${e.sure ? '' : 'tbc'}">${e.sure ? dfmt(e.d) : monthName(e.d)}</td><td><a class="ql" href="${e.hk && D.evk && D.evk[e.hk] ? '#event/' + encodeURIComponent(e.hk) : '#calendar'}">${tf(e.name)}</a></td><td>${sfChip(e.surf)}</td></tr>`).join('');
   $('#r-sflinks').innerHTML = t('sf_links') + ' ' + SFS.map(k => `<a href="#surface/${k}">${t(k)}</a>`).join(' · ');
 }
 document.querySelectorAll('[data-cc]').forEach(b => b.onclick = () => { location.hash = '#calendar/' + b.dataset.cc; });
@@ -899,9 +943,73 @@ function renderPlayer() {
     `<tr><td><a class="ql" href="${rHash(v, 'note')}/${I.slug}">${t('v_' + v)}</a></td><td class="n b">${pct(skv(I, v, 'note'))}</td><td class="n meta" style="margin:0"><a class="ql" href="${rHash(v, 'note')}/${I.slug}">${nr}${skRank(I, v, 'note')}</a></td></tr>`).join('');
   $('#pl-skn').innerHTML = !I.sk || !I.sk.all ? t('sk_none') : t('sk_pl_note');
   $('#pl-cmp').textContent = t('pl_cmp'); $('#pl-cmp').href = `#predictor/${I.slug}`;
-  ['#pl-wl', '#pl-wls', '#pl-recent', '#pl-rec', '#pl-dur', '#pl-best', '#pl-chart'].forEach(s => $(s).innerHTML = '');
+  ['#pl-wl', '#pl-wls', '#pl-recent', '#pl-rec', '#pl-dur', '#pl-best', '#pl-chart', '#pl-pal-sum', '#pl-pal-tabs', '#pl-pal', '#pl-pal-more', '#pl-pal-note'].forEach(s => $(s).innerHTML = '');
   $('#pl-meta').textContent = I.ioc;
   playerData(i, P => fillPlayer(I, P));
+}
+// point 10 : palmarès (finales depuis 1990 : [date, tournoi, catégorie, surface, adversaire, index adversaire, score, gagnée])
+const CIRC = D.circuit === 'wta' ? 'WTA' : 'ATP';
+const catLbl = (c, n, k) => c === 'F' ? (/Zhuhai|Elite/i.test(n || '') ? 'Elite Trophy' : /Tournament of Champions/i.test(n || '') ? 'Tournament of Champions' : CIRC + ' Finals')
+  : ['1000', '500', '250'].includes(c) ? `${CIRC} ${c}` : (t('pcat', c, n, k) || c);
+const PCLS = {G: 'G', F: 'F', O: 'F', M: 'M', '1000': 'M', PM: 'M', P5: 'M', T1: 'M', '500': 'c5', P: 'c5', T2: 'c5', '250': 'c2', I: 'c2', T3: 'c2', T4: 'c2', T5: 'c2', W: 'c2', C: 'C'};
+const PAL_ORD = ['G', 'F', 'O', 'M', '1000', 'PM', 'P5', 'T1', '500', 'P', 'T2', '250', 'I', 'T3', 'T4', 'T5'];
+let palTab = 'w', palAll = false, palRows = [];
+function renderPal(pal) {
+  palRows = pal; palTab = 'w'; palAll = false;
+  const W = pal.filter(x => x[7] && x[2] !== 'C'), Lf = pal.filter(x => !x[7] && x[2] !== 'C'), C = pal.filter(x => x[7] && x[2] === 'C');
+  const cnt = {}; W.forEach(x => cnt[x[2]] = (cnt[x[2]] || 0) + 1);
+  const parts = PAL_ORD.filter(c => cnt[c]).map(c => `<span class="ct ${PCLS[c] || ''}" style="font-size:12px">${cnt[c]}&nbsp;${catLbl(c, W.find(x => x[2] === c)[1], cnt[c]).replace(/ /g, '&nbsp;')}</span>`);
+  $('#pl-pal-sum').innerHTML = t('pal_sum', W.length, Lf.length) + (parts.length ? '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px">' + parts.join('') + '</div>' : '');
+  $('#pl-pal-note').textContent = t('pal_note', D.circuit === 'wta');
+  $('#pl-pal-tabs').innerHTML = [['w', t('pal_tab_w', W.length)], ['l', t('pal_tab_l', Lf.length)], ...(C.length ? [['c', t('pal_tab_c', C.length)]] : [])]
+    .map(([k, txt]) => `<button data-pt="${k}">${txt}</button>`).join('');
+  $('#pl-pal-tabs').querySelectorAll('button').forEach(b => b.onclick = () => { palTab = b.dataset.pt; palAll = false; drawPal(); });
+  drawPal();
+}
+function drawPal() {
+  const rows = palRows.filter(x => palTab === 'w' ? x[7] && x[2] !== 'C' : palTab === 'l' ? !x[7] && x[2] !== 'C' : x[7] && x[2] === 'C'), N = 10;
+  $('#pl-pal-tabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.pt === palTab));
+  const srf = s => s ? (t(SURF_KEY[s] === 'hard' && s === 'Carpet' ? 'carpet' : (SURF_KEY[s] || s.toLowerCase())) || s) : '–';
+  $('#pl-pal').innerHTML = !rows.length ? `<tr><td>${t(palTab === 'l' ? 'pal_none_l' : 'pal_none')}</td></tr>` :
+    `<tr><th>${t('h_year')}</th><th>${t('h_tourn')}</th><th>${t('h_cat')}</th><th>${t(palTab === 'l' ? 'h_fin_l' : 'h_fin_w')}</th><th>${t('h_score')}</th><th>${t('h_surf')}</th></tr>` +
+    (palAll ? rows : rows.slice(0, N)).map(x => `<tr><td>${x[0].slice(0, 4)}</td><td>${evA(x[10], flagH(x[8] || tIso(x[1])) + (x[2] === 'O' ? (L === 'fr' ? 'Jeux olympiques' : 'Olympics') : t('tour', x[1])))}</td><td><span class="ct ${PCLS[x[2]] || ''}">${catLbl(x[2], x[1], 0)}</span></td>
+      <td>${oppL(x[5], x[4], x[9])}</td><td style="white-space:nowrap">${esc(x[6])}</td><td>${srf(x[3])}</td></tr>`).join('');
+  $('#pl-pal-more').innerHTML = rows.length > N ? `<a class="ql" href="javascript:void 0" id="pl-pal-mb">${palAll ? t('pal_less') : t('pal_more', rows.length)}</a>` : '';
+  const mb = $('#pl-pal-mb'); if (mb) mb.onclick = () => { palAll = !palAll; drawPal(); };
+}
+// point 10 bis : historique d'un tournoi (finales depuis 1990) ; D.evh chargé à part dans la version publiée
+let EVK = null;
+const ctryName = c => { try { return new Intl.DisplayNames([L], {type: 'region'}).of(c.toUpperCase()); } catch (e) { return c.toUpperCase(); } };
+function evData(cb) {
+  if (D.evh) return cb();
+  $('#ev-list').innerHTML = '<tr><td>…</td></tr>';
+  fetch(CIRCUIT === 'wta' ? 'data/events_wta.json' : 'data/events.json').then(r => r.json()).then(j => { D.evh = j; cb(); }).catch(() => {});
+}
+function renderEvent() { evData(drawEvent); }
+function drawEvent() {
+  const k = EVK, rows = (D.evh && D.evh[k]) || [], ce = [...D.cal.events, ...(D.cal.ch || [])].find(e => e.hk === k);
+  const nr = rows[0], nm = ce ? ce.name : nr ? nr[0] && (k.startsWith('C|') ? k.slice(2) : k) : k;
+  const iso = ce ? (ce.iso || tIso(ce.name)) : nr && nr[10];
+  $('#ev-h').innerHTML = flagH(iso) + (ce ? t('tour', ce.name) : esc(nm));
+  $('#ev-meta').innerHTML = ce ? [catChip(ce.cat, ce.lvl), sfChip(ce.surf), t('ev_meta', dfmt(ce.d, ce.sure))].join(' ') : '';
+  const who = (n, i, is) => oppL(i, n, is);
+  if (!rows.length) { ['#ev-holder', '#ev-holder2', '#ev-most', '#ev-most2', '#ev-n', '#ev-n2', '#ev-most-t', '#ev-ctry'].forEach(s => $(s).innerHTML = ''); $('#ev-list').innerHTML = `<tr><td>${t('ev_none')}</td></tr>`; return; }
+  $('#ev-holder').innerHTML = who(nr[1], nr[2], nr[3]); $('#ev-holder2').innerHTML = t('ev_last', nr[0], esc(nr[7]));
+  const cnt = {}; rows.forEach(x => { const c = cnt[x[1]] || (cnt[x[1]] = {n: 0, i: x[2], iso: x[3], y: []}); c.n++; c.y.push(x[0]); });
+  const top = Object.entries(cnt).sort((a, b) => b[1].n - a[1].n || Math.max(...b[1].y) - Math.max(...a[1].y));
+  const best = top.filter(x => x[1].n === top[0][1].n);
+  $('#ev-most').innerHTML = top[0][1].n < 2 ? '–' : best.length > 2 ? t('ev_tie', best.length) : best.map(([n, c]) => who(n, c.i, c.iso)).join(' / ');
+  $('#ev-most2').innerHTML = top[0][1].n < 2 ? t('ev_none2') : t('pl_titles', top[0][1].n);
+  const first = Math.min(...rows.map(x => x[0]));
+  $('#ev-n').textContent = rows.length; $('#ev-n2').textContent = t('ev_since', first);
+  const two = top.filter(x => x[1].n >= 2);
+  $('#ev-most-t').innerHTML = two.length ? `<tr><th>${t('h_player')}</th><th>${t('h_titles')}</th><th>${t('h_year')}</th></tr>` + two.slice(0, 10).map(([n, c]) =>
+    `<tr><td>${who(n, c.i, c.iso)}</td><td class="n b">${c.n}</td><td style="white-space:normal">${c.y.slice().sort().join(', ')}</td></tr>`).join('') : `<tr><td>${t('ev_none2')}</td></tr>`;
+  const cc = {}; rows.forEach(x => { if (x[3]) cc[x[3]] = (cc[x[3]] || 0) + 1; });
+  $('#ev-ctry').innerHTML = Object.entries(cc).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([c, n]) => `<tr><td>${flagH(c)}${ctryName(c)}</td><td class="n b">${n}</td></tr>`).join('');
+  const srf = s => s ? (t(s === 'Carpet' ? 'carpet' : (SURF_KEY[s] || s.toLowerCase())) || s) : '–';
+  $('#ev-list').innerHTML = `<tr><th>${t('h_year')}</th><th>${t('h_winner')}</th><th>${t('h_finalist')}</th><th>${t('h_score')}</th><th>${t('h_surf')}</th></tr>` +
+    rows.map(x => `<tr><td>${x[0]}</td><td><b>${who(x[1], x[2], x[3])}</b></td><td>${who(x[4], x[5], x[6])}</td><td style="white-space:nowrap">${esc(x[7])}</td><td>${srf(x[8])}</td></tr>`).join('');
 }
 function fillPlayer(I, P) {
   window._curP = P;                                        // pour le visuel à partager (point 15)
@@ -916,11 +1024,12 @@ function fillPlayer(I, P) {
     [['pl_all', rc.all], ['hard', rc.hard], ['clay', rc.clay], ['grass', rc.grass], ['indoor', rc.indoor || [0, 0]], ['pl_main', rc.main], ['pl_top10', rc.top10]]
       .map(([k, x], j) => `<tr><td style="white-space:normal">${j === 0 ? '<b>' + t(k) + '</b>' : SFS.includes(k) ? `<a class="ql" href="#surface/${k}">${t(k)}</a>` : t(k)}</td><td class="n">${wl(x)}</td><td class="n${j === 0 ? ' b' : ''}">${wp(x)}</td></tr>`).join('');
   const bw = P.best;
-  $('#pl-best').innerHTML = bw ? t('pl_best_txt', `<b>${plink(bw.opp_i, bw.opp)}</b>`, fmt(bw.opp_note), tf(bw.t), t('round', bw.rd), dt(bw.date)) + ` · <b>${bw.score}</b>` : t('pl_nobest');
+  $('#pl-best').innerHTML = bw ? t('pl_best_txt', `<b>${oppL(bw.opp_i, bw.opp, bw.opp_iso)}</b>`, fmt(bw.opp_note), tf(bw.t), t('round', bw.rd), dt(bw.date)) + ` · <b>${bw.score}</b>` : t('pl_nobest');
   $('#pl-recent').innerHTML = `<tr><th>${t('h_date')}</th><th>${t('h_tourn')}</th><th>${t('h_rd')}</th><th>${t('h_opp')}</th><th>${t('h_opprt')}</th><th></th><th>${t('h_score')}</th><th>${t('h_dur')}</th><th>${t('h_pts')}</th></tr>` +
-    P.recent.map(m => `<tr><td>${dt(m.date)}</td><td>${tf(m.t)}</td><td>${t('round', m.rd)}</td><td>${plink(m.opp_i, m.opp)}</td><td class="n">${fmt(m.opp_note)}</td>
+    P.recent.map(m => `<tr><td>${dt(m.date)}</td><td>${tf(m.t)}</td><td>${t('round', m.rd)}</td><td>${oppL(m.opp_i, m.opp, m.opp_iso)}</td><td class="n">${fmt(m.opp_note)}</td>
     <td class="${m.res === 'W' ? 'up' : 'down'}">${m.res === 'W' ? t('win') : t('loss')}</td><td>${m.score}</td><td class="n">${dur(m.min) || '–'}</td><td class="n">${pct(m.dom)}</td></tr>`).join('');
   $('#pl-dur').innerHTML = (I.m3 || I.m5) ? t('pl_dur', dur(I.m3), I.n3, dur(I.m5), I.n5) : '';
+  renderPal(P.pal || []);
   // courbe 24 mois (les mois sans note fiable sont laissés vides)
   const mob = window.innerWidth < 760, h = P.history, W = mob ? 400 : 820, H = mob ? 210 : 190, Lm = 34, B = 25, Tm = 14;
   $('#pl-chart').setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -1397,7 +1506,7 @@ function fbToggle(force) {
 }
 function renderFeedback() { $('#fb-btn').textContent = t('fb_btn'); $('#fb-title').textContent = t('fb_title'); }
 
-function renderAll() { renderFeedback(); renderStatic(); renderHome(); renderHomeNext(); renderOdds(); renderRating(); renderCalendar(); renderSurface(); renderPlayer(); renderPredictor(); renderRecord(); renderArchives(); renderContest(); renderMethod();
+function renderAll() { renderFeedback(); renderStatic(); renderHome(); renderHomeNext(); renderOdds(); renderRating(); renderCalendar(); renderSurface(); renderPlayer(); renderPredictor(); renderRecord(); renderArchives(); renderContest(); renderMethod(); if (EVK) renderEvent();
   if (TOUR) TOUR.setLang(L); else TOUR = SeededTournament($('#tour-app'), DT, L); }
 
 // ------------------------------------------------------------ interactions
@@ -1419,11 +1528,12 @@ function route() {
     document.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x.dataset.s === surf)); renderRating(); }
   if (id === 'contest' && arg === 'join' && arg2) { CT.invite = arg2.toUpperCase(); CT.inviteInfo = null; if (CT.loaded) ctLoad(); }   // lien d'invitation d'une ligue (point 3d)
   else if (id === 'contest' && CT.loaded) ctLoad();                       // rafraîchit en revenant sur la page
+  if (id === 'event') { EVK = decodeURIComponent(arg || ''); renderEvent(); }
   if (id === 'calendar') { calCat = ['big', '500', '250', 'C'].includes(arg) ? arg : 'all'; renderCalendar(); }
   if (id === 'predictor' && arg && SLUG[arg] != null) {           // « Comparer » depuis une page joueur
     const k = SLUG[arg]; $('#pa').value = k; if (+$('#pb').value === k) $('#pb').value = k === 0 ? 1 : 0; renderPredictor(); }
   document.querySelectorAll('.page').forEach(p => p.style.display = p.id === 'p-' + id ? 'block' : 'none');
-  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (id === 'surface' ? 'calendar' : id)));
+  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (['surface', 'event'].includes(id) ? 'calendar' : id)));
   window.scrollTo(0, 0);
   if (id === 'rating' && arg2 && SLUG[arg2] != null) {          // #rating/clay/carlos-alcaraz : surligne le joueur dans le classement
     const a = document.querySelector(`#r-full a[href="#player/${arg2}"]`), tr = a && a.closest('tr');
@@ -1445,6 +1555,7 @@ def flag_css(d):
     """Point 1 : feuille de style des drapeaux, réduite aux pays présents dans les données de la page."""
     used = {r.get("iso") for r in d.get("ranking", [])} | set((d.get("tflags") or {}).values())
     used |= {e.get("iso") for e in (d.get("cal") or {}).get("ch", []) if isinstance(e, dict)}
+    used |= set(d.get("pal_isos") or [])
     return "\n".join(l for l in flags.css().split("\n") if not l.startswith(".fl-") or l[4:l.index("{")] in used)
 
 def page(data_obj, facts, tour, circ="atp", files=True):
@@ -1472,7 +1583,8 @@ for circ, html_name, pdir, h2h_name, alone in (("atp", "index.html", "p", "h2h.j
         f.unlink()
     for p in site_data["players"]:
         (SITE / "data" / pdir / f"{p['id']}.json").write_text(json.dumps(p))
-    light = {k: v for k, v in site_data.items() if k not in ("h2h", "players")}
+    (SITE / "data" / ("events_wta.json" if circ == "wta" else "events.json")).write_text(json.dumps(site_data.get("evh", {})))
+    light = {k: v for k, v in site_data.items() if k not in ("h2h", "players", "evh")}
     (SITE / html_name).write_text(page(light, facts, tour, circ), encoding="utf-8")
     # 2) version tout-en-un (fichier unique, pour l'ouvrir sans serveur)
     (OUT / alone).write_text(page(site_data, facts, tour, circ, files=False), encoding="utf-8")

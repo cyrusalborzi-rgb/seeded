@@ -1,6 +1,7 @@
 """Prépare les données du site (outputs/site_data.json) à partir des données TennisMyLife et des sorties du backtest.
 python build_data.py --wta  ->  outputs/site_data_wta.json (circuit féminin : fichiers *_wta, pas de WTA 125 / ITF dans la source)"""
-import json, sys
+import json, re, sys
+import flags
 from datetime import date
 from pathlib import Path
 import numpy as np
@@ -145,7 +146,7 @@ calib = pd.read_csv(OUT / f"calibration_titres{SUF}.csv")
 # ---- comparateur : face-à-face (tous niveaux, abandons compris, forfaits exclus) + forme récente
 idx = {pid: i for i, pid in enumerate(top.id)}
 RAWCOLS = {"tourney_id", "tourney_name", "tourney_level", "surface", "indoor", "tourney_date", "round", "winner_id", "loser_id", "score",
-           "winner_age", "winner_hand", "winner_ht", "loser_age", "loser_hand", "loser_ht"}
+           "winner_age", "winner_hand", "winner_ht", "loser_age", "loser_hand", "loser_ht", "winner_name", "loser_name", "winner_ioc", "loser_ioc"}
 frames = []
 for y in range(1990, YEAR + 1):
     for f in RAW_FILES(y):
@@ -172,6 +173,12 @@ for r in both_top.itertuples(index=False):
     d = str(r.tourney_date)
     h2h.setdefault(key, []).append([f"{d[:4]}-{d[4:6]}-{d[6:]}", r.tourney_name, r.round, str(r.surface),
                                     0 if a < b else 1, str(r.score)])      # 0 = le plus petit index a gagné
+# pays de tous les joueurs vus dans les données (dernier pays connu) → drapeau aussi pour les adversaires hors top 300
+_io = pd.concat([allm_all[["tourney_date", "winner_id", "winner_name", "winner_ioc"]].set_axis(["d", "id", "n", "ioc"], axis=1),
+                 allm_all[["tourney_date", "loser_id", "loser_name", "loser_ioc"]].set_axis(["d", "id", "n", "ioc"], axis=1)])
+_io = _io.sort_values("d").drop_duplicates("id", keep="last")
+PISO = {pid: flags.iso_player(flags.fix_ioc(n, ioc)) for pid, n, ioc in zip(_io.id, _io.n, _io.ioc)}
+PISO = {k: v for k, v in PISO.items() if v}
 form = {}
 recent_all = allm[(allm.winner_id.isin(idx) | allm.loser_id.isin(idx))].sort_values("tourney_date", ascending=False)
 names = dict(zip(m.winner_id, m.winner_name)) | dict(zip(m.loser_id, m.loser_name))
@@ -179,8 +186,60 @@ for pid, i in idx.items():
     g = recent_all[(recent_all.winner_id == pid) | (recent_all.loser_id == pid)].head(10)
     form[i] = [[f"{str(r.tourney_date)[:4]}-{str(r.tourney_date)[4:6]}-{str(r.tourney_date)[6:]}", r.tourney_name, r.round,
                 str(r.surface), names.get(r.loser_id if r.winner_id == pid else r.winner_id, "?"),
-                "W" if r.winner_id == pid else "L", str(r.score)] for r in g.itertuples(index=False)]
+                "W" if r.winner_id == pid else "L", str(r.score), PISO.get(r.loser_id if r.winner_id == pid else r.winner_id)] for r in g.itertuples(index=False)]
 print("face-à-face :", len(h2h), "paires,", sum(len(v) for v in h2h.values()), "matchs")
+
+# ---- point 10 : palmarès (finales depuis 1990, gagnées ET perdues ; titres par abandon ou forfait compris)
+# Épreuves par équipes et exhibitions retirées (pas des titres) : Coupe Davis / BJK Cup, United Cup, ATP Cup,
+# World Team Cup, Next Gen Finals, Grand Slam Cup, Laver Cup, Hopman Cup.
+_TEAM = r"United Cup|ATP Cup|World Team|Next ?Gen|Grand Slam Cup|Laver Cup|Hopman|BJK Cup|Fed Cup|Davis Cup"
+_fin = allm_all[(allm_all["round"] == "F") & (allm_all.tourney_level.astype(str) != "D")
+                & ~allm_all.tourney_name.astype(str).str.contains(_TEAM, regex=True)]
+_fin = _fin.sort_values("tourney_date", ascending=False).drop_duplicates(["tourney_name", "winner_id", "loser_id", "tourney_date"])
+# Pays hôte des Masters de fin d'année et des JO (le nom seul ne suffit pas : « Tour Finals », « Olympics »…)
+_HOST_F = ({**{y: "de" for y in range(1990, 2000)}, 2000: "pt", 2001: "au", 2002: "cn", 2003: "us", 2004: "us",
+            **{y: "cn" for y in range(2005, 2009)}, **{y: "gb" for y in range(2009, 2021)}, **{y: "it" for y in range(2021, 2031)}}
+           if TOUR != "wta" else
+           {**{y: "us" for y in range(1990, 2001)}, 2001: "de", **{y: "us" for y in range(2002, 2006)}, 2006: "es", 2007: "es",
+            **{y: "qa" for y in range(2008, 2011)}, **{y: "tr" for y in range(2011, 2014)}, **{y: "sg" for y in range(2014, 2019)},
+            2019: "cn", 2021: "mx", 2022: "us", 2023: "mx", **{y: "sa" for y in range(2024, 2031)}})
+_HOST_O = {1992: "es", 1996: "us", 2000: "au", 2004: "gr", 2008: "cn", 2012: "gb", 2016: "br", 2021: "jp", 2024: "fr", 2028: "us"}
+def evkey(n):            # clé d'un tournoi pour son historique : « Adelaide-1 », « Nottingham 1 », « Lyon (Decines-Charpieu) » → même tournoi
+    import unicodedata as _u
+    n = _u.normalize("NFKD", str(n)).encode("ascii", "ignore").decode().lower().strip()
+    n = re.sub(r"[-\s]+\d+$", "", n)
+    return re.sub(r"\s*\(.*\)$", "", n)
+EV_ALIAS = {"london": "queen's club"} if TOUR == "wta" else {}      # WTA : le tournoi de Londres = Queen's Club
+palm, pal_isos, evh = {}, set(), {}
+for r in _fin.itertuples(index=False):
+    d = str(r.tourney_date)
+    lv = str(r.tourney_level)
+    if lv in ("A", "W", "YEC"):        # anciens codes : A (ATP) = tournoi « classique », W / YEC (WTA) = Masters de fin d'année
+        lv = "250" if lv == "A" else ("F" if re.search(r"Championship|Finals", str(r.tourney_name)) else "W")   # W : ancien tournoi WTA sans catégorie connue
+    tn, y = str(r.tourney_name), int(d[:4])
+    tn = re.sub(r"-\d$", "", tn)       # « Adelaide-1 » → « Adelaide »
+    if lv == "F" and not re.search(r"Zhuhai|Elite|Tournament of Champions", tn):     # attention : « Championship » contient « Champions »
+        tn, iso = ("WTA Finals" if TOUR == "wta" else "ATP Finals"), _HOST_F.get(y)
+    elif lv == "F":
+        iso = "cn" if re.search(r"Zhuhai|Elite", tn) else ("id" if y <= 2012 else "bg")
+    elif lv == "O":
+        tn, iso = "Olympics", _HOST_O.get(y)
+    else:
+        iso = flags.iso_tourney(tn)
+    pal_isos.add(iso)
+    wn, ln = ("?" if pd.isna(r.winner_name) else str(r.winner_name)), ("?" if pd.isna(r.loser_name) else str(r.loser_name))
+    # point 10 bis : historique de chaque tournoi (anciens vainqueurs), séparé Challenger / circuit principal
+    evh.setdefault(("C|" if lv == "C" else "") + evkey(tn), []).append(
+        [y, wn, idx.get(r.winner_id), PISO.get(r.winner_id), ln, idx.get(r.loser_id), PISO.get(r.loser_id),
+         "" if pd.isna(r.score) else str(r.score), "" if pd.isna(r.surface) else str(r.surface), lv, iso])
+    pal_isos |= {PISO.get(r.winner_id), PISO.get(r.loser_id)}
+    for me, opp, won in ((r.winner_id, r.loser_id, 1), (r.loser_id, r.winner_id, 0)):
+        if me in idx:
+            on = r.loser_name if won else r.winner_name
+            palm.setdefault(me, []).append([f"{d[:4]}-{d[4:6]}-{d[6:8]}", tn, lv, "" if pd.isna(r.surface) else str(r.surface),
+                                            "?" if pd.isna(on) else str(on), idx.get(opp), "" if pd.isna(r.score) else str(r.score), won, iso, PISO.get(opp), ("C|" if lv == "C" else "") + evkey(tn)])
+print("palmarès :", sum(sum(x[7] for x in v) for v in palm.values()), "titres et",
+      sum(sum(1 - x[7] for x in v) for v in palm.values()), "finales perdues pour", len(palm), "joueurs")
 
 # ---- pages joueurs (tout le top 300)
 bio_rows = pd.concat([
@@ -207,7 +266,7 @@ for r in top.itertuples(index=False):
     wins = [x for x in pm if x["res"] == "W"]
     best = max(wins, key=lambda x: x["opp_note"]) if wins else None
     rec = sorted(pm, key=lambda x: x["day"], reverse=True)[:15]
-    fmt_m = lambda x: {**{k: v for k, v in x.items() if k not in ("day", "opp_id", "lvl", "src", "bo", "in")}, "date": date.fromordinal(x["day"]).strftime("%d %b %y"),
+    fmt_m = lambda x: {**{k: v for k, v in x.items() if k not in ("day", "opp_id", "lvl", "src", "bo", "in")}, "date": date.fromordinal(x["day"]).strftime("%d %b %y"), "opp_iso": PISO.get(x["opp_id"]),
                        "opp_i": idx.get(x["opp_id"])}
     players.append({
         "id": r.id, "bio": bio.get(r.id, {}),
@@ -216,6 +275,7 @@ for r in top.itertuples(index=False):
                    "top10": wl([x for x in pm if x["opp_atp"] and x["opp_atp"] <= 10]),
                    "main": wl([x for x in pm if x["src"] == "main" and x["lvl"] != "D"])},
         "titles": sum(1 for x in pm if x["res"] == "W" and x["rd"] == "F"),
+        "pal": palm.get(r.id, []),
         "best": None if best is None else fmt_m(best),
         "last_day": date.fromordinal(max(x["day"] for x in pm)).strftime("%d %b %Y") if pm else None,
         "recent": [fmt_m(x) for x in rec]})
@@ -255,6 +315,14 @@ CAL["ch"], CAL["ch_asof"] = _ch["events"], _ch.get("asof")
 for e in CAL["ch"]:
     e["iso"] = flags.IOC.get(e.get("ctry"))          # point 1 : drapeau du pays du Challenger
     e["cat"] = "C"
+# point 10 bis : lien de chaque tournoi du calendrier vers son historique (gardé seulement si on a des finales passées)
+EVH = {}
+for e in CAL["events"] + CAL["ch"]:
+    k = ("C|" if e.get("cat") == "C" else "") + (("wta finals" if TOUR == "wta" else "atp finals") if e.get("cat") == "F" else EV_ALIAS.get(evkey(e["name"]), evkey(e["name"])))
+    if k in evh:
+        e["hk"] = k
+        EVH[k] = evh[k]
+print("historique des tournois :", len(EVH), "tournois du calendrier sur", len(CAL["events"]) + len(CAL["ch"]), "|", sum(len(v) for v in EVH.values()), "finales")
 
 for c in ("ATP", "C"):
     ss = [x for x in season if (x["cat"] == "C") == (c == "C") and "win" in x]
@@ -460,7 +528,8 @@ out = {"date": date.fromordinal(today).strftime("%d %b %Y"), "live": live, "fres
        "built": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(timespec="minutes"),
        "next": {"en": nxt["next"]["en"], "fr": nxt["next"]["fr"]} if nxt else None,
        "ranking": [{**r_, "ioc": flags.fix_ioc(r_["name"], r_.get("ioc")), "sk": _skrow(r_["id"]), "iso": flags.iso_player(flags.fix_ioc(r_["name"], r_.get("ioc")))} for r_ in json.loads(top.to_json(orient="records"))],
-       "tflags": flags.TOURNEYS,              # point 1 : nom de tournoi → pays (drapeaux)
+       "tflags": flags.TOURNEYS, "pal_isos": sorted(i for i in pal_isos | {i for v in EVH.values() for x in v for i in (x[3], x[6], x[10])} if i),
+       "evh": EVH, "evk": {k: 1 for k in EVH},   # point 10 : drapeaux des tournois du palmarès              # point 1 : nom de tournoi → pays (drapeaux)
        "circuit": TOUR, "players": players, "season": season, "season_year": YEAR, "cal": CAL, "odds": odds_out, "odds_record": odds_record, "archive": archive_out,
        "ao": json.loads(ao.to_json(orient="records")),
        "bilan": json.loads(bilan.to_json(orient="records")),
