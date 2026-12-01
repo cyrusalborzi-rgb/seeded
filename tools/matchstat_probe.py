@@ -61,7 +61,8 @@ for path in sys.argv[1:] or ["/tennis/v2/atp/ranking/singles", "/tennis/v2/wta/r
             print("ligne brute :", json.dumps(sg[0], ensure_ascii=False)[:2500])
             first = min(r.get("roundId") or 99 for r in sg)
             def nm(p, s, e):
+                s = s or (p or {}).get("seed")
                 return f"{(p or {}).get('name')}{' ['+str(s)+']' if s else ''}{' ('+e+')' if e else ''}"
             for r in sorted([r for r in sg if r.get("roundId") == first], key=lambda r: r.get("draw") or 0):
-                print(r.get("draw"), r.get("date", "")[:10], nm(r.get("player1"), r.get("seed1"), r.get("winner_entry")), "vs",
-                      nm(r.get("player2"), r.get("seed2"), r.get("loser_entry")), "| bye" if r.get("bye") or r.get("isBye") else "", r.get("result") or "")
+                print(r.get("draw"), str(r.get("date") or "")[:10], nm(r.get("player1"), r.get("seed1"), r.get("winner_entry")), "vs",
+                      nm(r.get("player2"), r.get("seed2"), r.get("loser_entry")), "| bye" if r.get("bye") or r.get("isBye") else "", r.get("result") or "", "TBD" if (r.get("player1") or {}).get("tbd") or (r.get("player2") or {}).get("tbd") else "")
