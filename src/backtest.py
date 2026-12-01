@@ -53,7 +53,7 @@ for row in matches.itertuples(index=False):
         for pid in set(g.winner_id) | set(g.loser_id):      # on fige les notes
             snaps[row.tourney_id].rating(pid, row.surface)
             snaps[row.tourney_id].display_level(pid, row.surface)
-    if row.tourney_date >= 20230101 and row.source == "main":
+    if row.tourney_date >= 20230101 and row.source == "main" and not row.ret:   # point 14e : un abandon ne sert jamais à mesurer
         p_s = pwin(model.level_match(row.winner_id, row.day, psurf(row), row.tourney_id),
                        model.level_match(row.loser_id, row.day, psurf(row), row.tourney_id))
         p_e = model.elo.prob(row.winner_id, row.loser_id, psurf(row))

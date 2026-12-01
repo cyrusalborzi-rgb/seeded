@@ -21,7 +21,8 @@ c'est le mélange qui prédit le mieux les matchs (testé sur 2023-2026, voir ba
 from collections import deque
 import numpy as np
 import pandas as pd
-from seeded_model import EloModel, expected, is_indoor, pwin
+from seeded_model import EloModel, expected, is_indoor, pwin, RET_WEIGHT
+import seeded_model as _sm
 
 # ---- réglages (testés dans le backtest) ------------------------------------
 WINDOW_DAYS = 365          # fenêtre glissante
@@ -71,6 +72,7 @@ class SeededRating:
         self.max_matches, self.window = max_matches, window
         self.hist = {}       # joueur -> deque de (jour, note_perf, poids, surface)
         self.recent = {}     # joueur -> deque de (jour, tournoi) pour le rythme
+        self.back = {}       # point 14e : joueur -> 1 si son dernier match s'est fini par SON abandon
         self.elo = EloModel()
 
     # --- note actuelle d'un joueur -----------------------------------------
@@ -105,7 +107,8 @@ class SeededRating:
 
     def level_match(self, pid, day, surface, tid=None):
         """Niveau utilisé pour prédire un match : niveau + bonus de rythme."""
-        return self.level(pid, day, surface) + RHYTHM_ELO * self.n_rhythm(pid, day, tid)
+        return (self.level(pid, day, surface) + RHYTHM_ELO * self.n_rhythm(pid, day, tid)
+                - _sm.RET_BACK.get(_sm.CURRENT_TOUR, 0.0) * self.back.get(pid, 0))      # point 14e : 1er match après un abandon
 
     def note(self, pid, day, surface=None):
         """Le Seeded Rating sur 100."""
@@ -146,16 +149,20 @@ class SeededRating:
     def update(self, row):
         day, surf = row.day, row.surface
         self.elo.names[row.winner_id], self.elo.names[row.loser_id] = row.winner_name, row.loser_name
-        rw, rl = self.rating(row.winner_id, day), self.rating(row.loser_id, day)
+        ret = bool(getattr(row, "ret", False))           # point 14e : abandon = compte à moitié
+        rw_ = RET_WEIGHT if ret else 1.0
         dom = float(row.dom)
-        gap = np.log(dom / (1 - dom)) / self.c          # domination -> écart de niveau
-        perf_w, perf_l = rl + gap, rw - gap
-        w = LEVEL_WEIGHT.get(row.tourney_level, 1.0) * SOURCE_WEIGHT.get(row.source, 1.0)
-        for pid, perf in ((row.winner_id, perf_w), (row.loser_id, perf_l)):
-            h = self.hist.setdefault(pid, deque(maxlen=self.max_matches))
-            h.append((day, perf, w, surf))
+        if dom == dom:                                   # (un abandon avant le 1er jeu n'a pas de score : pas de domination)
+            rw, rl = self.rating(row.winner_id, day), self.rating(row.loser_id, day)
+            gap = np.log(dom / (1 - dom)) / self.c          # domination -> écart de niveau
+            perf_w, perf_l = rl + gap, rw - gap
+            w = rw_ * LEVEL_WEIGHT.get(row.tourney_level, 1.0) * SOURCE_WEIGHT.get(row.source, 1.0)
+            for pid, perf in ((row.winner_id, perf_w), (row.loser_id, perf_l)):
+                self.hist.setdefault(pid, deque(maxlen=self.max_matches)).append((day, perf, w, surf))
+        for pid in (row.winner_id, row.loser_id):
             self.recent.setdefault(pid, deque(maxlen=25)).append((day, row.tourney_id))
-        self.elo.update(row.winner_id, row.loser_id, surf, self.elo.multiplier(row), day, is_indoor(row))
+        self.back[row.winner_id], self.back[row.loser_id] = 0, int(ret)
+        self.elo.update(row.winner_id, row.loser_id, surf, rw_ * self.elo.multiplier(row), day, is_indoor(row))
 
 
 def fit_slope(matches, until=20190101, since=20100101):

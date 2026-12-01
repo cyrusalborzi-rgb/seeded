@@ -49,6 +49,12 @@ WTA_INDOOR_YEARS = {"Budapest": range(2017, 2020), "Tournament of Champions": ra
 # sur gazon) ; WTA pas régulier (+2,2 ‰ sur 2018-22) → ATP seulement. Terre battue : aucune variante meilleure → inchangé.
 GRASS_HARD = {"atp": 0.3, "wta": 0.0}
 CURRENT_TOUR = "atp"       # circuit chargé par le dernier load_matches (règle les réglages propres à un circuit)
+# point 14e (1/12/2026, lab/ret_test.py) : un abandon compte à 50 % (Elo + domination du score joué avant l'abandon) ;
+# log-loss 2012-17 / 2018-22 / 2023-26 : ATP −0,59 / −0,52 / −0,95 ‰, WTA −0,55 / −0,17 / −0,69 ‰ (25 % et 100 % moins bons).
+RET_WEIGHT = 0.5
+# + petit malus (points Elo) pour le 1er match d'un joueur après SON abandon : il gagne moins que prévu
+# (ATP 52,4 % pour 55,6 % prévus ; WTA 53,3 % pour 59,5 %) ; en plus du 50 % : ATP −0,60 / −0,59 / −1,05 ‰, WTA −0,72 / −0,23 / −0,85 ‰.
+RET_BACK = {"atp": 15.0, "wta": 30.0}
 INDOOR_MIX = 0.5           # en salle : note surface = moitié dur, moitié salle (test 2012-26, cf. lab/indoor_test.py)
 
 
@@ -97,11 +103,13 @@ def load_matches(data_dir="data", start_year=1995, end_year=2026, tour="atp"):
         m["tourney_level"] = m["tourney_level"].astype(str).replace({"1000": "M", "PM": "M", "P5": "M", "T1": "M"})
     m = m.drop_duplicates(subset=["tourney_id", "round", "winner_id", "loser_id"])
 
-    # On retire les forfaits (W/O) et les abandons (RET/DEF) : ils ne disent
-    # rien du niveau de jeu réel.
+    # On retire les forfaits (W/O, le match n'a pas eu lieu) et les disqualifications (DEF).
+    # Point 14e (1/12/2026) : les abandons (RET) sont GARDÉS, marqués ret = True ; ils comptent à moitié dans la note
+    # (cf. RET_WEIGHT) et ne servent jamais à mesurer la précision du modèle.
     score = m["score"].fillna("")
-    keep = ~score.str.contains("W/O|RET|DEF|Def|unfinished|NA", regex=True) & (score.str.len() > 0)
+    keep = ~score.str.contains("W/O|DEF|Def|unfinished|NA", regex=True) & (score.str.len() > 0)
     m = m[keep].copy()
+    m["ret"] = m["score"].str.contains("RET", regex=False)
 
     # Surface : le "Carpet" (indoor) est rangé avec le dur
     if wta:      # point 26 : la source WTA n'a pas l'info salle/extérieur

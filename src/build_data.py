@@ -70,7 +70,7 @@ for r in m.itertuples(index=False):
                 "opp_id": opp, "opp": opp_name, "opp_note": round(float(to_100(sr.level(opp, r.day))), 1),
                 "opp_atp": None if pd.isna(opp_rank) else int(opp_rank),
                 "res": "W" if won else "L", "score": r.score, "src": r.source, "dom": round(100 * (r.dom if won else 1 - r.dom), 1),
-                "bo": int(r.best_of), "min": clean_minutes(r.minutes, r.best_of),
+                "bo": int(r.best_of), "min": None if r.ret else clean_minutes(r.minutes, r.best_of), **({"ret": 1} if r.ret else {}),   # point 14e : abandons affichés
                 **dict(zip(("dday", "est"), EST.get((r.tourney_id, r.round), (int(r.day), False))))})
             if pmatches[me][-1]["est"] and won:                 # une fois par match (côté vainqueur), puis recopié chez le perdant
                 _msd_try += 1
@@ -122,6 +122,7 @@ for pid in sr.hist:
                  "d30": round(sr.note(pid, today) - snap30[pid], 1) if snap30 and pid in snap30 else None,
                  "inactive": bool(today - sr.last_day(pid) > 90),
                  "n14": sr.n_rhythm(pid, today),
+                 "rb": int(sr.back.get(pid, 0)),     # point 14e : son dernier match s'est fini par son abandon
                  # point 23 : durée moyenne d'un match terminé (12 mois), séparément en 2 et 3 sets gagnants — info brute
                  **avg_min(pmatches.get(pid, [])),
                  "spark": [round(w[pid], 1) if pid in w else None for w in weekly] + [round(sr.note(pid, today), 1)]})
@@ -311,7 +312,8 @@ for r in top.itertuples(index=False):
     pm = pmatches.get(r.id, [])
     wl = lambda ms: [sum(x["res"] == "W" for x in ms), sum(x["res"] == "L" for x in ms)]
     wins = [x for x in pm if x["res"] == "W"]
-    best = max(wins, key=lambda x: x["opp_note"]) if wins else None
+    _wr = [x for x in wins if not x.get("ret")]                      # point 14e : plus belle victoire jamais sur abandon
+    best = max(_wr, key=lambda x: x["opp_note"]) if _wr else None
     rec = sorted(pm, key=lambda x: (x["dday"], x["day"]), reverse=True)[:15]
     fmt_m = lambda x: {**{k: v for k, v in x.items() if k not in ("day", "dday", "est", "opp_id", "lvl", "src", "bo", "in")
                           and not (k == "tid" and v not in _PD_OK)},     # (point 9 : tid gardé seulement si le tournoi est fini → lien vers son tableau)
@@ -562,7 +564,7 @@ if not odds_out["demo"]:
         if k in arch and e["ps"] is not None and raw_e["time"][:19] > now_utc:
             arch[k]["ps"], arch[k]["ps_at"] = e["ps"], odds_raw.get("updated")
 pairs = {}
-for r in m[m.day >= today - 60].itertuples(index=False):
+for r in m[(m.day >= today - 60) & ~m.ret].itertuples(index=False):      # point 14e : un abandon reste exclu du bilan
     pairs.setdefault(frozenset((_nrm(r.winner_name), _nrm(r.loser_name))), []).append((int(r.day), _nrm(r.winner_name)))
 for k, a in arch.items():
     if "w" in a or a.get("void") or a["time"][:19] > now_utc:
@@ -755,7 +757,7 @@ out = {"date": date.fromordinal(today).strftime("%d %b %Y"), "live": live, "fres
        "next": {"en": nxt["next"]["en"], "fr": nxt["next"]["fr"]} if nxt else None,
        "ranking": [{**r_, "ioc": flags.fix_ioc(r_["name"], r_.get("ioc")), "sk": _skrow(r_["id"]), "iso": flags.iso_player(flags.fix_ioc(r_["name"], r_.get("ioc")))} for r_ in json.loads(top.to_json(orient="records"))],
        "tflags": flags.TOURNEYS, "pal_isos": sorted(i for i in pal_isos | {i for v in EVH.values() for x in v for i in (x[3], x[6], x[10])} if i),
-       "evh": EVH, "evk": {k: 1 for k in EVH}, "pslope": __import__("seeded_model").PROB_SLOPE.get(TOUR, 1.0), "ties": ties, "tnext": TNEXT,   # point 10 : drapeaux des tournois du palmarès              # point 1 : nom de tournoi → pays (drapeaux)
+       "evh": EVH, "evk": {k: 1 for k in EVH}, "pslope": __import__("seeded_model").PROB_SLOPE.get(TOUR, 1.0), "retback": __import__("seeded_model").RET_BACK.get(TOUR, 0.0), "ties": ties, "tnext": TNEXT,   # point 10 : drapeaux des tournois du palmarès              # point 1 : nom de tournoi → pays (drapeaux)
        "circuit": TOUR, "players": players, "season": season, "season_year": YEAR, "cal": CAL, "odds": odds_out, "odds_record": odds_record, "archive": archive_out,
        "ao": json.loads(ao.to_json(orient="records")),
        "bilan": json.loads(bilan.to_json(orient="records")),

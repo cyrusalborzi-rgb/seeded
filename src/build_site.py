@@ -506,6 +506,7 @@ const T = {
   sf_next_t: 'Next tournaments on this surface', sf_titles_t: y => `${y} ATP titles on this surface`, sf_links: 'Surface pages:', sf_none: 'No tournament on this surface for now.', pl_cmp: 'Compare with another player →', pl_12m: 'Last 12 months',
   pl_titles: n => `${n} title${n === 1 ? '' : 's'}`, pl_vs10: (w, l) => `${w}–${l} vs top 10`, pl_age: a => `${a} years old`,
   pl_hand: h => h === 'L' ? 'left-handed' : 'right-handed', pl_rhythm: n => `${n} match${n > 1 ? 'es' : ''} in the last 14 days`,
+  pl_rb: 'retired during last match played (small penalty next match)', rb_line: n => `${n} retired during the last match played: small penalty for this match <a href="#method/4">(?)</a>`,
   pl_surf_t: 'Record — last 12 months', h_wl: 'W–L', h_wpct: 'Win %', pl_all: 'All matches', pl_main: 'Tour level (no Challengers/qualifying)',
   pl_top10: 'vs top 10 (ATP rank at the time)', pl_best: 'Best win — last 12 months', pl_nobest: 'No win in the last 12 months.',
   pl_best_txt: (o, n, tr, rd, d) => `${o} <span class="meta">(rated ${n})</span><br>${tr} · ${rd} · ${d}`, pl_d30: d => `30 days: ${d}`,
@@ -677,6 +678,7 @@ const T = {
   sf_next_t: 'Prochains tournois sur cette surface', sf_titles_t: y => `Titres ATP ${y} sur cette surface`, sf_links: 'Pages surface :', sf_none: 'Aucun tournoi sur cette surface pour l\'instant.', pl_cmp: 'Comparer avec un autre joueur →', pl_12m: '12 derniers mois',
   pl_titles: n => `${n} titre${n > 1 ? 's' : ''}`, pl_vs10: (w, l) => `${w}-${l} contre le top 10`, pl_age: a => `${a} ans`,
   pl_hand: h => h === 'L' ? 'gaucher' : 'droitier', pl_rhythm: n => `${n} match${n > 1 ? 's' : ''} sur les 14 derniers jours`,
+  pl_rb: 'a abandonné lors de son dernier match (petit malus au prochain)', rb_line: n => `${n} a abandonné lors de son dernier match : petit malus pour ce match <a href="#method/4">(?)</a>`,
   pl_surf_t: 'Bilan — 12 derniers mois', h_wl: 'V-D', h_wpct: '% vict.', pl_all: 'Tous les matchs', pl_main: 'Circuit principal (hors Challengers et qualifs)',
   pl_top10: 'Contre le top 10 (classement ATP du moment)', pl_best: 'Plus belle victoire — 12 derniers mois', pl_nobest: 'Aucune victoire sur les 12 derniers mois.',
   pl_best_txt: (o, n, tr, rd, d) => `${o} <span class="meta">(noté ${n})</span><br>${tr} · ${rd} · ${d}`, pl_d30: d => `30 jours : ${d}`,
@@ -1347,11 +1349,12 @@ function drawEvent() {
 }
 // point 16 : « ≈ » devant une date estimée d'après le tour (la source ne donne parfois que le début du tournoi)
 const edt = (d, e) => e ? `<span title="${t('d_est')}" style="cursor:help">≈&nbsp;${dt(d)}</span>` : dt(d);
+const scT = sc => L === 'fr' ? String(sc || '').replace(/\s*\bRET\b/, ' ab.') : sc;   // point 14e : abandon (RET → ab. en français)
 function fillPlayer(I, P) {
   window._curP = P;                                        // pour le visuel à partager (point 15)
   const nr = L === 'fr' ? 'n°' : '#', b = P.bio || {}, sep = ' · ';
   $('#pl-meta').innerHTML = [I.ioc, b.age && t('pl_age', b.age), b.ht && num((b.ht / 100).toFixed(2)) + ' m', b.hand && t('pl_hand', b.hand),
-    P.last_day && `${t('last_match')} ${edt(P.last_day, P.last_e)}`, I.n14 ? `<a class="ql" href="#method/2">${t('pl_rhythm', I.n14)}</a>` : ''].filter(Boolean).join(sep);
+    P.last_day && `${t('last_match')} ${edt(P.last_day, P.last_e)}`, I.rb ? `<a class="ql" href="#method/4">${t('pl_rb')}</a>` : '', I.n14 ? `<a class="ql" href="#method/2">${t('pl_rhythm', I.n14)}</a>` : ''].filter(Boolean).join(sep);
   const rc = P.record, wl = x => `${x[0]}${L === 'fr' ? '-' : '–'}${x[1]}`;
   $('#pl-wl').textContent = wl(rc.all);
   $('#pl-wls').innerHTML = [t('pl_titles', P.titles), t('pl_vs10', ...rc.top10)].join(sep);
@@ -1360,10 +1363,10 @@ function fillPlayer(I, P) {
     [['pl_all', rc.all], ['hard', rc.hard], ['clay', rc.clay], ['grass', rc.grass], ['indoor', rc.indoor || [0, 0]], ['pl_main', rc.main], ['pl_top10', rc.top10]]
       .map(([k, x], j) => `<tr><td style="white-space:normal">${j === 0 ? '<b>' + t(k) + '</b>' : SFS.includes(k) ? `<a class="ql" href="#surface/${k}">${t(k)}</a>` : t(k)}</td><td class="n">${wl(x)}</td><td class="n${j === 0 ? ' b' : ''}">${wp(x)}</td></tr>`).join('');
   const bw = P.best;
-  $('#pl-best').innerHTML = bw ? t('pl_best_txt', `<b>${oppL(bw.opp_i, bw.opp, bw.opp_iso)}</b>`, fmt(bw.opp_note), tf(bw.t), t('round', bw.rd), edt(bw.date, bw.e)) + ` · <b>${bw.score}</b>` : t('pl_nobest');
+  $('#pl-best').innerHTML = bw ? t('pl_best_txt', `<b>${oppL(bw.opp_i, bw.opp, bw.opp_iso)}</b>`, fmt(bw.opp_note), tf(bw.t), t('round', bw.rd), edt(bw.date, bw.e)) + ` · <b>${scT(bw.score)}</b>` : t('pl_nobest');
   $('#pl-recent').innerHTML = `<tr><th>${t('h_date')}</th><th>${t('h_tourn')}</th><th>${t('h_rd')}</th><th>${t('h_opp')}</th><th>${t('h_opprt')}</th><th></th><th>${t('h_score')}</th><th>${t('h_dur')}</th><th>${t('h_pts')}</th></tr>` +
     P.recent.map(m => `<tr><td style="white-space:nowrap">${edt(m.date, m.e)}</td><td>${pdA(m.tid, tf(m.t))}</td><td>${t('round', m.rd)}</td><td>${oppL(m.opp_i, m.opp, m.opp_iso)}</td><td class="n">${fmt(m.opp_note)}</td>
-    <td class="${m.res === 'W' ? 'up' : 'down'}">${m.res === 'W' ? t('win') : t('loss')}</td><td>${m.score}</td><td class="n">${dur(m.min) || '–'}</td><td class="n">${pct(m.dom)}</td></tr>`).join('');
+    <td class="${m.res === 'W' ? 'up' : 'down'}">${m.res === 'W' ? t('win') : t('loss')}</td><td>${scT(m.score)}</td><td class="n">${dur(m.min) || '–'}</td><td class="n">${pct(m.dom)}</td></tr>`).join('');
   $('#pl-dur').innerHTML = (I.m3 || I.m5) ? t('pl_dur', dur(I.m3), I.n3, dur(I.m5), I.n5) : '';
   renderPal(P.pal || []);
   renderFiche(I, P);
@@ -1397,13 +1400,15 @@ function renderPredictor() {
   $('#pa').value = keep[0] || 0; $('#pb').value = keep[1] || 1;
   const a = R[$('#pa').value], b = R[$('#pb').value], sf = $('#ps').value;
   const RH = 6.25;                                                   // bonus de rythme (Elo par match sur 14 jours)
-  const rdiff = RH * ((a.n14 || 0) - (b.n14 || 0));
+  const RB = D.retback || 0;                                         // point 14e : malus au 1er match après un abandon
+  const rdiff = RH * ((a.n14 || 0) - (b.n14 || 0)) - RB * ((a.rb || 0) - (b.rb || 0));
   let p = 1 / (1 + Math.pow(10, -(((a[sf] - b[sf]) * 15 + rdiff) * PS) / 400));   // note /100 -> échelle Elo, + rythme
   if ($('#pbo').value === '5') p = bo5(p);
   $('#ba').style.width = (100 * p) + '%'; $('#bb').style.width = (100 * (1 - p)) + '%';
   $('#ba').textContent = `${a.name} ${pct(100 * p, 0)}`; $('#bb').textContent = `${pct(100 * (1 - p), 0)} ${b.name}`;
-  const p0 = 1 / (1 + Math.pow(10, -((a[sf] - b[sf]) * 15 * PS) / 400)), dr = 100 * (p - (($('#pbo').value === '5') ? bo5(p0) : p0));
-  const rhythm = (a.n14 || 0) === (b.n14 || 0) ? '' : '<br>' + t('rhythm_line', Math.abs(dr) < 0.5 ? null : (dr > 0 ? a.name : b.name), pct(Math.abs(dr), 1), a.name, a.n14 || 0, b.name, b.n14 || 0);
+  const p0 = 1 / (1 + Math.pow(10, -(((a[sf] - b[sf]) * 15 - RB * ((a.rb || 0) - (b.rb || 0))) * PS) / 400)), dr = 100 * (p - (($('#pbo').value === '5') ? bo5(p0) : p0));
+  const rbl = [a, b].filter(x => x.rb).map(x => t('rb_line', x.name)).join('<br>');
+  const rhythm = (rbl ? '<br>' + rbl : '') + ((a.n14 || 0) === (b.n14 || 0) ? '' : '<br>' + t('rhythm_line', Math.abs(dr) < 0.5 ? null : (dr > 0 ? a.name : b.name), pct(Math.abs(dr), 1), a.name, a.n14 || 0, b.name, b.n14 || 0));
   $('#pexp').innerHTML = t('pred_exp', t(sf), a.name, fmt(a[sf]), b.name, fmt(b[sf]), fmt(Math.abs(a[sf] - b[sf]))) + rhythm +
     `<br><span style="color:#888">ⓘ ${t('pred_lock')}</span>`;
   $('#pmkt').innerHTML = marketLine(+$('#pa').value, +$('#pb').value, p);
