@@ -48,8 +48,15 @@ RHYTHM_DAYS = 14
 OFFSET, SCALE = 1000.0, 15.0
 
 
+# point 12 (1/12/2026) : notes WTA décalées de +7 à l'affichage, pour que la n°1 et le haut du classement WTA
+# ressemblent à ceux de l'ATP (écart moyen des tops 10 / 20 / 50 : 7,0 / 6,4 / 6,7). Simple décalage : la pente ne change pas,
+# donc « 10 points d'écart ≈ 70 % » reste vrai et AUCUNE probabilité ne bouge (elles viennent des niveaux, pas des notes).
+NOTE_SHIFT = {"atp": 0.0, "wta": 7.0}
+
+
 def to_100(r):
-    return np.clip((np.asarray(r, dtype=float) - OFFSET) / SCALE, 0, 100)
+    import seeded_model
+    return np.clip((np.asarray(r, dtype=float) - OFFSET) / SCALE + NOTE_SHIFT.get(seeded_model.CURRENT_TOUR, 0.0), 0, 100)
 
 
 class SeededRating:
