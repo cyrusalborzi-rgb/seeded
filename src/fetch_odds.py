@@ -18,7 +18,7 @@ Sorties (dans state/, sauvegardé par le robot) :
 """
 import json, os, sys, urllib.parse, urllib.request
 from datetime import datetime, timezone
-from paths import STATE, OUT
+from paths import STATE, OUT, DATA
 
 API = "https://api.the-odds-api.com/v4"
 MIN_REMAINING = 25                       # garde-fou : on ne descend pas sous 25 crédits
@@ -99,12 +99,27 @@ def main():
                            "pin": None if pin is None else round(pin, 4)})
     events = [e for e in events if e["time"] > now.isoformat()[:19]]
     events.sort(key=lambda e: e["time"])
+    # point 13 : la proba de Pinnacle seul ne va JAMAIS dans state/ (public sur GitHub) : règle « pas de redistribution
+    # brute » de The Odds API. Elle reste dans data/odds_pin*.json, coffre privé du robot (cache GitHub), pour le seul
+    # contrôle interne de notre précision face à Pinnacle (ligne du journal du robot, jamais affichée).
+    pin_path = DATA / f"odds_pin{SUF}.json"
+    pins = json.loads(pin_path.read_text()) if pin_path.exists() else {}
     cur_path.write_text(json.dumps({"updated": now.isoformat(timespec="minutes"), "remaining": remaining,
-                                    "events": events}, ensure_ascii=False, indent=0))
+                                    "events": [{k: v for k, v in e.items() if k != "pin"} for e in events]},
+                                   ensure_ascii=False, indent=0))
     arch = json.loads(arch_path.read_text()) if arch_path.exists() else {}
+    for k, a in arch.items():                                         # anciens relevés : Pinnacle déplacé au privé
+        if "pin" in a:
+            v = a.pop("pin")
+            if v is not None:
+                pins.setdefault(k, v)
     for e in events:                                                  # dernière proba relevée avant le match
-        arch[e["id"]] = {k: e[k] for k in ("t", "time", "a", "b", "pa", "n", "pin")} | {"seen": now.isoformat(timespec="minutes")}
+        arch[e["id"]] = {k: e[k] for k in ("t", "time", "a", "b", "pa", "n")} | {"seen": now.isoformat(timespec="minutes")}
+        if e["pin"] is not None:
+            pins[e["id"]] = e["pin"]
     arch_path.write_text(json.dumps(arch, ensure_ascii=False, indent=0))
+    DATA.mkdir(exist_ok=True)
+    pin_path.write_text(json.dumps({k: v for k, v in pins.items() if k in arch}, ensure_ascii=False))
     (OUT / "odds_changed.txt").write_text("1")
     print(f"{len(events)} matchs cotés · {calls} appel(s) · crédits restants : {remaining}")
 

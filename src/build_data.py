@@ -521,6 +521,10 @@ def odds_context(title):
     return "Hard", 3
 _oc = STATE / f"odds_current{SUF}.json"
 odds_raw = json.loads(_oc.read_text()) if _oc.exists() else {"events": []}
+if any("pin" in e for e in odds_raw.get("events", [])):              # point 13 : jamais de Pinnacle dans state/ (public)
+    for e in odds_raw["events"]:
+        e.pop("pin", None)
+    _oc.write_text(json.dumps(odds_raw, ensure_ascii=False, indent=0))
 odds_ev = []
 for e in odds_raw.get("events", []):
     surf, bo = odds_context(e["t"])
@@ -542,6 +546,16 @@ from datetime import datetime, timezone
 now_utc = datetime.now(timezone.utc).isoformat()[:19]
 arch_path = STATE / f"odds_archive{SUF}.json"
 arch = json.loads(arch_path.read_text()) if arch_path.exists() else {}
+# point 13 : Pinnacle seul vit dans le coffre privé du robot (data/odds_pin*.json), jamais dans state/ (public)
+_pin_path = DATA / f"odds_pin{SUF}.json"
+PINS = json.loads(_pin_path.read_text()) if _pin_path.exists() else {}
+for _k, _a in arch.items():
+    if "pin" in _a:
+        _v = _a.pop("pin")
+        if _v is not None:
+            PINS.setdefault(_k, _v)
+if PINS:
+    _pin_path.write_text(json.dumps(PINS, ensure_ascii=False))
 if not odds_out["demo"]:
     for raw_e, e in zip(odds_raw.get("events", []), odds_ev):
         k = raw_e.get("id")
@@ -577,7 +591,8 @@ odds_record = {
     "recent": [{"time": a["time"], "t": a["t"], "a": a["a"], "b": a["b"], "ps": a["ps"], "pm": a["pa"], "w": a["w"],
                 "ai": idx.get(by_norm.get(_nrm(a["a"]))), "bi": idx.get(by_norm.get(_nrm(a["b"])))} for a in done[::-1][:25]],
 }
-pin = [a for a in done if a.get("pin") is not None]                # Pinnacle seul : interne, jamais affiché
+_aid = {id(a): k for k, a in arch.items()}
+pin = [dict(a, pin=PINS[_aid[id(a)]]) for a in done if PINS.get(_aid.get(id(a))) is not None]   # Pinnacle seul : interne, jamais affiché
 print(f"bilan maison : {odds_record['n']} matchs terminés, {odds_record['pending']} en attente"
       + (f" | Seeded {100*odds_record['acc_s']:.1f} % / ll {odds_record['ll_s']:.4f} · marché {100*odds_record['acc_m']:.1f} % / ll {odds_record['ll_m']:.4f}" if done else "")
       + (f" | Pinnacle (interne) ll {_ll(np.array([a['pin'] if a['w']=='a' else 1-a['pin'] for a in pin])):.4f} sur {len(pin)}" if pin else ""))

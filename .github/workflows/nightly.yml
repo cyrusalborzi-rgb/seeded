@@ -40,6 +40,12 @@ jobs:
             outputs
           key: tml-nightly-none
           restore-keys: tml-
+      - name: "Coffre privé : Pinnacle seul (point 13, jamais publié)"
+        uses: actions/cache/restore@v4
+        with:
+          path: data/odds_pin*.json
+          key: pinnacle-none
+          restore-keys: pinnacle-
       - name: Mise à jour complète (données, cotes, calculs, site)
         run: python src/run_all.py --download
         env:
@@ -48,6 +54,13 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}                       # point 15a : concours (vide = pas de concours)
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}   # publique par nature : mise dans la page
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}         # secrète : seulement pour le robot
+      - name: "Coffre privé : garder Pinnacle seul pour les passages suivants (point 13)"
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: data/odds_pin*.json
+          key: pinnacle-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Garder les données au chaud pour les passages live (cache privé de GitHub, jamais publié)
         uses: actions/cache/save@v4
         with:
