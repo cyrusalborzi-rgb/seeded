@@ -66,7 +66,7 @@ for r in m.itertuples(index=False):
         for me, opp, won, opp_name, opp_rank in ((r.winner_id, r.loser_id, True, r.loser_name, r.loser_rank),
                                                   (r.loser_id, r.winner_id, False, r.winner_name, r.winner_rank)):
             pmatches.setdefault(me, []).append({
-                "day": int(r.day), "t": r.tourney_name, "lvl": r.tourney_level, "rd": r.round, "surf": r.surface, "in": is_indoor(r),
+                "day": int(r.day), "t": r.tourney_name, "tid": str(r.tourney_id), "lvl": r.tourney_level, "rd": r.round, "surf": r.surface, "in": is_indoor(r),
                 "opp_id": opp, "opp": opp_name, "opp_note": round(float(to_100(sr.level(opp, r.day))), 1),
                 "opp_atp": None if pd.isna(opp_rank) else int(opp_rank),
                 "res": "W" if won else "L", "score": r.score, "src": r.source, "dom": round(100 * (r.dom if won else 1 - r.dom), 1),
@@ -168,7 +168,8 @@ calib = pd.read_csv(OUT / f"calibration_titres{SUF}.csv")
 # ---- comparateur : face-à-face (tous niveaux, abandons compris, forfaits exclus) + forme récente
 idx = {pid: i for i, pid in enumerate(top.id)}
 RAWCOLS = {"tourney_id", "tourney_name", "tourney_level", "surface", "indoor", "tourney_date", "round", "winner_id", "loser_id", "score",
-           "winner_age", "winner_hand", "winner_ht", "loser_age", "loser_hand", "loser_ht", "winner_name", "loser_name", "winner_ioc", "loser_ioc", "winner_rank", "loser_rank"}
+           "winner_age", "winner_hand", "winner_ht", "loser_age", "loser_hand", "loser_ht", "winner_name", "loser_name", "winner_ioc", "loser_ioc", "winner_rank", "loser_rank",
+           "winner_seed", "loser_seed", "winner_entry", "loser_entry"}                 # point 9 : têtes de série et statuts des tableaux passés
 frames = []
 for y in range(1990, YEAR + 1):
     for f in RAW_FILES(y):
@@ -218,6 +219,7 @@ _TEAM = r"United Cup|ATP Cup|World Team|Next ?Gen|Grand Slam Cup|Laver Cup|Hopma
 _fin = allm_all[(allm_all["round"] == "F") & (allm_all.tourney_level.astype(str) != "D")
                 & ~allm_all.tourney_name.astype(str).str.contains(_TEAM, regex=True)]
 _fin = _fin.sort_values("tourney_date", ascending=False).drop_duplicates(["tourney_name", "winner_id", "loser_id", "tourney_date"])
+_PD_OK = set(_fin.tourney_id.astype(str))        # point 9 : tous les tournois finis depuis 1990 ont leur tableau complet
 # Pays hôte des Masters de fin d'année et des JO (le nom seul ne suffit pas : « Tour Finals », « Olympics »…)
 _HOST_F = ({**{y: "de" for y in range(1990, 2000)}, 2000: "pt", 2001: "au", 2002: "cn", 2003: "us", 2004: "us",
             **{y: "cn" for y in range(2005, 2009)}, **{y: "gb" for y in range(2009, 2021)}, **{y: "it" for y in range(2021, 2031)}}
@@ -232,7 +234,7 @@ def evkey(n):            # clé d'un tournoi pour son historique : « Adelaide-1
     n = re.sub(r"[-\s]+\d+$", "", n)
     return re.sub(r"\s*\(.*\)$", "", n)
 EV_ALIAS = {"london": "queen's club"} if TOUR == "wta" else {}      # WTA : le tournoi de Londres = Queen's Club
-palm, pal_isos, evh = {}, set(), {}
+palm, pal_isos, evh, _pd_meta = {}, set(), {}, {}
 for r in _fin.itertuples(index=False):
     d = str(r.tourney_date)
     lv = str(r.tourney_level)
@@ -249,17 +251,19 @@ for r in _fin.itertuples(index=False):
     else:
         iso = flags.iso_tourney(tn)
     pal_isos.add(iso)
+    _pd_meta[str(r.tourney_id)] = (tn, lv, iso)        # point 9 : nom, catégorie et pays du tournoi pour son tableau
     wn, ln = ("?" if pd.isna(r.winner_name) else str(r.winner_name)), ("?" if pd.isna(r.loser_name) else str(r.loser_name))
     # point 10 bis : historique de chaque tournoi (anciens vainqueurs), séparé Challenger / circuit principal
     evh.setdefault(("C|" if lv == "C" else "") + evkey(tn), []).append(
         [y, wn, idx.get(r.winner_id), PISO.get(r.winner_id), ln, idx.get(r.loser_id), PISO.get(r.loser_id),
-         "" if pd.isna(r.score) else str(r.score), "" if pd.isna(r.surface) else str(r.surface), lv, iso])
+         "" if pd.isna(r.score) else str(r.score), "" if pd.isna(r.surface) else str(r.surface), lv, iso, str(r.tourney_id)])
     pal_isos |= {PISO.get(r.winner_id), PISO.get(r.loser_id)}
     for me, opp, won in ((r.winner_id, r.loser_id, 1), (r.loser_id, r.winner_id, 0)):
         if me in idx:
             on = r.loser_name if won else r.winner_name
             palm.setdefault(me, []).append([f"{d[:4]}-{d[4:6]}-{d[6:8]}", tn, lv, "" if pd.isna(r.surface) else str(r.surface),
-                                            "?" if pd.isna(on) else str(on), idx.get(opp), "" if pd.isna(r.score) else str(r.score), won, iso, PISO.get(opp), ("C|" if lv == "C" else "") + evkey(tn)])
+                                            "?" if pd.isna(on) else str(on), idx.get(opp), "" if pd.isna(r.score) else str(r.score), won, iso, PISO.get(opp), ("C|" if lv == "C" else "") + evkey(tn),
+                                            str(r.tourney_id)])
 print("palmarès :", sum(sum(x[7] for x in v) for v in palm.values()), "titres et",
       sum(sum(1 - x[7] for x in v) for v in palm.values()), "finales perdues pour", len(palm), "joueurs")
 
@@ -309,7 +313,9 @@ for r in top.itertuples(index=False):
     wins = [x for x in pm if x["res"] == "W"]
     best = max(wins, key=lambda x: x["opp_note"]) if wins else None
     rec = sorted(pm, key=lambda x: (x["dday"], x["day"]), reverse=True)[:15]
-    fmt_m = lambda x: {**{k: v for k, v in x.items() if k not in ("day", "dday", "est", "opp_id", "lvl", "src", "bo", "in")}, "date": date.fromordinal(x["dday"]).strftime("%d %b %y"), **({"e": 1} if x["est"] else {}), "opp_iso": PISO.get(x["opp_id"]),
+    fmt_m = lambda x: {**{k: v for k, v in x.items() if k not in ("day", "dday", "est", "opp_id", "lvl", "src", "bo", "in")
+                          and not (k == "tid" and v not in _PD_OK)},     # (point 9 : tid gardé seulement si le tournoi est fini → lien vers son tableau)
+                       "date": date.fromordinal(x["dday"]).strftime("%d %b %y"), **({"e": 1} if x["est"] else {}), "opp_iso": PISO.get(x["opp_id"]),
                        "opp_i": idx.get(x["opp_id"])}
     players.append({
         "id": r.id, "bio": bio.get(r.id, {}), "fiche": _fiche(r),
@@ -366,6 +372,123 @@ for e in CAL["events"] + CAL["ch"]:
     if k in evh:
         e["hk"] = k
         EVH[k] = evh[k]
+# ---- point 9 : tableau complet de chaque tournoi passé (finales du palmarès des 300 + historique des tournois du calendrier)
+# Fichiers à part (outputs/pd[_wta]/<id>.json), chargés à la demande par la page #draw/<id>.
+PD_R = ["R128", "R64", "R32", "R16", "QF", "SF", "F"]
+_fin_info = {str(r.tourney_id): r for r in _fin.itertuples(index=False)}
+_pd_need = _PD_OK
+_pd_m = allm_all[allm_all.tourney_id.astype(str).isin(_pd_need)]
+PD_DIR = OUT / f"pd{SUF}"
+PD_DIR.mkdir(exist_ok=True)
+for f in PD_DIR.glob("*.json"):
+    f.unlink()
+def _seed(v):
+    try:
+        return str(int(float(v)))
+    except (TypeError, ValueError):
+        return None
+_pd_n, _pd_bytes = 0, 0
+for tid, g in _pd_m.groupby(_pd_m.tourney_id.astype(str)):
+    g = g.drop_duplicates(["round", "winner_id", "loser_id"])
+    main = g[g["round"].isin(PD_R)]
+    if main.empty or "F" not in set(main["round"]):
+        continue
+    present = [x for x in PD_R if x in set(main["round"])]
+    by_p = {rd: {} for rd in present}                 # même logique que seeded_model.build_bracket, avec des dictionnaires (rapide)
+    for rd, w, l in zip(main["round"], main.winner_id, main.loser_id):
+        by_p[rd].setdefault(w, (w, l)); by_p[rd].setdefault(l, (w, l))
+    def _exp(pl, k):
+        if k < 0:
+            return [pl]
+        mm = by_p[present[k]].get(pl)
+        if mm is None:
+            return [pl] + [None] * (2 ** (k + 1) - 1)
+        return _exp(pl, k - 1) + _exp(mm[1] if mm[0] == pl else mm[0], k - 1)
+    fw, fl = next(iter(by_p["F"].values()))
+    order = _exp(fw, len(present) - 2) + _exp(fl, len(present) - 2)
+    # ordre officiel : notre source ne donne pas la place de chaque joueur dans le tableau. On la retrouve avec les têtes
+    # de série, comme au tirage : n°1 tout en haut, n°2 tout en bas ; dans la moitié haute, chaque partie a sa meilleure
+    # tête de série en haut, dans la moitié basse en bas. Sans tête de série dans une partie : ordre laissé tel quel.
+    _sd = {}
+    for side in ("winner", "loser"):
+        for pid_, s_ in zip(main[f"{side}_id"], main.get(f"{side}_seed", [None] * len(main))):
+            v_ = _seed(s_)
+            if v_:
+                _sd[pid_] = int(v_)
+    _byes = [order[i] if order[i + 1] is None else order[i + 1] for i in range(0, len(order) - 1, 2)
+             if (order[i] is None) != (order[i + 1] is None)]
+    for pid_ in _byes:                                # exempté du 1er tour = forcément une des meilleures têtes de série,
+        _sd.setdefault(pid_, len(_byes) + 0.5)        # même si notre source a oublié de l'indiquer
+    def _best(seg):
+        return min((_sd.get(x, 999) for x in seg if x is not None), default=999)
+    def _place(seg, end, half):
+        # règle des tirages : dans une partie, sa meilleure tête de série est au bout « end » (haut ou bas) ; la 2e
+        # meilleure est au bout opposé (n°1 ligne 1 et n°5-8 en bas du 1er quart…), sauf au niveau des moitiés où la n°3/4
+        # est en haut du 2e quart (moitié haute) ou en bas du 3e quart (moitié basse).
+        if len(seg) < 2:
+            return seg
+        h = len(seg) // 2
+        a_, b_ = seg[:h], seg[h:]
+        ba, bb = _best(a_), _best(b_)
+        if ba == bb:                                  # aucune tête de série de part et d'autre : ordre inconnu, on laisse
+            return seg
+        x_, y_ = (a_, b_) if ba < bb else (b_, a_)
+        y_end = end if half else ("bas" if end == "haut" else "haut")
+        if end == "haut":
+            return _place(x_, "haut", False) + _place(y_, y_end, False)
+        return _place(y_, y_end, False) + _place(x_, "bas", False)
+    if _sd:
+        h0 = len(order) // 2
+        a0, b0 = order[:h0], order[h0:]
+        if _best(b0) < _best(a0):
+            a0, b0 = b0, a0
+        order = _place(a0, "haut", True) + _place(b0, "bas", True)
+    P, PI, INFO = [], {}, {}
+    for src_ in (g, main):                            # nom, tête de série, statut (Q, WC…) : le tableau principal a le dernier mot
+        for side in ("loser", "winner"):              # (un repêché garde sinon sa tête de série des qualifications)
+            for pid, nm, sd, ent in zip(src_[f"{side}_id"], src_[f"{side}_name"], src_.get(f"{side}_seed", [None] * len(src_)), src_.get(f"{side}_entry", [None] * len(src_))):
+                INFO[pid] = (nm, sd, ent)
+    def pidx(pid):
+        if pid is None:
+            return -1
+        if pid not in PI:
+            nm, sd, ent = INFO.get(pid, ("?", None, None))
+            PI[pid] = len(P)
+            P.append([("?" if pd.isna(nm) else str(nm)), PISO.get(pid), idx.get(pid), _seed(sd),
+                      None if ent is None or pd.isna(ent) or not str(ent).strip() else str(ent).strip().upper()])
+        return PI[pid]
+    by = {}
+    for r in main.itertuples(index=False):
+        by[(r.round, frozenset((r.winner_id, r.loser_id)))] = r
+    rounds, field = [], list(order)
+    for rd in present:
+        ms, nxt = [], []
+        for i in range(0, len(field), 2):
+            a, b = field[i], field[i + 1] if i + 1 < len(field) else None
+            if a is None or b is None:
+                nxt.append(a if b is None else b)
+                if a is not None or b is not None:
+                    ms.append([pidx(a), pidx(b), 0 if b is None else 1, ""])
+                continue
+            r = by.get((rd, frozenset((a, b))))
+            if r is None:
+                nxt.append(a); ms.append([pidx(a), pidx(b), 0, ""]); continue
+            w = r.winner_id
+            nxt.append(w)
+            ms.append([pidx(a), pidx(b), 0 if w == a else 1, "" if pd.isna(r.score) else str(r.score)])
+        rounds.append([rd, ms])
+        field = nxt
+    rr = [[pidx(r.winner_id), pidx(r.loser_id), 0, "" if pd.isna(r.score) else str(r.score)]
+          for r in g[g["round"] == "RR"].itertuples(index=False)]
+    fi = _fin_info.get(tid)
+    d0 = str(g.tourney_date.iloc[0])
+    tn_, lv_, iso_ = _pd_meta.get(tid, (str(g.tourney_name.iloc[0]), "", None))
+    out = {"id": tid, "n": tn_, "lv": lv_, "iso": iso_, "d": f"{d0[:4]}-{d0[4:6]}-{d0[6:8]}", "s": str(g.surface.iloc[0]) if pd.notna(g.surface.iloc[0]) else "",
+           "p": P, "r": rounds, "rr": rr}
+    s = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
+    (PD_DIR / f"{tid}.json").write_text(s)
+    _pd_n += 1; _pd_bytes += len(s)
+print(f"tableaux passés : {_pd_n} tournois ({_pd_bytes / 1e6:.1f} Mo) sur {len(_pd_need)} demandés")
 print("historique des tournois :", len(EVH), "tournois du calendrier sur", len(CAL["events"]) + len(CAL["ch"]), "|", sum(len(v) for v in EVH.values()), "finales")
 
 for c in ("ATP", "C"):

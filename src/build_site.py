@@ -139,6 +139,13 @@ a.pl{color:#1d3557}
 .dc:hover{text-decoration:none;border-color:#9fb3cc;background:#eef2f7} .dc.on{border:2px solid #1d3557;padding:5px 8px;background:#eef2f7}
 .dc b{color:#1d3557} .dc .ct{font-size:10px;padding:0 4px;margin-left:4px;vertical-align:1px} .dc small{display:block;color:#666;font-size:11px;margin-top:2px;overflow:hidden;text-overflow:ellipsis}
 .dlk{font-size:11px;margin-left:6px;white-space:nowrap}
+/* point 9 : tableau complet d'un tournoi passé */
+.pd-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 2px} .pd-h h1{margin:0;font-size:20px;color:#1d3557}
+.pd-ch{background:#eef2f7;border-left:4px solid #1d3557;padding:8px 12px;margin:10px 0;font-size:13px}
+.pd-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+#pd-app tr.pdq td{background:#e3f1d6} #pd-app .st-l.lose a{color:#8a99ad} #pd-app .st-vbar{margin:12px 0 8px} #pd-app .st-rd{width:275px}
+@media (max-width:760px){#pd-app .st-rd{width:225px}}
+.pd-path td{padding:3px 8px 3px 0}
 .ok{color:#1a7f37;font-weight:bold} .ko{color:#c0392b;font-weight:bold}
 .tag.dis{background:#fde2c4;color:#8a4b00;border-color:#f0c08a} .tag.demo{background:#c0392b;color:#fff;border-color:#c0392b}
 tr.click{cursor:pointer} tr.click:hover td{background:#eef4fb!important}
@@ -301,6 +308,9 @@ __TCSS__
 </div>
 
 <!-- ================= TOURNOI : historique (#event/<clé>, point 10 bis) ================= -->
+<!-- ================= TABLEAU D'UN TOURNOI PASSÉ (point 9 : #draw/<id>) ================= -->
+<div class="page" id="p-pdraw"><div class="meta" style="margin:0 0 4px"><a class="ql" href="javascript:history.back()" data-i="pd_back"></a></div><div id="pd-app"></div></div>
+
 <div class="page" id="p-event">
   <div class="meta" style="margin:0 0 4px"><a class="ql" href="#calendar" data-i="ev_back"></a></div>
   <h1 id="ev-h" style="margin:0"></h1><div class="meta" id="ev-meta" style="margin:4px 0 10px"></div>
@@ -423,11 +433,16 @@ const T = {
   c1k: 'Seeded #1', c2k: () => `Model accuracy (ATP, ${F.first_test_year}–${String(F.last_year).slice(2)})`, c2s: () => `vs ${pct(F.main.atp)} for the ATP ranking`, c3k: () => `Last ${F.top3.n} Grand Slams`,
   c3s: 'champion was in our pre-tournament top 3', c4k: 'Underrated / overrated', uo_up: 'most underrated', uo_down: 'most overrated', uo_more: 'Ranking by gap →',
   ao_mini_t: 'Australian Open 2026 — replay demo (after round 3)', ao_more: 'Full title odds &amp; draw →',
+  n1_30: 'in 30 days', n1_off: tl => `Official ${tl} ranking:`, n1_lead: (g, p) => `${g} points ahead of ${p}`,
   ao_s_live: 'live title odds', ao_s_next: 'title odds before the first ball', ao_s_done: 'final odds',
   dr_h: 'Draws', dr_live: 'In progress', dr_next: 'Draw out', dr_done: 'Just finished', dr_fav: (n, p) => `favourite: ${n} ${p}`,
   dr_champ: n => `champion: ${n}`, dr_start: d => `starts ${d}`, dr_load: 'Loading the draw…', dr_err: 'This draw could not be loaded. Try again in a moment.',
   dr_demo: () => `No draw is out right now. Every ${D.circuit === 'wta' ? 'WTA draw' : 'ATP draw (and the Challengers)'} appears here automatically as soon as it is made, with each player's chances updated after every match. Meanwhile, a replay demo: the Australian Open 2026 as if we were after round 3.`,
   cal_draw: 'Draw →',
+  pd_hint: 'Click a year or a score to see the full draw.', pd_back: '← Back', pd_link: 'Full draw of this tournament', pd_err: 'This draw could not be loaded. Try again in a moment.', pd_alone: 'In this preview file, only the draws of the top 10 are included: the full site has all of them.',
+  pd_ko: 'Semis → Final', pd_group: g => `Group ${g}`, pd_wl: 'W-L', pd_sets: 'Sets', pd_games: 'Games', pd_q: 'In green: qualified for the semis.', pd_all: 'Draw', pd_qff: 'Quarters → Final', pd_part: q => `Section ${q}`, pd_bye: 'bye', pd_f: 'Final', pd_sf: 'Semis', pd_qf: 'Quarters', pd_r16: 'R16', pd_rn: () => '', pd_rr: 'Round robin', pd_champ: 'Champion:', pd_beat: 'beat',
+  pd_meta: (d, n, rr) => rr ? `Week of ${d} · ${n} players: round robin, then semis` : `Week of ${d} · draw of ${n}`, pd_path: n => `${n}'s path to the title`,
+  pd_note: 'From our match data (same source as the rest of the site): every round, score and seed [n]. Q = qualifier, WC = wild card, LL = lucky loser, PR = protected ranking, SE = special exempt. W/O = walkover, RET = retirement.',
   top10_t: 'Seeded Rating — top 10', rank_more: () => `Full ranking (${R.length} players) →`, movers_t: 'Biggest movers — last 30 days (Seeded top 100)',
   nl_t: 'Newsletter', nl_txt: 'Title odds in your inbox every night of a Grand Slam.', nl_btn: 'Subscribe — free',
   plus_txt: 'Unlimited "what if" draw simulator, round-by-round odds for every tournament, upset alerts, full player stats.<br><b>€3 / month</b> · or €5 per Grand Slam',
@@ -497,7 +512,7 @@ const T = {
   ev_list_t: 'Roll of honour', ev_most_t: 'Most titles', ev_ctry_t: 'Titles by country', h_champ: 'Champion', h_finalist: 'Runner-up', h_titles: 'Titles',
   ev_meta: d => `${CALY} edition: ${d}`, ev_since: y => `since ${y}`, ev_tie: n => `${n} players tied`, ev_none2: 'Nobody has won it twice since 1990.',
   ev_none: 'No history for this tournament in our data yet.', ev_last: (y, s) => `${y} · final: ${s}`, ev_link: 'History of the tournament',
-  ev_note: 'Finals since 1990, from the same match data as the rest of the site. A tournament that changed city, surface or category keeps its name here (the Surface column shows it).',
+  ev_note: 'Click a year or a score to see the full draw. Finals since 1990, from the same match data as the rest of the site. A tournament that changed city, surface or category keeps its name here (the Surface column shows it).',
   fi_t: 'Player profile', fi_born: 'Born', fi_bday: 'Happy birthday! 🎂', fi_ctry: 'Country', fi_res: 'Lives in', fi_body: 'Height / weight', fi_plays: 'Plays',
   fi_coach: 'Coach', fi_pro: 'Turned pro', fi_best: 'Career-high ranking', fi_titles: 'Titles', fi_car: 'Career record', fi_age: a => `${a} years old`,
   fi_best_v: (r, d) => `#${r} <span class="meta" style="margin:0">(first reached in ${d})</span>`, fi_car_v: (w, l) => `${w}–${l} <span class="meta" style="margin:0">(main tour since 1990)</span>`,
@@ -583,11 +598,16 @@ const T = {
   c1k: 'N°1 Seeded', c2k: () => `Précision du modèle (ATP, ${F.first_test_year}-${String(F.last_year).slice(2)})`, c2s: () => `contre ${pct(F.main.atp)} pour le classement ATP`, c3k: () => `${F.top3.n} derniers Grands Chelems`,
   c3s: 'le vainqueur était dans notre top 3 avant le tournoi', c4k: 'Sous-coté / sur-coté', uo_up: 'le plus sous-coté', uo_down: 'le plus sur-coté', uo_more: 'Classement par écart →',
   ao_mini_t: 'Open d\'Australie 2026 — démo rejouée (après le 3e tour)', ao_more: 'Toutes les probabilités et le tableau →',
+  n1_30: 'en 30 jours', n1_off: tl => `Classement officiel ${tl} :`, n1_lead: (g, p) => `${g} points d'avance sur ${p}`,
   ao_s_live: 'chances de titre en direct', ao_s_next: 'chances de titre avant le premier match', ao_s_done: 'chances finales',
   dr_h: 'Tableaux', dr_live: 'En cours', dr_next: 'Tirage fait', dr_done: 'Terminés', dr_fav: (n, p) => `favori : ${n} ${p}`,
   dr_champ: n => `vainqueur : ${n}`, dr_start: d => `début le ${d}`, dr_load: 'Chargement du tableau…', dr_err: 'Ce tableau n\'a pas pu être chargé. Réessaie dans un instant.',
   dr_demo: () => `Aucun tableau n'est sorti en ce moment. Chaque ${D.circuit === 'wta' ? 'tableau WTA' : 'tableau ATP (et les Challengers)'} s'affiche ici tout seul dès le tirage, avec les chances de chaque joueur mises à jour après chaque match. En attendant, une démo rejouée : l'Open d'Australie 2026 comme si on était après le 3e tour.`,
   cal_draw: 'Tableau →',
+  pd_hint: 'Clique sur une année ou un score pour voir le tableau complet.', pd_back: '← Retour', pd_link: 'Tableau complet de ce tournoi', pd_err: 'Ce tableau n\'a pas pu être chargé. Réessaie dans un instant.', pd_alone: 'Dans ce fichier d\'aperçu, seuls les tableaux du top 10 sont inclus : le vrai site les a tous.',
+  pd_ko: 'Demies → Finale', pd_group: g => `Groupe ${g}`, pd_wl: 'V-D', pd_sets: 'Sets', pd_games: 'Jeux', pd_q: 'En vert : qualifiés pour les demies.', pd_all: 'Tableau', pd_qff: 'Quarts → Finale', pd_part: q => `Partie ${q}`, pd_bye: 'exempté', pd_f: 'Finale', pd_sf: 'Demies', pd_qf: 'Quarts', pd_r16: '8es', pd_rn: () => '', pd_rr: 'Poules', pd_champ: 'Vainqueur :', pd_beat: 'bat',
+  pd_meta: (d, n, rr) => rr ? `Semaine du ${d} · ${n} joueurs : poules, puis demies` : `Semaine du ${d} · tableau de ${n}`, pd_path: n => `Le parcours de ${n}`,
+  pd_note: 'D\'après nos données de matchs (la même source que le reste du site) : chaque tour, chaque score, et les têtes de série [n]. Q = qualifié, WC = invité (wild card), LL = repêché (lucky loser), PR = classement protégé, SE = exemption spéciale. W/O = forfait, RET = abandon.',
   top10_t: 'Seeded Rating — top 10', rank_more: () => `Classement complet (${R.length} joueurs) →`, movers_t: 'Plus fortes évolutions — 30 derniers jours (top 100 Seeded)',
   nl_t: 'Newsletter', nl_txt: 'Les chances de titre dans ta boîte mail chaque soir de Grand Chelem.', nl_btn: 'S\'inscrire — gratuit',
   plus_txt: 'Simulateur « Et si ? » illimité, probabilités tour par tour pour chaque tournoi, alertes surprises, stats complètes des joueurs.<br><b>3 € / mois</b> · ou 5 € par Grand Chelem',
@@ -657,7 +677,7 @@ const T = {
   ev_list_t: 'Palmarès du tournoi', ev_most_t: 'Les plus titrés', ev_ctry_t: 'Titres par pays', h_champ: 'Vainqueur', h_finalist: 'Finaliste', h_titles: 'Titres',
   ev_meta: d => `Édition ${CALY} : ${d}`, ev_since: y => `depuis ${y}`, ev_tie: n => `${n} ex æquo`, ev_none2: 'Personne ne l\'a gagné deux fois depuis 1990.',
   ev_none: 'Pas encore d\'historique pour ce tournoi dans nos données.', ev_last: (y, s) => `${y} · finale : ${s}`, ev_link: 'Historique du tournoi',
-  ev_note: 'Finales depuis 1990, avec les mêmes données de matchs que le reste du site. Un tournoi qui a changé de ville, de surface ou de catégorie garde ici son nom (la colonne Surface le montre).',
+  ev_note: 'Clique sur une année ou un score pour voir le tableau complet. Finales depuis 1990, avec les mêmes données de matchs que le reste du site. Un tournoi qui a changé de ville, de surface ou de catégorie garde ici son nom (la colonne Surface le montre).',
   fi_t: 'Fiche du joueur', fi_born: 'Naissance', fi_bday: 'Joyeux anniversaire ! 🎂', fi_ctry: 'Pays', fi_res: 'Résidence', fi_body: 'Taille / poids', fi_plays: 'Jeu',
   fi_coach: 'Entraîneur', fi_pro: 'Pro depuis', fi_best: 'Meilleur classement', fi_titles: 'Titres', fi_car: 'Bilan en carrière', fi_age: a => `${a} ans`,
   fi_best_v: (r, d) => `n°${r} <span class="meta" style="margin:0">(atteint pour la première fois en ${d})</span>`, fi_car_v: (w, l) => `${w}-${l} <span class="meta" style="margin:0">(circuit principal depuis 1990)</span>`,
@@ -833,7 +853,12 @@ function spark(vals, w = 80, h = 20) {
 }
 
 function renderHome() {
-  $('#h1').innerHTML = plink(0); $('#h1s').textContent = `${fmt(R[0].note)} / 100`;
+  $('#h1').innerHTML = plink(0);
+  // encart n°1 : note, évolution sur 30 jours, avance sur le n°2, rang officiel et tendance (au lieu d'une carte à moitié vide)
+  const r0 = R[0], d30 = r0.d30, lead = R[1] ? r0.note - R[1].note : null, nr0 = L === 'fr' ? 'n°' : '#';
+  $('#h1s').innerHTML = `<div style="font-size:15px"><b>${fmt(r0.note)}</b> / 100${d30 != null && Math.abs(d30) >= 0.05 ? ` <span class="${d30 >= 0 ? 'up' : 'down'}" style="font-size:12px">${d30 > 0 ? '+' : ''}${fmt(d30)} ${t('n1_30')}</span>` : ''}</div>` +
+    (lead != null ? `<div class="meta" style="margin:3px 0 0">${t('n1_lead', fmt(lead), plink(1))}</div>` : '') +
+    `<div class="meta" style="margin:2px 0 0">${t('n1_off', TL)} ${atpTxt(r0, nr0)}</div>`;
   // point 18 : le plus sous-coté (top 50 Seeded) et le plus sur-coté (top 50 du classement officiel), joueurs en activité seulement
   const nr = L === 'fr' ? 'n°' : '#', ok = r => r.gap != null && !r.inactive && !r.atp_old;
   const und = R.filter(r => r.rank <= 50 && ok(r)).sort((a, b) => b.gap - a.gap)[0];
@@ -1064,7 +1089,7 @@ function renderPal(pal) {
   const cnt = {}; W.forEach(x => cnt[x[2]] = (cnt[x[2]] || 0) + 1);
   const parts = PAL_ORD.filter(c => cnt[c]).map(c => `<span class="ct ${PCLS[c] || ''}" style="font-size:12px">${cnt[c]}&nbsp;${catLbl(c, W.find(x => x[2] === c)[1], cnt[c]).replace(/ /g, '&nbsp;')}</span>`);
   $('#pl-pal-sum').innerHTML = t('pal_sum', W.length, Lf.length) + (parts.length ? '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px">' + parts.join('') + '</div>' : '');
-  $('#pl-pal-note').textContent = t('pal_note', D.circuit === 'wta');
+  $('#pl-pal-note').textContent = t('pal_note', D.circuit === 'wta') + ' ' + t('pd_hint');
   $('#pl-pal-tabs').innerHTML = [['w', t('pal_tab_w', W.length)], ['l', t('pal_tab_l', Lf.length)], ...(C.length ? [['c', t('pal_tab_c', C.length)]] : [])]
     .map(([k, txt]) => `<button data-pt="${k}">${txt}</button>`).join('');
   $('#pl-pal-tabs').querySelectorAll('button').forEach(b => b.onclick = () => { palTab = b.dataset.pt; palAll = false; drawPal(); });
@@ -1076,8 +1101,8 @@ function drawPal() {
   const srf = s => s ? (t(SURF_KEY[s] === 'hard' && s === 'Carpet' ? 'carpet' : (SURF_KEY[s] || s.toLowerCase())) || s) : '–';
   $('#pl-pal').innerHTML = !rows.length ? `<tr><td>${t(palTab === 'l' ? 'pal_none_l' : 'pal_none')}</td></tr>` :
     `<tr><th>${t('h_year')}</th><th>${t('h_tourn')}</th><th>${t('h_cat')}</th><th>${t(palTab === 'l' ? 'h_fin_l' : 'h_fin_w')}</th><th>${t('h_score')}</th><th>${t('h_surf')}</th></tr>` +
-    (palAll ? rows : rows.slice(0, N)).map(x => `<tr><td>${x[0].slice(0, 4)}</td><td>${evA(x[10], flagH(x[8] || tIso(x[1])) + (x[2] === 'O' ? (L === 'fr' ? 'Jeux olympiques' : 'Olympics') : t('tour', x[1])))}</td><td><span class="ct ${PCLS[x[2]] || ''}">${catLbl(x[2], x[1], 0)}</span></td>
-      <td>${oppL(x[5], x[4], x[9])}</td><td style="white-space:nowrap">${esc(x[6])}</td><td>${srf(x[3])}</td></tr>`).join('');
+    (palAll ? rows : rows.slice(0, N)).map(x => `<tr><td>${pdA(x[11], x[0].slice(0, 4))}</td><td>${evA(x[10], flagH(x[8] || tIso(x[1])) + (x[2] === 'O' ? (L === 'fr' ? 'Jeux olympiques' : 'Olympics') : t('tour', x[1])))}</td><td><span class="ct ${PCLS[x[2]] || ''}">${catLbl(x[2], x[1], 0)}</span></td>
+      <td>${oppL(x[5], x[4], x[9])}</td><td style="white-space:nowrap">${pdA(x[11], esc(x[6]))}</td><td>${srf(x[3])}</td></tr>`).join('');
   $('#pl-pal-more').innerHTML = rows.length > N ? `<a class="ql" href="javascript:void 0" id="pl-pal-mb">${palAll ? t('pal_less') : t('pal_more', rows.length)}</a>` : '';
   const mb = $('#pl-pal-mb'); if (mb) mb.onclick = () => { palAll = !palAll; drawPal(); };
 }
@@ -1160,6 +1185,93 @@ function evData(cb) {
   fetch((CIRCUIT === 'wta' ? 'data/events_wta.json' : 'data/events.json') + VQ).then(r => r.json()).then(j => { D.evh = j; cb(); }).catch(() => {});
 }
 function renderEvent() { evData(drawEvent); }
+// ---- point 9 : tableau complet d'un tournoi passé (#draw/<id>), à partir de nos données de matchs, chargé à la demande
+let PDID = '', PDR = null;
+const PD_SF = {Hard: 'H', Clay: 'CL', Grass: 'G', Indoor: 'IH', Carpet: 'IH'};
+const PDC = {};
+const pdA = (id, html) => id ? `<a class="ql" href="#draw/${encodeURIComponent(id)}" title="${t('pd_link')}">${html}</a>` : html;
+function pdData(id) {
+  if (D.pdd && D.pdd[id]) return Promise.resolve(D.pdd[id]);
+  if (!PDC[id]) PDC[id] = fetch(`data/${CIRCUIT === 'wta' ? 'pdw' : 'pd'}/${encodeURIComponent(id)}.json` + VQ).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  return PDC[id];
+}
+function pdRound(rd, n) {                                   // n = nombre de matchs du tour
+  const left = 2 * n;
+  if (rd === 'F') return t('pd_f'); if (rd === 'SF') return t('pd_sf'); if (rd === 'QF') return t('pd_qf'); if (left === 16) return t('pd_r16');
+  return t('pd_rn', null);
+}
+function renderPD() {
+  const el = $('#pd-app'); if (!el) return;
+  el.innerHTML = `<div class="meta" style="padding:20px 0">${t('dr_load')}</div>`;
+  const want = PDID;
+  pdData(want).then(d => { if (PDID === want) drawPD(d); }).catch(() => { if (PDID === want) el.innerHTML = `<div class="meta" style="padding:20px 0">${t(D.pdd ? 'pd_alone' : 'pd_err')}</div>`; });
+}
+// Masters de fin d'année : les deux poules, retrouvées d'après qui a joué contre qui, avec le classement de chaque poule
+function pdGroups(d, who, ln, R) {
+  const adj = {}; d.rr.forEach(([a, b]) => { (adj[a] = adj[a] || new Set()).add(b); (adj[b] = adj[b] || new Set()).add(a); });
+  const seen = new Set(), groups = [];
+  Object.keys(adj).map(Number).forEach(s => { if (seen.has(s)) return; const g = [], st = [s]; seen.add(s);
+    while (st.length) { const x = st.pop(); g.push(x); adj[x].forEach(y => { if (!seen.has(y)) { seen.add(y); st.push(y); } }); } groups.push(g); });
+  const sd = i => +(d.p[i][3] || 99);
+  groups.sort((a, b) => Math.min(...a.map(sd)) - Math.min(...b.map(sd)));
+  const semis = new Set(); (R.find(r => r[0] === 'SF') || [null, []])[1].forEach(m => { semis.add(m[0]); semis.add(m[1]); });
+  const setsOf = sc => String(sc || '').split(/\s+/).map(x => x.match(/^(\d+)-(\d+)/)).filter(Boolean).map(m => [+m[1], +m[2]]);
+  const done = (x, y) => (x >= 6 && x - y >= 2) || x === 7;           // set terminé (pas le set interrompu d'un abandon)
+  return groups.map((g, gi) => {
+    const S = {}; g.forEach(i => S[i] = {i, w: 0, l: 0, sw: 0, sl: 0, gw: 0, gl: 0});
+    const ms = d.rr.filter(m => g.includes(m[0]));
+    ms.forEach(([w, l, , sc]) => { S[w].w++; S[l].l++;
+      setsOf(sc).forEach(([a, b]) => { S[w].gw += a; S[w].gl += b; S[l].gw += b; S[l].gl += a;
+        if (done(a, b)) { S[w].sw++; S[l].sl++; } else if (done(b, a)) { S[l].sw++; S[w].sl++; } }); });
+    const h2h = (a, b) => ms.some(m => m[0] === a && m[1] === b) ? -1 : ms.some(m => m[0] === b && m[1] === a) ? 1 : 0;
+    const pr = (x, y) => (x + y) ? x / (x + y) : 0;
+    const rows = Object.values(S).sort((a, b) => b.w - a.w || (Object.values(S).filter(o => o.w === a.w).length === 2 ? h2h(a.i, b.i) : 0)
+      || pr(b.sw, b.sl) - pr(a.sw, a.sl) || pr(b.gw, b.gl) - pr(a.gw, a.gl));
+    return `<div class="box" style="margin-bottom:10px"><h2>${t('pd_group', String.fromCharCode(65 + gi))}</h2><div class="boxin">
+      <table><tr><th>#</th><th>${t('h_player')}</th><th>${t('pd_wl')}</th><th>${t('pd_sets')}</th><th>${t('pd_games')}</th></tr>` +
+      rows.map((r, k) => `<tr${semis.has(r.i) ? ' class="pdq"' : ''}><td class="n">${k + 1}</td><td>${semis.has(r.i) ? '<b>' : ''}${who(r.i)}${semis.has(r.i) ? '</b>' : ''}</td><td class="n"><b>${r.w}-${r.l}</b></td><td class="n">${r.sw}-${r.sl}</td><td class="n">${r.gw}-${r.gl}</td></tr>`).join('') +
+      `</table><div class="meta" style="margin:4px 0 8px">${t('pd_q')}</div><div class="pd-g">${ms.map(m => `<div class="st-m">${ln(m[0], esc(m[3]), 'win')}${ln(m[1], '', 'lose')}</div>`).join('')}</div></div></div>`;
+  }).join('');
+}
+function drawPD(d) {
+  const P = d.p, R = d.r, y = d.d.slice(0, 4), NR = R.length, SIZE = NR ? 2 * R[0][1].length : 0;
+  const tag = p => p[3] ? ` <small class="st-sd">[${p[3]}]</small>` : p[4] ? ` <small class="st-sd">(${esc(p[4])})</small>` : '';
+  const who = i => i < 0 ? `<span class="z">${t('pd_bye')}</span>` : oppL(P[i][2], P[i][0], P[i][1]) + tag(P[i]);
+  const nmT = d.lv === 'O' ? (L === 'fr' ? 'Jeux olympiques' : 'Olympics') : t('tour', d.n);
+  const fin = NR && R[NR - 1][0] === 'F' ? R[NR - 1][1][0] : null;
+  const champ = fin ? fin[fin[2]] : -1, runner = fin ? fin[1 - fin[2]] : -1;
+  const labels = R.map(([rd, ms], k) => rd === 'F' || rd === 'SF' || rd === 'QF' || 2 * ms.length === 16 ? pdRound(rd, ms.length) : (L === 'fr' ? (k === 0 ? '1er tour' : `${k + 1}e tour`) : `R${k + 1}`));
+  // ---- vrai tableau (même présentation que le tableau « Et si ? » des tournois en cours) : une colonne par tour
+  const ln = (i, right, cls) => `<div class="st-l ${cls}"><span>${who(i)}</span><b>${right}</b></div>`;
+  const box = m => { if (!m) return '<div class="st-m"></div>'; const [a, b, w, sc] = m, wi = w ? b : a, li = w ? a : b;
+    return `<div class="st-m">${ln(wi, esc(sc), 'win')}${ln(li, '', 'lose')}</div>`; };
+  const column = (k, j0, j1) => { let s = ''; for (let j = j0; j < j1; j++) s += box(R[k][1][j]);
+    return `<div class="st-rd"><div class="st-rh">${labels[k]}</div><div class="st-rb">${s}</div></div>`; };
+  const V = [];
+  if (d.rr.length) V.push([t('pd_rr'), null]);                     // Masters de fin d'année : les poules d'abord
+  if (SIZE < 16) V.push([t(d.rr.length ? 'pd_ko' : 'pd_all'), () => R.map((r, k) => column(k, 0, r[1].length)).join('')]);
+  else {
+    const quarter = SIZE / 4, lastK = NR - 3;
+    V.push([t('pd_qff'), () => { let s = ''; for (let k = lastK; k < NR; k++) s += column(k, 0, R[k][1].length); return s; }]);
+    for (let q = 0; q < 4; q++) V.push([t('pd_part', q + 1), () => { let s = '';
+      for (let k = 0; k <= lastK; k++) s += column(k, q * (quarter >> (k + 1)), (q + 1) * (quarter >> (k + 1))); return s; }]);
+  }
+  if (PDR == null || +PDR >= V.length) PDR = '0';
+  const cur = V[+PDR];
+  const body = cur[1] ? `<div class="st-bwrap"><div class="st-bv">${cur[1]()}</div></div>` : pdGroups(d, who, ln, R);
+  // parcours du vainqueur
+  const rrPath = champ < 0 ? [] : d.rr.filter(m => m[0] === champ || m[1] === champ).map(m => `<tr><td class="meta" style="margin:0">${t('pd_rr')}</td><td>${m[0] === champ ? '' : '✗ '}${who(m[0] === champ ? m[1] : m[0])}</td><td style="white-space:nowrap">${esc(m[3])}</td></tr>`);
+  const path = champ < 0 ? [] : rrPath.concat(R.map(([rd, ms_], k) => { const m = ms_.find(x => x[0] === champ || x[1] === champ); if (!m) return null;
+    const o = m[0] === champ ? m[1] : m[0]; return o < 0 ? null : `<tr><td class="meta" style="margin:0">${labels[k]}</td><td>${who(o)}</td><td style="white-space:nowrap">${esc(m[3])}</td></tr>`; }).filter(Boolean));
+  $('#pd-app').innerHTML = `<div class="pd-h">${flagH(d.iso || tIso(d.n))}<h1>${esc(nmT)} ${y}</h1>${d.lv ? `<span class="ct ${PCLS[d.lv] || ''}">${catLbl(d.lv, d.n, 0)}</span>` : ''}${d.s && PD_SF[d.s] ? sfChip(PD_SF[d.s]) : ''}</div>
+    <div class="meta">${t('pd_meta', dfmt(d.d), d.rr.length ? P.length : SIZE, d.rr.length > 0)}</div>
+    ${fin ? `<div class="pd-ch">🏆 ${t('pd_champ')} <b>${who(champ)}</b> ${t('pd_beat')} ${who(runner)} <span style="white-space:nowrap">${esc(fin[3])}</span></div>` : ''}
+    <div class="st-vbar">${V.map((v, i) => `<button class="st-vb${String(i) === PDR ? ' on' : ''}" data-pr="${i}">${v[0]}</button>`).join('')}</div>
+    ${body}
+    ${path.length ? `<div class="box" style="margin-top:14px"><h2>${t('pd_path', P[champ][0])}</h2><div class="boxin"><table class="pd-path">${path.join('')}</table></div></div>` : ''}
+    <div class="meta" style="margin-top:10px">${t('pd_note')}</div>`;
+  $('#pd-app').querySelectorAll('[data-pr]').forEach(b => b.onclick = () => { PDR = b.dataset.pr; drawPD(d); });
+}
 function drawEvent() {
   const k = EVK, rows = (D.evh && D.evh[k]) || [], ce = [...D.cal.events, ...(D.cal.ch || [])].find(e => e.hk === k);
   const nr = rows[0], nm = ce ? ce.name : nr ? nr[0] && (k.startsWith('C|') ? k.slice(2) : k) : k;
@@ -1183,7 +1295,7 @@ function drawEvent() {
   $('#ev-ctry').innerHTML = Object.entries(cc).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([c, n]) => `<tr><td>${flagH(c)}${ctryName(c)}</td><td class="n b">${n}</td></tr>`).join('');
   const srf = s => s ? (t(s === 'Carpet' ? 'carpet' : (SURF_KEY[s] || s.toLowerCase())) || s) : '–';
   $('#ev-list').innerHTML = `<tr><th>${t('h_year')}</th><th>${t('h_champ')}</th><th>${t('h_finalist')}</th><th>${t('h_score')}</th><th>${t('h_surf')}</th></tr>` +
-    rows.map(x => `<tr><td>${x[0]}</td><td><b>${who(x[1], x[2], x[3])}</b></td><td>${who(x[4], x[5], x[6])}</td><td style="white-space:nowrap">${esc(x[7])}</td><td>${srf(x[8])}</td></tr>`).join('');
+    rows.map(x => `<tr><td>${pdA(x[11], x[0])}</td><td><b>${who(x[1], x[2], x[3])}</b></td><td>${who(x[4], x[5], x[6])}</td><td style="white-space:nowrap">${pdA(x[11], esc(x[7]))}</td><td>${srf(x[8])}</td></tr>`).join('');
 }
 // point 16 : « ≈ » devant une date estimée d'après le tour (la source ne donne parfois que le début du tournoi)
 const edt = (d, e) => e ? `<span title="${t('d_est')}" style="cursor:help">≈&nbsp;${dt(d)}</span>` : dt(d);
@@ -1202,7 +1314,7 @@ function fillPlayer(I, P) {
   const bw = P.best;
   $('#pl-best').innerHTML = bw ? t('pl_best_txt', `<b>${oppL(bw.opp_i, bw.opp, bw.opp_iso)}</b>`, fmt(bw.opp_note), tf(bw.t), t('round', bw.rd), edt(bw.date, bw.e)) + ` · <b>${bw.score}</b>` : t('pl_nobest');
   $('#pl-recent').innerHTML = `<tr><th>${t('h_date')}</th><th>${t('h_tourn')}</th><th>${t('h_rd')}</th><th>${t('h_opp')}</th><th>${t('h_opprt')}</th><th></th><th>${t('h_score')}</th><th>${t('h_dur')}</th><th>${t('h_pts')}</th></tr>` +
-    P.recent.map(m => `<tr><td style="white-space:nowrap">${edt(m.date, m.e)}</td><td>${tf(m.t)}</td><td>${t('round', m.rd)}</td><td>${oppL(m.opp_i, m.opp, m.opp_iso)}</td><td class="n">${fmt(m.opp_note)}</td>
+    P.recent.map(m => `<tr><td style="white-space:nowrap">${edt(m.date, m.e)}</td><td>${pdA(m.tid, tf(m.t))}</td><td>${t('round', m.rd)}</td><td>${oppL(m.opp_i, m.opp, m.opp_iso)}</td><td class="n">${fmt(m.opp_note)}</td>
     <td class="${m.res === 'W' ? 'up' : 'down'}">${m.res === 'W' ? t('win') : t('loss')}</td><td>${m.score}</td><td class="n">${dur(m.min) || '–'}</td><td class="n">${pct(m.dom)}</td></tr>`).join('');
   $('#pl-dur').innerHTML = (I.m3 || I.m5) ? t('pl_dur', dur(I.m3), I.n3, dur(I.m5), I.n5) : '';
   renderPal(P.pal || []);
@@ -1753,6 +1865,7 @@ $('#ps').value = 'clay';
 
 function route() {
   let [id, arg, arg2] = (location.hash || '#home').slice(1).split('/');
+  if (id === 'draw') id = 'pdraw';                               // point 9 : #draw/<id> = tableau d'un tournoi passé
   if (!document.getElementById('p-' + id)) id = 'home';
   if (id === 'player') { if (arg && SLUG[arg] != null) PL = SLUG[arg]; renderPlayer(); }
   if (id === 'surface') { if (SFS.includes(arg)) SF = arg; renderSurface(); }
@@ -1763,12 +1876,13 @@ function route() {
   else if (id === 'contest' && CT.loaded) ctLoad();                       // rafraîchit en revenant sur la page
   if (id === 'event') { EVK = decodeURIComponent(arg || ''); renderEvent(); }
   if (id === 'nations') renderNations();
+  if (id === 'pdraw' || id === 'draw') { PDID = arg || ''; PDR = null; renderPD(); }
   if (id === 'tournament') { const sl = arg && DRAWS.some(x => x.slug === arg) ? arg : dDef(); if (sl !== DSL || !TOUR) showDraw(sl); }
   if (id === 'calendar') { calCat = ['big', '500', '250', 'C'].includes(arg) ? arg : 'all'; renderCalendar(); }
   if (id === 'predictor' && arg && SLUG[arg] != null) {           // « Comparer » depuis une page joueur
     const k = SLUG[arg]; $('#pa').value = k; if (+$('#pb').value === k) $('#pb').value = k === 0 ? 1 : 0; renderPredictor(); }
   document.querySelectorAll('.page').forEach(p => p.style.display = p.id === 'p-' + id ? 'block' : 'none');
-  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (['surface', 'event', 'nations'].includes(id) ? 'calendar' : id)));
+  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (['surface', 'event', 'nations', 'pdraw'].includes(id) ? 'calendar' : id)));
   window.scrollTo(0, 0);
   if (id === 'rating' && arg2 && SLUG[arg2] != null) {          // #rating/clay/carlos-alcaraz : surligne le joueur dans le classement
     const a = document.querySelector(`#r-full a[href="#player/${arg2}"]`), tr = a && a.closest('tr');
@@ -1832,7 +1946,15 @@ for circ, html_name, pdir, h2h_name, alone in (("atp", "index.html", "p", "h2h.j
         src = OUT / "draws" / f"{x['slug']}_data.json"
         (ddir / f"{x['slug']}.json").write_text(src.read_text())
         site_data["drawd"][x["slug"]] = json.loads(src.read_text())
-    light = {k: v for k, v in site_data.items() if k not in ("h2h", "players", "evh", "drawd")}
+    # point 9 : tableaux des tournois passés (data/pd ou data/pdw/<id>.json) ; l'aperçu autonome n'embarque que ceux du top 10
+    pdsrc, pddst = OUT / ("pd_wta" if circ == "wta" else "pd"), SITE / "data" / ("pdw" if circ == "wta" else "pd")
+    if pddst.exists():
+        shutil.rmtree(pddst)
+    if pdsrc.exists():
+        shutil.copytree(pdsrc, pddst)
+    want = {x[11] for p in site_data["players"][:10] for x in p.get("pal", []) if len(x) > 11}
+    site_data["pdd"] = {i: json.loads((pdsrc / f"{i}.json").read_text()) for i in want if (pdsrc / f"{i}.json").exists()}
+    light = {k: v for k, v in site_data.items() if k not in ("h2h", "players", "evh", "drawd", "pdd")}
     (SITE / html_name).write_text(page(light, facts, tour, circ), encoding="utf-8")
     # 2) version tout-en-un (fichier unique, pour l'ouvrir sans serveur)
     (OUT / alone).write_text(page(site_data, facts, tour, circ, files=False), encoding="utf-8")
