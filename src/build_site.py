@@ -728,9 +728,9 @@ if (/[?&]lang=fr/.test(location.search)) L = 'fr';
 const CIRCUIT = '__CIRCUIT__', TL = CIRCUIT === 'wta' ? 'WTA' : 'ATP';
 if (CIRCUIT === 'wta') {
   const W = {
-    en: x => x.replace(/Slams &amp; Masters( 1000)?/g, 'Slams &amp; WTA 1000').replace(/Masters 1000/g, 'WTA 1000').replace(/\bATP\b/g, 'WTA')
+    en: x => x.replace(/10 points ≈ 70% chance/g, '10 points ≈ 67% chance').replace(/Slams &amp; Masters( 1000)?/g, 'Slams &amp; WTA 1000').replace(/Masters 1000/g, 'WTA 1000').replace(/\bATP\b/g, 'WTA')
               .replace(/\bhim\b/g, 'her').replace(/\bhis\b/g, 'her').replace(/\bhe\b/g, 'she').replace(/\bHe\b/g, 'She'),
-    fr: x => x.replace(/Grands Chelems et Masters( 1000)?/g, 'Grands Chelems et WTA 1000').replace(/Masters 1000/g, 'WTA 1000').replace(/\bATP\b/g, 'WTA')
+    fr: x => x.replace(/10 points d'écart ≈ 70 % de chances/g, '10 points d\'écart ≈ 67 % de chances').replace(/Grands Chelems et Masters( 1000)?/g, 'Grands Chelems et WTA 1000').replace(/Masters 1000/g, 'WTA 1000').replace(/\bATP\b/g, 'WTA')
               .replace(/Le plus sous-coté/g, 'La plus sous-cotée').replace(/le plus sous-coté/g, 'la plus sous-cotée').replace(/le plus sur-coté/g, 'la plus sur-cotée').replace(/Ceux qui/g, 'Celles qui').replace(/le mieux classé\b/g, 'la mieux classée')
               .replace(/un autre joueur/g, 'une autre joueuse').replace(/le 1er joueur/g, 'la 1re joueuse').replace(/du joueur/g, 'de la joueuse')
               .replace(/\b([Tt])on joueur\b/g, (m, x) => x + 'a joueuse').replace(/\b([Ss])on favori\b/g, (m, x) => x + 'a favorite').replace(/au joueur/g, 'à la joueuse').replace(/\b([Ll])e joueur\b/g, (m, l) => (l === 'L' ? 'L' : 'l') + 'a joueuse')
@@ -1063,9 +1063,10 @@ function drawPal() {
   const mb = $('#pl-pal-mb'); if (mb) mb.onclick = () => { palAll = !palAll; drawPal(); };
 }
 // point 18 : Coupe Davis / BJK Cup — classement des nations, simulateur de rencontre, rencontres récentes
+const PS = D.pslope || 1;                        // point 16f : calibration des % (WTA 0,81 ; ATP 1)
 const NA_BAN = ['ru', 'by'];                       // suspendues des compétitions par équipes
 let naSf = 'hard', naRs = 'hard', naSel = {};
-const naP = (x, y) => 1 / (1 + Math.pow(10, -((x - y) * 15) / 400));
+const naP = (x, y) => 1 / (1 + Math.pow(10, -((x - y) * 15 * PS) / 400));
 function naCountries(sf) {
   const by = {};
   R.forEach((r, i) => { if (r.iso && !NA_BAN.includes(r.iso) && r[sf] != null) (by[r.iso] = by[r.iso] || []).push(i); });
@@ -1218,11 +1219,11 @@ function renderPredictor() {
   const a = R[$('#pa').value], b = R[$('#pb').value], sf = $('#ps').value;
   const RH = 6.25;                                                   // bonus de rythme (Elo par match sur 14 jours)
   const rdiff = RH * ((a.n14 || 0) - (b.n14 || 0));
-  let p = 1 / (1 + Math.pow(10, -((a[sf] - b[sf]) * 15 + rdiff) / 400));   // note /100 -> échelle Elo, + rythme
+  let p = 1 / (1 + Math.pow(10, -(((a[sf] - b[sf]) * 15 + rdiff) * PS) / 400));   // note /100 -> échelle Elo, + rythme
   if ($('#pbo').value === '5') p = bo5(p);
   $('#ba').style.width = (100 * p) + '%'; $('#bb').style.width = (100 * (1 - p)) + '%';
   $('#ba').textContent = `${a.name} ${pct(100 * p, 0)}`; $('#bb').textContent = `${pct(100 * (1 - p), 0)} ${b.name}`;
-  const p0 = 1 / (1 + Math.pow(10, -((a[sf] - b[sf]) * 15) / 400)), dr = 100 * (p - (($('#pbo').value === '5') ? bo5(p0) : p0));
+  const p0 = 1 / (1 + Math.pow(10, -((a[sf] - b[sf]) * 15 * PS) / 400)), dr = 100 * (p - (($('#pbo').value === '5') ? bo5(p0) : p0));
   const rhythm = (a.n14 || 0) === (b.n14 || 0) ? '' : '<br>' + t('rhythm_line', Math.abs(dr) < 0.5 ? null : (dr > 0 ? a.name : b.name), pct(Math.abs(dr), 1), a.name, a.n14 || 0, b.name, b.n14 || 0);
   $('#pexp').innerHTML = t('pred_exp', t(sf), a.name, fmt(a[sf]), b.name, fmt(b[sf]), fmt(Math.abs(a[sf] - b[sf]))) + rhythm +
     `<br><span style="color:#888">ⓘ ${t('pred_lock')}</span>`;
@@ -1234,7 +1235,7 @@ function renderPredictor() {
   $('#grid').innerHTML = '<tr><th></th>' + T8.map(r => `<th>${r.name.split(' ').slice(-1)[0]}</th>`).join('') + '</tr>' +
     T8.map(ra => `<tr><td><b>${plink(ra.rank - 1)}</b></td>` + T8.map(rb => {
       if (ra === rb) return '<td class="z" style="text-align:center">–</td>';
-      const q = 100 / (1 + Math.pow(10, -(ra[sf] - rb[sf]) * 15 / 400));
+      const q = 100 / (1 + Math.pow(10, -(ra[sf] - rb[sf]) * 15 * PS / 400));
       return `<td class="n" style="background:rgba(70,140,40,${(Math.max(q - 50, 0) / 50 * 0.6).toFixed(2)})">${pct(q, 0)}</td>`;
     }).join('') + '</tr>').join('');
 }
@@ -1296,7 +1297,7 @@ function renderMethod() {
   const blk = document.querySelector(`[data-mlang="${L}"]`);
   // courbe : écart de note -> chance de gagner
   const W = 620, H = 230, x0 = 50, y0 = 195, xs = (W - x0 - 20) / 30, ys = (y0 - 15) / 50;
-  const p = g => 100 / (1 + Math.pow(10, -g * 15 / 400));
+  const p = g => 100 / (1 + Math.pow(10, -g * 15 * PS / 400));
   let sv = '';
   for (let v = 50; v <= 100; v += 10) sv += `<line x1="${x0}" x2="${W - 20}" y1="${y0 - (v - 50) * ys}" y2="${y0 - (v - 50) * ys}" stroke="#eee"/><text x="${x0 - 6}" y="${y0 - (v - 50) * ys + 4}" font-size="11" text-anchor="end" fill="#888">${v}${L === 'fr' ? ' %' : '%'}</text>`;
   for (let g = 0; g <= 30; g += 5) sv += `<text x="${x0 + g * xs}" y="${y0 + 16}" font-size="11" text-anchor="middle" fill="#888">${g}</text>`;

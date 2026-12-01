@@ -21,7 +21,7 @@ c'est le mélange qui prédit le mieux les matchs (testé sur 2023-2026, voir ba
 from collections import deque
 import numpy as np
 import pandas as pd
-from seeded_model import EloModel, expected, is_indoor
+from seeded_model import EloModel, expected, is_indoor, pwin
 
 # ---- réglages (testés dans le backtest) ------------------------------------
 WINDOW_DAYS = 365          # fenêtre glissante
@@ -140,7 +140,7 @@ class SeededRating:
     def prob(self, a, b, day, surface, slope=1.0):
         """Proba que a batte b (match en 2 sets gagnants)."""
         ra, rb = self.rating(a, day, surface), self.rating(b, day, surface)
-        return expected(slope * ra, slope * rb)
+        return pwin(slope * ra, slope * rb)
 
     # --- mise à jour après un match -----------------------------------------
     def update(self, row):

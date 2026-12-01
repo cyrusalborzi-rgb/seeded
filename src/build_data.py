@@ -374,7 +374,7 @@ for c in ("ATP", "C"):
 
 # ---- cotes du marché (point 21c) : affichées À CÔTÉ de nos probas, jamais utilisées par le modèle
 import unicodedata
-from seeded_model import expected, bo3_to_bo5
+from seeded_model import expected, bo3_to_bo5, pwin
 def _nrm(x):
     return "".join(c for c in unicodedata.normalize("NFKD", str(x)).lower() if c.isalnum())
 by_norm = {}
@@ -405,7 +405,7 @@ for e in odds_raw.get("events", []):
     ps = None
     if ia and ib:
         d = max(today, date.fromisoformat(e["time"][:10]).toordinal())
-        ps = float(expected(sr.level_match(ia, d, surf), sr.level_match(ib, d, surf)))
+        ps = float(pwin(sr.level_match(ia, d, surf), sr.level_match(ib, d, surf)))
         if bo == 5:
             ps = float(bo3_to_bo5(np.array([ps]))[0])
     odds_ev.append({"t": e["t"], "time": e["time"], "a": e["a"], "b": e["b"], "ai": idx.get(ia), "bi": idx.get(ib),
@@ -605,7 +605,7 @@ out = {"date": date.fromordinal(today).strftime("%d %b %Y"), "live": live, "fres
        "next": {"en": nxt["next"]["en"], "fr": nxt["next"]["fr"]} if nxt else None,
        "ranking": [{**r_, "ioc": flags.fix_ioc(r_["name"], r_.get("ioc")), "sk": _skrow(r_["id"]), "iso": flags.iso_player(flags.fix_ioc(r_["name"], r_.get("ioc")))} for r_ in json.loads(top.to_json(orient="records"))],
        "tflags": flags.TOURNEYS, "pal_isos": sorted(i for i in pal_isos | {i for v in EVH.values() for x in v for i in (x[3], x[6], x[10])} if i),
-       "evh": EVH, "evk": {k: 1 for k in EVH}, "ties": ties,   # point 10 : drapeaux des tournois du palmarès              # point 1 : nom de tournoi → pays (drapeaux)
+       "evh": EVH, "evk": {k: 1 for k in EVH}, "pslope": __import__("seeded_model").PROB_SLOPE.get(TOUR, 1.0), "ties": ties,   # point 10 : drapeaux des tournois du palmarès              # point 1 : nom de tournoi → pays (drapeaux)
        "circuit": TOUR, "players": players, "season": season, "season_year": YEAR, "cal": CAL, "odds": odds_out, "odds_record": odds_record, "archive": archive_out,
        "ao": json.loads(ao.to_json(orient="records")),
        "bilan": json.loads(bilan.to_json(orient="records")),

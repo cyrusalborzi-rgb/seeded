@@ -163,8 +163,20 @@ def dominance(m):
 # --------------------------------------------------------------------------
 
 def expected(r_a, r_b):
-    """Probabilité Elo que A batte B."""
+    """Probabilité Elo que A batte B (sert aux MISES À JOUR des notes : jamais calibrée)."""
     return 1.0 / (1.0 + 10 ** ((r_b - r_a) / 400.0))
+
+
+# point 16f (1/12/2026) : calibration des PROBABILITÉS AFFICHÉES. Côté WTA, le modèle était trop sûr de lui (annonçait 75 %,
+# ça arrivait 70 %). On multiplie l'écart de niveau par PROB_SLOPE avant de le convertir en probabilité. Valeur apprise
+# chaque année sur les 6 saisons d'avant (lab/calibration_test.py) : WTA 0,79-0,82 depuis 2019 → 0,81 ; log-loss meilleure
+# sur 2012-17 / 2018-22 / 2023-26 (-3,1 / -3,4 / -3,6 ‰). ATP : autour de 1 et pas régulier → inchangé.
+PROB_SLOPE = {"atp": 1.0, "wta": 0.81}
+
+
+def pwin(r_a, r_b):
+    """Probabilité AFFICHÉE / SIMULÉE que A batte B (calibrée selon le circuit)."""
+    return 1.0 / (1.0 + 10 ** ((r_b - r_a) * PROB_SLOPE.get(CURRENT_TOUR, 1.0) / 400.0))
 
 
 # Réglage vérifié sur 59 Grands Chelems : avec l'Elo seul (v0.2), il fallait
@@ -232,7 +244,7 @@ class EloModel:
         return (1 - self.w) * o + self.w * s
 
     def prob(self, pid_a, pid_b, surface, best_of=3):
-        p = expected(self.rating(pid_a, surface), self.rating(pid_b, surface))
+        p = pwin(self.rating(pid_a, surface), self.rating(pid_b, surface))
         return float(bo3_to_bo5(np.array([p]))[0]) if best_of == 5 else p
 
     # --- mise à jour après un match -----------------------------------------
@@ -398,7 +410,7 @@ def simulate_draw(model, bracket, surface, best_of=3, n_sims=10_000, seed=42,
         a, b = field[:, 0::2], field[:, 1::2]
         ra = np.where(a >= 0, ratings[np.maximum(a, 0)], -1e9)
         rb = np.where(b >= 0, ratings[np.maximum(b, 0)], -1e9)
-        p = 1.0 / (1.0 + 10 ** ((rb - ra) / 400.0))
+        p = 1.0 / (1.0 + 10 ** ((rb - ra) * PROB_SLOPE.get(CURRENT_TOUR, 1.0) / 400.0))   # point 16f
         if best_of == 5:
             p = bo3_to_bo5(p)
         known = F[np.maximum(a, 0), np.maximum(b, 0)]
