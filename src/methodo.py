@@ -59,6 +59,8 @@ to turn that level into probabilities. Every number on the site is measured and 
 <tr><td>✅ Ratings that live during the tournament</td><td><b>Kept.</b> During a tournament, every match already played updates the players' ratings (Elo, dominance and rhythm) before the rest of the draw is simulated — the same engine as our match-by-match predictions. Tested on 2012–26: neutral in Grand Slams (−0.1‰ log-loss), better in other tournaments (+1.5‰, positive in 12 of 15 years), especially in the late rounds.</td></tr>
 <tr><td>❌ Fatigue</td><td>Rejected. The length of the previous match, a deciding set or the minutes played in the tournament do not help. Surprisingly, a player coming out of a marathon wins slightly <i>more</i> often than expected: if he is still there, he is in form.</td></tr>
 <tr><td>✅ Indoor as a 4th surface</td><td><b>Kept (v0.26).</b> On indoor matches, using the indoor rating instead of the hard-court rating improves predictions slightly: WTA better in all three periods tested (2012–17, 2018–22, 2023–26, −2.6 to −4.3‰ log-loss), ATP better in two of three (−0.9‰ and −1.7‰, +0.9‰ in 2018–22). Small gains, nothing changes outside indoor events. An earlier test (v0.6), as a simple indoor/outdoor bonus, had no effect.</td></tr>
+<tr><td>✅ Grass borrows from hard (A_T_P)</td><td><b>Kept (v0.37, A_T_P only).</b> On grass, the surface rating now takes 30% from the hard-court rating: both surfaces are fast and the grass season lasts only five weeks, so a grass rating rests on few matches. A_T_P: better predictions on grass in every period (−0.3 / −1.6 / −3.9 ‰ of log-loss on 2012-17 / 2018-22 / 2023-26). WTA: not better every time (+2.2 ‰ on 2018-22), so not used.</td></tr>
+<tr><td>❌ Clay-court tweaks</td><td>Rejected (December 2026). More or less weight for the clay rating, a clay rating that moves faster, more weight for clay matches in the dominance rating, a weight that grows with the number of clay matches: none does better than today on A_T_P or WTA. Other grass ideas (more or less weight, faster rating) are also worse.</td></tr>
 <tr><td>❌ Head-to-head</td><td>Rejected (see below).</td></tr>
 </table>
 <p>The rhythm bonus is used for predictions only: it does not change the Seeded Rating shown on the site.</p>
@@ -118,6 +120,7 @@ to turn that level into probabilities. Every number on the site is measured and 
 
 <h2>11. Version history</h2>
 <table class="ver">
+<tr><td>v0.37</td><td>Model: on grass, the A_T_P surface rating borrows 30% from the hard-court rating (clay-court tweaks tested and rejected)</td></tr>
 <tr><td>v0.36</td><td>Home page: most underrated and most overrated in one card; ranking can be sorted by gap</td></tr>
 <tr><td>v0.35</td><td>Contact e-mail in the footer and the FAQ</td></tr>
 <tr><td>v0.34</td><td>Player profile on every player page: date and place of birth, plays (backhand), coach, turned pro, career-high ranking, titles, career record</td></tr>
@@ -200,6 +203,8 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 <tr><td>✅ Notes qui vivent pendant le tournoi</td><td><b>Retenu.</b> Pendant un tournoi, chaque match déjà joué met à jour les notes des joueurs (Elo, domination et rythme) avant de simuler la suite du tableau — le même moteur que nos prédictions match par match. Testé sur 2012-26 : neutre en Grand Chelem (−0,1 ‰ de log-loss), mieux dans les autres tournois (+1,5 ‰, positif 12 années sur 15), surtout dans les derniers tours.</td></tr>
 <tr><td>❌ Fatigue</td><td>Rejetée. La durée du match précédent, un set décisif ou les minutes jouées dans le tournoi n'aident pas. Surprise : un joueur qui sort d'un marathon gagne même un peu <i>plus</i> souvent que prévu — s'il est encore là, c'est qu'il est en forme.</td></tr>
 <tr><td>✅ Indoor comme 4e surface</td><td><b>Retenu (v0.26).</b> Sur les matchs en salle, prendre la note indoor plutôt que la note sur dur améliore un peu les prédictions : WTA mieux sur les trois périodes testées (2012-17, 2018-22, 2023-26, −2,6 à −4,3 ‰ de log-loss), ATP mieux sur deux sur trois (−0,9 ‰ et −1,7 ‰, +0,9 ‰ en 2018-22). Petits gains, rien ne change en dehors des tournois en salle. Un premier test (v0.6), sous forme de simple bonus salle/extérieur, n'avait rien donné.</td></tr>
+<tr><td>✅ Le gazon emprunte au dur (A_T_P)</td><td><b>Retenu (v0.37, A_T_P seulement).</b> Sur gazon, la note surface prend maintenant 30 % de la note sur dur : ce sont deux surfaces rapides et la saison de gazon ne dure que cinq semaines, donc une note gazon repose sur peu de matchs. A_T_P : prédictions meilleures sur gazon sur chaque période (−0,3 / −1,6 / −3,9 ‰ de log-loss sur 2012-17 / 2018-22 / 2023-26). WTA : pas meilleur à chaque fois (+2,2 ‰ sur 2018-22), donc pas utilisé.</td></tr>
+<tr><td>❌ Réglages terre battue</td><td>Rejetés (décembre 2026). Plus ou moins de poids pour la note terre, une note terre qui bouge plus vite, plus de poids aux matchs sur terre dans la note de domination, un poids qui grandit avec le nombre de matchs sur terre : aucun ne fait mieux qu'aujourd'hui, ni sur l'A_T_P ni sur la WTA. Les autres idées sur gazon (plus ou moins de poids, note plus rapide) sont aussi moins bonnes.</td></tr>
 <tr><td>❌ Face-à-face</td><td>Rejeté (voir plus bas).</td></tr>
 </table>
 <p>Le bonus de rythme sert uniquement aux prédictions : il ne change pas le Seeded Rating affiché sur le site.</p>
@@ -259,6 +264,7 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 
 <h2>11. Historique des versions</h2>
 <table class="ver">
+<tr><td>v0.37</td><td>Modèle : sur gazon, la note surface A_T_P emprunte 30 % à la note sur dur (réglages terre battue testés et rejetés)</td></tr>
 <tr><td>v0.36</td><td>Accueil : le plus sous-coté et le plus sur-coté dans la même carte ; classement triable par écart</td></tr>
 <tr><td>v0.35</td><td>Adresse e-mail de contact dans le pied de page et la FAQ</td></tr>
 <tr><td>v0.34</td><td>Fiche du joueur sur chaque page joueur : date et lieu de naissance, jeu (revers), entraîneur, pro depuis, meilleur classement, titres, bilan en carrière</td></tr>
@@ -308,7 +314,7 @@ WTA_PATCH = {
         ("(hard courts under a roof: Paris, Vienna, Basel, the ATP Finals…)", "(hard courts under a roof: Linz, Ostrava, Cluj, the WTA Finals…)"),
         ("Hard courts under a roof (Paris, Vienna, Basel, the ATP Finals…)", "Hard courts under a roof (Linz, Ostrava, Cluj, the WTA Finals…)"),
         ("<p>The rhythm bonus is used for predictions only: it does not change the Seeded Rating shown on the site.</p>",
-         "<p>The rhythm bonus is used for predictions only: it does not change the Seeded Rating shown on the site.</p>\n<p><b>For the WTA</b>, these tests and settings were first made on the A_T_P. We then checked them on WTA data only (rhythm, dominance mix, surface weight, length of memory): no variant did better (all within ±0.002 log-loss), so the WTA uses exactly the same model. The indoor test was run on both tours.</p>"),
+         "<p>The rhythm bonus is used for predictions only: it does not change the Seeded Rating shown on the site.</p>\n<p><b>For the WTA</b>, these tests and settings were first made on the A_T_P. We then checked them on WTA data only (rhythm, dominance mix, surface weight, length of memory): no variant did better (all within ±0.002 log-loss), so the WTA uses the same model. The indoor test and the clay/grass tests (December 2026) were run on both tours; only one setting differs: grass borrowing from hard is used on the A_T_P only.</p>"),
         ("(log-loss 0.6043 → 0.6042)", "(log-loss 0.6043 → 0.6042, A_T_P test)"),
         ("ATP better in two of three", "A_T_P better in two of three"),
         ("(main tour, Challengers and qualifying; about 98% of matches have them)", "(WTA main tour; about 99% of matches have them)"),
@@ -326,7 +332,7 @@ WTA_PATCH = {
         ("(le dur en salle : Paris, Vienne, Bâle, les ATP Finals…)", "(le dur en salle : Linz, Ostrava, Cluj, les WTA Finals…)"),
         ("Le dur en salle (Paris, Vienne, Bâle, les ATP Finals…)", "Le dur en salle (Linz, Ostrava, Cluj, les WTA Finals…)"),
         ("<p>Le bonus de rythme sert uniquement aux prédictions : il ne change pas le Seeded Rating affiché sur le site.</p>",
-         "<p>Le bonus de rythme sert uniquement aux prédictions : il ne change pas le Seeded Rating affiché sur le site.</p>\n<p><b>Pour la WTA</b>, ces tests et réglages ont d'abord été faits sur l'A_T_P. On les a ensuite vérifiés sur les seules données WTA (rythme, mélange avec la domination, poids de la surface, durée de la mémoire) : aucune variante ne faisait mieux (toutes à ±0,002 de log-loss), donc la WTA utilise exactement le même modèle. Le test indoor, lui, a été fait sur les deux circuits.</p>"),
+         "<p>Le bonus de rythme sert uniquement aux prédictions : il ne change pas le Seeded Rating affiché sur le site.</p>\n<p><b>Pour la WTA</b>, ces tests et réglages ont d'abord été faits sur l'A_T_P. On les a ensuite vérifiés sur les seules données WTA (rythme, mélange avec la domination, poids de la surface, durée de la mémoire) : aucune variante ne faisait mieux (toutes à ±0,002 de log-loss), donc la WTA utilise le même modèle. Le test indoor et les tests terre/gazon (décembre 2026) ont été faits sur les deux circuits ; un seul réglage diffère : l'emprunt du gazon au dur, utilisé pour l'A_T_P seulement.</p>"),
         ("(log-loss 0,6043 → 0,6042)", "(log-loss 0,6043 → 0,6042, test A_T_P)"),
         ("ATP mieux sur deux sur trois", "A_T_P mieux sur deux sur trois"),
         ("(circuit principal, Challengers et qualifs ; environ 98 % des matchs en ont)", "(circuit principal WTA ; environ 99 % des matchs en ont)"),

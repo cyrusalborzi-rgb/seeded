@@ -44,6 +44,11 @@ WTA_INDOOR = {"Antwerp", "Biel", "Cluj-Napoca", "Cluj-Napoca 2", "Copenhagen", "
               "Taipei", "Tallinn", "WTA Finals", "Shenzhen Finals", "Fort Worth Finals", "Riyadh Finals"}
 WTA_INDOOR_YEARS = {"Budapest": range(2017, 2020), "Tournament of Champions": range(2012, 2016),
                     "WTA Championships": range(2011, 2014)}
+# point 5 (1/12/2026) : sur gazon, la note surface emprunte 30 % à la note dur (surfaces rapides, saison de gazon très courte).
+# Testé sur nos données (lab/clay_grass_test.py) : ATP meilleur sur 2012-17 / 2018-22 / 2023-26 (-0,3 / -1,6 / -3,9 ‰ de log-loss
+# sur gazon) ; WTA pas régulier (+2,2 ‰ sur 2018-22) → ATP seulement. Terre battue : aucune variante meilleure → inchangé.
+GRASS_HARD = {"atp": 0.3, "wta": 0.0}
+CURRENT_TOUR = "atp"       # circuit chargé par le dernier load_matches (règle les réglages propres à un circuit)
 INDOOR_MIX = 0.5           # en salle : note surface = moitié dur, moitié salle (test 2012-26, cf. lab/indoor_test.py)
 
 
@@ -60,6 +65,8 @@ def psurf(row):
 def load_matches(data_dir="data", start_year=1995, end_year=2026, tour="atp"):
     """Charge tous les matchs ATP (circuit principal + Challengers + qualifs),
     ou WTA avec tour="wta" (circuit principal seulement : la source n'a pas les WTA 125 / ITF)."""
+    global CURRENT_TOUR
+    CURRENT_TOUR = tour
     data_dir = Path(data_dir)
     frames = []
     wta = tour == "wta"
@@ -210,6 +217,7 @@ class EloModel:
         self.names = {}
         self.layoff_days, self.layoff_boost, self.layoff_matches = layoff_days, layoff_boost, layoff_matches
         self.last_day, self.boost_left = {}, {}
+        self.grass_hard = GRASS_HARD.get(CURRENT_TOUR, 0.0)
 
     # --- accès aux notes ---------------------------------------------------
     def rating(self, pid, surface):
@@ -217,6 +225,8 @@ class EloModel:
         o = self.overall.get(pid, self.start)
         if surface == "Indoor":      # point 26 : en salle = moitié note dur, moitié note salle
             s = (1 - INDOOR_MIX) * self.surf["Hard"].get(pid, self.start) + INDOOR_MIX * self.surf["Indoor"].get(pid, self.start)
+        elif surface == "Grass" and self.grass_hard:   # point 5 : le gazon emprunte au dur (ATP)
+            s = (1 - self.grass_hard) * self.surf["Grass"].get(pid, self.start) + self.grass_hard * self.surf["Hard"].get(pid, self.start)
         else:
             s = self.surf.get(surface, self.surf["Hard"]).get(pid, self.start)
         return (1 - self.w) * o + self.w * s
