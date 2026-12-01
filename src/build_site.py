@@ -102,8 +102,11 @@ select,input{font:inherit;padding:4px 6px;border:1px solid #bbb}
 .foot{border-top:3px solid #1d3557;margin-top:20px;padding:10px 0;color:#777;font-size:11px;line-height:1.7}
 .mock{position:fixed;bottom:8px;right:8px;background:#fff3df;border:1px solid #f0d2a0;color:#a65e00;font-size:11px;padding:4px 8px}
 .page{display:none}
-.fb-btn{position:fixed;right:14px;bottom:14px;z-index:50;font:inherit;font-size:12px;background:#fff;color:#1d3557;border:1px solid #b9c3d1;
-  padding:5px 11px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.12)} .fb-btn:hover{background:#eef2f7}
+.fb-btn{position:fixed;right:14px;bottom:14px;z-index:50;font:inherit;font-size:13px;font-weight:bold;background:#1d3557;color:#fff;border:0;border-left:4px solid #9fd36b;
+  padding:9px 15px;cursor:pointer;box-shadow:0 3px 12px rgba(29,53,87,.35)} .fb-btn:hover{background:#264673}
+/* une seule fois, à la 1re visite : le bouton « Ton avis » attire l'œil deux fois puis reste calme */
+@keyframes fbHey{0%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}60%{transform:translateY(0)}80%{transform:translateY(-3px)}}
+.fb-btn.hey{animation:fbHey 1.1s ease-in-out 2}
 .fb-panel{position:fixed;right:14px;bottom:52px;z-index:51;width:380px;max-width:calc(100vw - 28px);height:560px;max-height:calc(100vh - 80px);
   background:#fff;border:1px solid #1d3557;box-shadow:0 4px 18px rgba(0,0,0,.18);display:none;flex-direction:column}
 .fb-panel.on{display:flex} .fb-head{background:#1d3557;color:#fff;padding:6px 10px;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
@@ -139,6 +142,7 @@ a.pl{color:#1d3557}
 .dc:hover{text-decoration:none;border-color:#9fb3cc;background:#eef2f7} .dc.on{border:2px solid #1d3557;padding:5px 8px;background:#eef2f7}
 .dc b{color:#1d3557} .dc .ct{font-size:10px;padding:0 4px;margin-left:4px;vertical-align:1px} .dc small{display:block;color:#666;font-size:11px;margin-top:2px;overflow:hidden;text-overflow:ellipsis}
 .dlk{font-size:11px;margin-left:6px;white-space:nowrap}
+.fb-idea{display:block;background:#fff8e1;border-bottom:1px solid #eadfb8;padding:7px 12px;font-size:13px;color:#1d3557}
 /* point 9 : tableau complet d'un tournoi passé */
 .pd-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 2px} .pd-h h1{margin:0;font-size:20px;color:#1d3557}
 .pd-ch{background:#eef2f7;border-left:4px solid #1d3557;padding:8px 12px;margin:10px 0;font-size:13px}
@@ -177,7 +181,7 @@ td.sp{padding:1px 4px;text-align:center}
   #rq,#pq{width:100%!important;margin:6px 0 0!important}
   .plnav{flex-wrap:wrap} .plnav #pq{order:-1} .plnav .sp{display:none} #pl-next{margin-left:auto}
   #pa,#pb,#ps,#pbo{width:100%;margin:2px 0} .pbar div{font-size:12px;padding:0 5px}
-  .fb-btn{right:8px;bottom:8px;font-size:11.5px;padding:4px 9px}
+  .fb-btn{right:8px;bottom:8px;font-size:12.5px;padding:8px 12px}
   .fb-panel{right:6px;left:6px;width:auto;bottom:44px;height:75vh}
   .note{font-size:12px} .boxin{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .nav{margin:0;padding:0;width:100%}
@@ -411,6 +415,7 @@ __TCSS__
   <div class="meta" id="sh-msg" style="margin:6px 0 0"></div></div></div></div>
 <button class="fb-btn" id="fb-btn" onclick="fbToggle()"></button>
 <div class="fb-panel" id="fb-panel"><div class="fb-head"><span id="fb-title"></span><button onclick="fbToggle(false)" aria-label="close">×</button></div>
+  <div class="fb-idea" id="fb-idea"></div>
   <iframe id="fb-frame" title="Feedback"></iframe><div class="fb-alt" id="fb-alt"></div></div>
 </div>
 
@@ -439,6 +444,7 @@ const T = {
   dr_champ: n => `champion: ${n}`, dr_start: d => `starts ${d}`, dr_load: 'Loading the draw…', dr_err: 'This draw could not be loaded. Try again in a moment.',
   dr_demo: () => `No draw is out right now. Every ${D.circuit === 'wta' ? 'WTA draw' : 'ATP draw (and the Challengers)'} appears here automatically as soon as it is made, with each player's chances updated after every match. Meanwhile, a replay demo: the Australian Open 2026 as if we were after round 3.`,
   cal_draw: 'Draw →',
+  id_fb: '💡 An idea, a bug, a remark? <b>Write to us here: we read everything and we reply.</b>',
   pd_hint: 'Click a year or a score to see the full draw.', pd_back: '← Back', pd_link: 'Full draw of this tournament', pd_err: 'This draw could not be loaded. Try again in a moment.', pd_alone: 'In this preview file, only the draws of the top 10 are included: the full site has all of them.',
   pd_ko: 'Semis → Final', pd_group: g => `Group ${g}`, pd_wl: 'W-L', pd_sets: 'Sets', pd_games: 'Games', pd_q: 'In green: qualified for the semis.', pd_all: 'Draw', pd_qff: 'Quarters → Final', pd_part: q => `Section ${q}`, pd_bye: 'bye', pd_f: 'Final', pd_sf: 'Semis', pd_qf: 'Quarters', pd_r16: 'R16', pd_rn: () => '', pd_rr: 'Round robin', pd_champ: 'Champion:', pd_beat: 'beat',
   pd_meta: (d, n, rr) => rr ? `Week of ${d} · ${n} players: round robin, then semis` : `Week of ${d} · draw of ${n}`, pd_path: n => `${n}'s path to the title`,
@@ -531,7 +537,7 @@ const T = {
   foot: 'SEEDED · tennis by the numbers · About · <a href="#method">Methodology</a> · <a href="javascript:fbToggle(true)">Contact</a> (<a class="mailto"></a>) · <a class="mailto" data-s="Advertising on Seeded" data-keep="1">Advertise with us</a><br>Data: TennisMyLife (non-commercial use) · official rankings, player cards and draws: Matchstat. Seeded is an independent project, not affiliated with the ATP. Not betting advice.',
   mock: 'MOCKUP — real data, layout to discuss',
   // tableaux
-  fb_btn: '💬 Feedback', fb_title: 'Your feedback helps Seeded', fb_alt: u => `Form not showing? <a href="${u}" target="_blank" rel="noopener">Open it in a new tab</a>`,
+  fb_btn: '💬 Feedback · got an idea?', fb_title: 'Your feedback helps Seeded', fb_alt: u => `Form not showing? <a href="${u}" target="_blank" rel="noopener">Open it in a new tab</a>`,
   h_trend: 'Trend (6 mo)', spark_tip: (a, b) => `6 months ago: ${a} → now: ${b}`,
   h_player: 'Player', h_ctry: 'Ctry', h_rating: 'Rating', h_gap: 'Gap', h_30: '30 days', h_30s: '30 d', h_rising: 'Rising', h_falling: 'Falling',
   h_qf: 'QF', h_sf: 'SF', h_f: 'F', h_win: 'WIN', h_upset: 'Upset alert', h_date: 'Date', h_tourn: 'Tournament', h_rd: 'Rd', h_opp: 'Opponent',
@@ -604,6 +610,7 @@ const T = {
   dr_champ: n => `vainqueur : ${n}`, dr_start: d => `début le ${d}`, dr_load: 'Chargement du tableau…', dr_err: 'Ce tableau n\'a pas pu être chargé. Réessaie dans un instant.',
   dr_demo: () => `Aucun tableau n'est sorti en ce moment. Chaque ${D.circuit === 'wta' ? 'tableau WTA' : 'tableau ATP (et les Challengers)'} s'affiche ici tout seul dès le tirage, avec les chances de chaque joueur mises à jour après chaque match. En attendant, une démo rejouée : l'Open d'Australie 2026 comme si on était après le 3e tour.`,
   cal_draw: 'Tableau →',
+  id_fb: '💡 Une idée, un bug, une remarque ? <b>Écris-nous ici : on lit tout et on répond.</b>',
   pd_hint: 'Clique sur une année ou un score pour voir le tableau complet.', pd_back: '← Retour', pd_link: 'Tableau complet de ce tournoi', pd_err: 'Ce tableau n\'a pas pu être chargé. Réessaie dans un instant.', pd_alone: 'Dans ce fichier d\'aperçu, seuls les tableaux du top 10 sont inclus : le vrai site les a tous.',
   pd_ko: 'Demies → Finale', pd_group: g => `Groupe ${g}`, pd_wl: 'V-D', pd_sets: 'Sets', pd_games: 'Jeux', pd_q: 'En vert : qualifiés pour les demies.', pd_all: 'Tableau', pd_qff: 'Quarts → Finale', pd_part: q => `Partie ${q}`, pd_bye: 'exempté', pd_f: 'Finale', pd_sf: 'Demies', pd_qf: 'Quarts', pd_r16: '8es', pd_rn: () => '', pd_rr: 'Poules', pd_champ: 'Vainqueur :', pd_beat: 'bat',
   pd_meta: (d, n, rr) => rr ? `Semaine du ${d} · ${n} joueurs : poules, puis demies` : `Semaine du ${d} · tableau de ${n}`, pd_path: n => `Le parcours de ${n}`,
@@ -696,7 +703,7 @@ const T = {
   rec_t1: 'Grands Chelems 2024-2026 : nos probabilités avant le tournoi', rec_t2: () => `Calibration (${F.n_slams_calib} Grands Chelems)`, rec_calib_note: 'Quand on annonce X %, ça arrive environ X % du temps.',
   foot: 'SEEDED · le tennis en chiffres · À propos · <a href="#method">Méthodologie</a> · <a href="javascript:fbToggle(true)">Contact</a> (<a class="mailto"></a>) · <a class="mailto" data-s="Publicité sur Seeded" data-keep="1">Annoncer chez nous</a><br>Données : TennisMyLife (usage non commercial) · classement officiel, fiches et tableaux : Matchstat. Seeded est un projet indépendant, sans lien avec l\'ATP. Pas un conseil de paris.',
   mock: 'MAQUETTE — vraies données, mise en page à discuter',
-  fb_btn: '💬 Ton avis', fb_title: 'Ton avis aide Seeded à progresser', fb_alt: u => `Le formulaire ne s'affiche pas ? <a href="${u}" target="_blank" rel="noopener">Ouvre-le dans un nouvel onglet</a>`,
+  fb_btn: '💬 Ton avis · une idée ?', fb_title: 'Ton avis aide Seeded à progresser', fb_alt: u => `Le formulaire ne s'affiche pas ? <a href="${u}" target="_blank" rel="noopener">Ouvre-le dans un nouvel onglet</a>`,
   h_trend: 'Tendance (6 mois)', spark_tip: (a, b) => `Il y a 6 mois : ${a} → aujourd'hui : ${b}`,
   h_player: 'Joueur', h_ctry: 'Pays', h_rating: 'Note', h_gap: 'Écart', h_30: '30 jours', h_30s: '30 j', h_rising: 'En hausse', h_falling: 'En baisse',
   h_qf: 'QF', h_sf: 'DF', h_f: 'F', h_win: 'TITRE', h_upset: 'Alerte surprise', h_date: 'Date', h_tourn: 'Tournoi', h_rd: 'Tour', h_opp: 'Adversaire',
@@ -1846,7 +1853,8 @@ function fbToggle(force) {
   p.classList.toggle('on', open);
   if (open) { $('#fb-frame').src = fbUrl('embed'); $('#fb-alt').innerHTML = t('fb_alt', fbUrl('r')); }
 }
-function renderFeedback() { $('#fb-btn').textContent = t('fb_btn'); $('#fb-title').textContent = t('fb_title'); }
+setTimeout(() => { try { if (!localStorage.getItem('seeded_fb_seen')) { $('#fb-btn').classList.add('hey'); localStorage.setItem('seeded_fb_seen', '1'); } } catch (e) {} }, 4000);
+function renderFeedback() { $('#fb-btn').textContent = t('fb_btn'); $('#fb-title').textContent = t('fb_title'); $('#fb-idea').innerHTML = t('id_fb'); }
 
 // point 18 (ancien 50) : adresse de contact, assemblée dans le navigateur (jamais en clair dans la page, contre les robots de spam)
 const MAIL = ['seededfr', ['gmail', 'com'].join('.')].join('@');
@@ -1898,6 +1906,7 @@ import os
 # point 15a : adresse + clé PUBLIQUE de Supabase (secrets GitHub SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY) ; jamais la clé secrète
 _sb_url, _sb_key = os.environ.get("SUPABASE_URL", "").rstrip("/"), os.environ.get("SUPABASE_PUBLISHABLE_KEY", "")
 SUPABASE_JS = json.dumps({"url": _sb_url, "key": _sb_key}) if (_sb_url and _sb_key.startswith("sb_publishable_")) else "null"
+
 
 import flags
 def flag_css(d):

@@ -1,0 +1,118 @@
+142,150d141
+< /* point 18 : boîte à idées */
+< .id-bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:12px 0 8px} .id-bar button{font:inherit;font-size:12px;padding:4px 9px;border:1px solid #d5dde8;background:#fff;color:#1d3557;cursor:pointer;margin-right:4px}
+< .id-bar button.on{background:#1d3557;color:#fff;border-color:#1d3557}
+< .id-c{display:flex;gap:10px;border:1px solid #d5dde8;background:#fff;padding:8px 10px;margin-bottom:8px} .id-c.pend{border-style:dashed;background:#fafbfc}
+< .id-v{flex:0 0 46px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #d5dde8;background:#f6f8fb;cursor:pointer;font:inherit;color:#1d3557;padding:4px 0}
+< .id-v b{font-size:15px} .id-v.on{background:#1d3557;color:#fff;border-color:#1d3557} .id-v:disabled{cursor:default;opacity:.5}
+< .id-b{flex:1;min-width:0} .id-b p{margin:0 0 4px;word-wrap:break-word} .id-s{display:inline-block;font-size:10px;font-weight:bold;padding:1px 6px;margin-right:6px;text-transform:uppercase;letter-spacing:.3px}
+< .id-s.received{background:#e8eef6;color:#1d3557} .id-s.planned{background:#fff1cc;color:#7a5600} .id-s.done{background:#dcefd0;color:#2d5a12} .id-s.pending{background:#eee;color:#666}
+< .id-r{font-size:12px;background:#eef2f7;border-left:3px solid #1d3557;padding:4px 8px;margin-top:6px}
+388,401d378
+< <!-- ================= BOÎTE À IDÉES (point 18) ================= -->
+< <div class="page" id="p-ideas">
+<   <h1 data-i="id_h"></h1><div class="meta" data-i="id_meta"></div>
+<   <div class="box"><h2 data-i="id_new"></h2><div class="boxin">
+<     <textarea id="id-txt" maxlength="300" rows="3" style="width:100%;box-sizing:border-box;font:inherit;padding:6px"></textarea>
+<     <input id="id-hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+<     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap">
+<       <span class="meta" style="margin:0" id="id-cnt"></span>
+<       <span><span id="id-msg" style="font-size:12px;margin-right:8px"></span><button class="btn shb" id="id-send" onclick="idSend()" data-i="id_send"></button></span></div>
+<     <div class="meta" style="margin:6px 0 0" data-i="id_rules"></div></div></div>
+<   <div class="id-bar"><span id="id-filt"></span><span id="id-sort"></span></div>
+<   <div id="id-list"></div>
+< </div>
+< 
+438c415
+<   <a class="fb-idea" href="#ideas" onclick="fbToggle(false)" id="fb-idea"></a>
+---
+>   <div class="fb-idea" id="fb-idea"></div>
+467,476c444
+<   nav_ideas: 'Ideas', id_h: 'Ideas for Seeded', id_meta: 'Suggest an improvement for Seeded and vote for the ones you like: the most requested go first. Every idea is read before it is published.',
+<   id_new: 'Your idea', id_ph: 'E.g. add doubles draws, a ranking by country, a dark mode…', id_send: 'Send', id_cnt: n => `${n} / 300`,
+<   id_rules: 'Published after a quick read (usually within a day). 3 ideas per day at most, no links. Anonymous: no account needed.',
+<   id_all: 'All', id_top: 'Most voted', id_new_s: 'Newest', id_vote: 'Vote (click again to remove your vote)', id_mine: 'your idea',
+<   id_st_pending: 'Waiting to be read', id_st_received: 'Received', id_st_planned: 'Planned', id_st_done: 'Done', id_none: 'No idea here yet. Be the first!',
+<   id_off: 'The idea box will open very soon.', id_err: 'The ideas could not be loaded. Try again in a moment.',
+<   id_r_ok: 'Thanks! Your idea will appear once it has been read.', id_r_short: 'A little more detail please (10 characters minimum).', id_r_long: '300 characters maximum.',
+<   id_r_link: 'No links please.', id_r_limit: '3 ideas per day at most: come back tomorrow!', id_r_dup: 'This idea has already been suggested: vote for it in the list!',
+<   id_r_demo: 'Preview: nothing is sent.', id_demo: 'PREVIEW ONLY — the ideas below are made-up examples to show the layout. They will not be on the real site.',
+<   id_fb: '💡 An idea for Seeded? <b>Suggest it publicly and vote →</b>',
+---
+>   id_fb: '💡 An idea, a bug, a remark? <b>Write to us here: we read everything and we reply.</b>',
+642,651c610
+<   nav_ideas: 'Idées', id_h: 'Des idées pour Seeded', id_meta: 'Propose une amélioration pour Seeded et vote pour celles qui te plaisent : les plus demandées passent en premier. Chaque idée est relue avant d\'être publiée.',
+<   id_new: 'Ton idée', id_ph: 'Ex. : ajouter les tableaux de double, un classement par pays, un mode sombre…', id_send: 'Envoyer', id_cnt: n => `${n} / 300`,
+<   id_rules: 'Publiée après une relecture rapide (en général dans la journée). 3 idées par jour au maximum, pas de liens. Anonyme : pas besoin de compte.',
+<   id_all: 'Toutes', id_top: 'Les plus votées', id_new_s: 'Les plus récentes', id_vote: 'Voter (re-clique pour retirer ton vote)', id_mine: 'ton idée',
+<   id_st_pending: 'En attente de relecture', id_st_received: 'Reçue', id_st_planned: 'Prévue', id_st_done: 'Faite', id_none: 'Pas encore d\'idée ici. Lance-toi !',
+<   id_off: 'La boîte à idées ouvre très bientôt.', id_err: 'Les idées n\'ont pas pu être chargées. Réessaie dans un instant.',
+<   id_r_ok: 'Merci ! Ton idée apparaîtra une fois relue.', id_r_short: 'Un peu plus de détails stp (10 caractères minimum).', id_r_long: '300 caractères maximum.',
+<   id_r_link: 'Pas de liens stp.', id_r_limit: '3 idées par jour au maximum : reviens demain !', id_r_dup: 'Cette idée a déjà été proposée : vote pour elle dans la liste !',
+<   id_r_demo: 'Aperçu : rien n\'est envoyé.', id_demo: 'APERÇU UNIQUEMENT — les idées ci-dessous sont des exemples inventés pour montrer la présentation. Elles ne seront pas sur le vrai site.',
+<   id_fb: '💡 Une idée pour Seeded ? <b>Propose-la en public et vote →</b>',
+---
+>   id_fb: '💡 Une idée, un bug, une remarque ? <b>Écris-nous ici : on lit tout et on répond.</b>',
+1895,1940d1853
+< // ---- point 18 : boîte à idées publique (Supabase : tools/ideas_schema.sql ; chaque idée est relue avant publication)
+< const ID = {loaded: false, loading: false, err: false, list: [], filt: 'all', sort: 'votes'};
+< const ID_DEMO = __IDEAS_DEMO__;                              // aperçu seulement (jamais sur le vrai site) : fausses idées étiquetées
+< async function idLoad() {
+<   if (ID.loading) return; ID.loading = true;
+<   try { ID.list = ID_DEMO ? ID_DEMO : await sb('rpc/list_ideas', {p_voter: ctPid()}) || []; ID.loaded = true; ID.err = false; }
+<   catch (e) { ID.err = true; }
+<   ID.loading = false; renderIdeas();
+< }
+< function renderIdeas() {
+<   if (!$('#p-ideas')) return;
+<   const txt = $('#id-txt'); txt.placeholder = t('id_ph');
+<   const cnt = () => { $('#id-cnt').textContent = t('id_cnt', txt.value.length); }; txt.oninput = cnt; cnt();
+<   if (!SB && !ID_DEMO) { $('#id-list').innerHTML = `<p class="meta">${t('id_off')}</p>`; $('#id-send').disabled = true; return; }
+<   if (!ID.loaded) { $('#id-list').innerHTML = ID.err ? `<p class="ct-err">${t('id_err')}</p>` : '…'; if (!ID.err) idLoad(); return; }
+<   const F = [['all', t('id_all')], ['received', t('id_st_received')], ['planned', t('id_st_planned')], ['done', t('id_st_done')]];
+<   $('#id-filt').innerHTML = F.map(([k, l]) => `<button class="${ID.filt === k ? 'on' : ''}" onclick="ID.filt='${k}';renderIdeas()">${l}</button>`).join('');
+<   $('#id-sort').innerHTML = [['votes', t('id_top')], ['new', t('id_new_s')]].map(([k, l]) => `<button class="${ID.sort === k ? 'on' : ''}" onclick="ID.sort='${k}';renderIdeas()">${l}</button>`).join('');
+<   let L_ = ID.list.filter(x => ID.filt === 'all' || x.status === ID.filt);
+<   L_ = L_.slice().sort((a, b) => (b.status === 'pending') - (a.status === 'pending') || (ID.sort === 'votes' ? b.votes - a.votes : 0) || (b.created_at > a.created_at ? 1 : -1));
+<   const day = iso => new Date(iso).toLocaleDateString(L === 'fr' ? 'fr-FR' : 'en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
+<   $('#id-list').innerHTML = (ID_DEMO ? `<div class="wnote" style="max-width:none;margin-bottom:8px">${t('id_demo')}</div>` : '') + (L_.length ? L_.map(x => {
+<     const pend = x.status === 'pending';
+<     return `<div class="id-c${pend ? ' pend' : ''}"><button class="id-v${x.voted ? ' on' : ''}" ${pend ? 'disabled' : ''} onclick="idVote(${x.id})" title="${t('id_vote')}">▲<b>${x.votes}</b></button>
+<       <div class="id-b"><p>${esc(x.body)}</p><span class="id-s ${x.status}">${t('id_st_' + x.status)}</span><span class="meta" style="margin:0">${day(x.created_at)}${x.mine ? ' · ' + t('id_mine') : ''}</span>
+<       ${x.reply ? `<div class="id-r"><b>Seeded :</b> ${esc(x.reply)}</div>` : ''}</div></div>`; }).join('') : `<p class="meta">${t('id_none')}</p>`);
+< }
+< async function idSend() {
+<   const txt = $('#id-txt'), msg = $('#id-msg'), body = txt.value.trim();
+<   if ($('#id-hp').value) return;                              // piège à robots
+<   if (body.length < 10) { msg.className = 'ct-err'; msg.textContent = t('id_r_short'); return; }
+<   if (ID_DEMO) { msg.className = 'ct-ok'; msg.textContent = t('id_r_demo'); return; }
+<   $('#id-send').disabled = true; msg.textContent = '…';
+<   try { const r = await sb('rpc/submit_idea', {p_author: ctPid(), p_body: body, p_circuit: CIRCUIT, p_lang: L});
+<     msg.className = r === 'ok' ? 'ct-ok' : 'ct-err'; msg.textContent = t('id_r_' + r);
+<     if (r === 'ok') { txt.value = ''; ID.loaded = false; idLoad(); } }
+<   catch (e) { msg.className = 'ct-err'; msg.textContent = t('id_err'); }
+<   $('#id-send').disabled = false;
+< }
+< async function idVote(id) {
+<   const x = ID.list.find(y => y.id === id); if (!x || x.status === 'pending') return;
+<   x.voted = !x.voted; x.votes += x.voted ? 1 : -1; renderIdeas();            // affichage immédiat, puis confirmation du serveur
+<   if (ID_DEMO) return;
+<   try { const r = await sb('rpc/vote_idea', {p_voter: ctPid(), p_idea: id}); if (r !== x.voted) { ID.loaded = false; idLoad(); } }
+<   catch (e) { x.voted = !x.voted; x.votes += x.voted ? 1 : -1; renderIdeas(); }
+< }
+1970d1882
+<   if (id === 'ideas') renderIdeas();
+1993,1999c1905
+< # point 18 : fausses idées pour l'APERÇU seulement (SEEDED_IDEAS_DEMO=1 en local) ; le robot ne la met jamais → null sur le site
+< IDEAS_DEMO = json.dumps([
+<     {"id": 1, "body": "Ajouter les tableaux de double, avec les chances de titre comme en simple.", "status": "planned", "reply": "Bonne idée, c'est prévu pour 2027.", "created_at": "2026-11-28T10:00:00Z", "votes": 42, "voted": True, "mine": False},
+<     {"id": 2, "body": "Un mode sombre pour lire le site le soir pendant les matchs de nuit.", "status": "received", "reply": None, "created_at": "2026-11-30T21:00:00Z", "votes": 17, "voted": False, "mine": False},
+<     {"id": 3, "body": "Pouvoir comparer deux joueurs côte à côte sur toutes les surfaces.", "status": "done", "reply": "C'est fait : onglet Comparateur.", "created_at": "2026-11-20T08:00:00Z", "votes": 9, "voted": False, "mine": False},
+<     {"id": 4, "body": "Afficher les chances de chaque joueur de finir l'année dans le top 8.", "status": "pending", "reply": None, "created_at": "2026-12-01T11:00:00Z", "votes": 0, "voted": False, "mine": True},
+< ], ensure_ascii=False) if os.environ.get("SEEDED_IDEAS_DEMO") == "1" else "null"
+---
+> 
+2010c1916
+<     h = (HTML.replace("__FAV__", logo.favicon_links(files, circ)).replace("__LOGO__", logo.icon(bg=None)).replace("__LOGO_SVG__", json.dumps(logo.icon(size=128))).replace("__SUPABASE__", SUPABASE_JS).replace("__IDEAS_DEMO__", IDEAS_DEMO)
+---
+>     h = (HTML.replace("__FAV__", logo.favicon_links(files, circ)).replace("__LOGO__", logo.icon(bg=None)).replace("__LOGO_SVG__", json.dumps(logo.icon(size=128))).replace("__SUPABASE__", SUPABASE_JS)

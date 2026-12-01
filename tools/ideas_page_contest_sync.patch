@@ -1,0 +1,9 @@
+59,66d58
+< # point 18 : rappel des idées de visiteurs en attente de validation (Supabase > Table Editor > ideas, statut « pending »)
+< try:
+<     pend = call("GET", "ideas?select=id&status=eq.pending", prefer="") or []
+<     print(f"Boîte à idées : {len(pend)} idée(s) en attente de validation" + (" → à relire dans Supabase > Table Editor > ideas" if pend else ""))
+< except urllib.error.HTTPError as e:
+<     print("Boîte à idées : pas encore installée (tools/ideas_schema.sql)" if e.code in (404, 400) else f"Boîte à idées : erreur Supabase {e.code}")
+< except Exception as e:
+<     print("Boîte à idées : erreur", repr(e)[:200])

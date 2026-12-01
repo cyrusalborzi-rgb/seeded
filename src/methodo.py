@@ -125,6 +125,7 @@ to turn that level into probabilities. Every number on the site is measured and 
 
 <h2>11. Version history</h2>
 <table class="ver">
+<tr><td>v0.42</td><td>“Feedback” button easier to spot; say whether it is an idea, a bug or something else, and leave your email to get a reply</td></tr>
 <tr><td>v0.41</td><td>Full draw of every tournament completed since 1990 (A_T_P, Challengers, WTA), in the official order: from a player's Titles box, latest matches or a tournament's history (every round, scores, seeds, champion's path, round-robin groups)</td></tr>
 <tr><td>v0.40</td><td>Every draw on the site automatically (A_T_P, WTA and Challengers), as soon as it is made: list of draws on the Draws page, link from the Calendar, seeds and qualifiers shown</td></tr>
 <tr><td>v0.39</td><td>WTA percentages calibrated (they were a little too confident); ratings and favourites unchanged</td></tr>
@@ -278,6 +279,7 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 
 <h2>11. Historique des versions</h2>
 <table class="ver">
+<tr><td>v0.42</td><td>Bouton « Ton avis » plus visible ; on précise si c'est une idée, un bug ou autre chose, et on peut laisser son e-mail pour avoir une réponse</td></tr>
 <tr><td>v0.41</td><td>Tableau complet de chaque tournoi terminé depuis 1990 (A_T_P, Challengers, WTA), dans l'ordre officiel : depuis le palmarès d'un joueur, ses derniers matchs ou l'historique d'un tournoi (chaque tour, scores, têtes de série, parcours du vainqueur, poules du Masters)</td></tr>
 <tr><td>v0.40</td><td>Tous les tableaux sur le site automatiquement (A_T_P, WTA et Challengers), dès le tirage : liste des tableaux sur la page Tableaux, lien depuis le Calendrier, têtes de série et qualifiés affichés</td></tr>
 <tr><td>v0.39</td><td>Pourcentages WTA calibrés (ils étaient un peu trop sûrs d'eux) ; notes et favoris inchangés</td></tr>
