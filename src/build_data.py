@@ -291,7 +291,8 @@ try:
 except (OSError, ValueError):
     _pf = {}
 PROF = {_n(k): v for k, v in _pf.items() if "error" not in v}
-print("fiches joueurs :", sum(1 for r in top.itertuples(index=False) if _n(r.name) in PROF), "fiches Matchstat sur", len(top))
+_avec = [r.name for r in top.itertuples(index=False) if _n(r.name) in PROF]
+print("fiches joueurs :", len(_avec), "fiches Matchstat sur", len(top), ("· " + ", ".join(_avec[:40])) if _avec else "")
 def _fiche(r):
     p = PROF.get(_n(r.name), {})
     b, f = BEST.get(r.id), {k: p.get(k) for k in ("birthday", "birthplace", "residence", "plays", "coach", "turned_pro", "weight", "height") if p.get(k)}
