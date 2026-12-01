@@ -99,10 +99,12 @@ def profiles(today, now):
             if x["pos"] > PROFILE_TOP[tour]:
                 continue
             p = st[tour].get(x["name"])
-            if not p or (today - date.fromisoformat(p["fetched"][:10])).days >= PROFILE_DAYS:
+            age = (today - date.fromisoformat(p["fetched"][:10])).days if p else None
+            # à relever : jamais relevée, trop vieille, refusée pour rafale (429, 1/12), ou en erreur depuis plus de 7 jours
+            if not p or age >= PROFILE_DAYS or p.get("error") == 429 or ("error" in p and age >= 7):
                 todo.append((x["pos"], tour, x))
     todo.sort(key=lambda t: (t[0], t[1]))
-    got = 0
+    got, names = 0, []
     for _, tour, x in todo:
         if got >= PROFILE_MAX or not can_call():
             break
@@ -110,10 +112,12 @@ def profiles(today, now):
         try:
             body = get(f"/tennis/v2/{tour}/player/profile/{key}")
             st[tour][x["name"]] = {"fetched": now, **_prof(body)}
+            names.append(f"{x['name']} ({tour.upper()} n°{x['pos']})")
         except urllib.error.HTTPError as e:              # nom partagé par plusieurs joueurs, joueur inconnu… : on note et on passe
             if e.code == 429:                            # refus pour rafale : on réessaiera au prochain passage
                 print(f"fiche {x['name']} : refusée (429)"); continue
             st[tour][x["name"]] = {"fetched": now, "error": e.code}
+            names.append(f"{x['name']} ({tour.upper()} n°{x['pos']}, erreur {e.code})")
         except (urllib.error.URLError, ValueError, TimeoutError) as e:
             print(f"fiche {x['name']} : échec ({e})"); continue
         got += 1
@@ -122,6 +126,11 @@ def profiles(today, now):
             (DATA / f"ms_profiles_{tour}.json").write_text(json.dumps(st[tour], ensure_ascii=False))
     n = {t: sum(1 for v in st.get(t, {}).values() if "error" not in v) for t in ("atp", "wta")}
     print(f"fiches joueurs : {got} relevée(s) · en cache ATP {n['atp']}, WTA {n['wta']} · reste {max(0, len(todo) - got)}")
+    if names:
+        print("fiches relevées :", ", ".join(names))
+    errs = [f"{k} ({t.upper()}, erreur {v['error']})" for t in ("atp", "wta") for k, v in st.get(t, {}).items() if "error" in v]
+    if errs:
+        print("fiches en erreur (réessayées plus tard) :", ", ".join(errs))
 
 
 def main():
