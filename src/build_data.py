@@ -654,14 +654,26 @@ print("favoris du calendrier :", len(cal_favs), "(dont", _new, "nouveau(x))", "�
 
 # ---- point 18 : Coupe Davis / Billie Jean King Cup
 # (1) les 3 étapes 2027 dans le calendrier (dates officielles pas encore publiées : « à confirmer », sur le modèle de 2026)
-TEAM_EV = ([("2027-02-01", "Davis Cup — Qualifiers, 1st round", "Coupe Davis — qualifications, 1er tour"),
-            ("2027-09-13", "Davis Cup — Qualifiers, 2nd round", "Coupe Davis — qualifications, 2e tour"),
-            ("2027-11-22", "Davis Cup — Final 8 (Bologna)", "Coupe Davis — Final 8 (Bologne)")] if TOUR != "wta" else
-           [("2027-04-05", "Billie Jean King Cup — Qualifiers", "Billie Jean King Cup — qualifications"),
-            ("2027-09-20", "Billie Jean King Cup — Finals (Shenzhen)", "Billie Jean King Cup — Finals (Shenzhen)"),
-            ("2027-11-15", "Billie Jean King Cup — Play-offs", "Billie Jean King Cup — play-offs")])
-for d_, n_, f_ in TEAM_EV:
-    CAL["events"].append({"d": d_, "name": n_, "fr": f_, "cat": "T", "surf": "", "sure": False, "team": 1})
+TEAM_EV = ([("2027-02-05", "Davis Cup — Qualifiers, 1st round", "Coupe Davis — qualifications, 1er tour", ["5–7 Feb", "5-7 févr."],
+             ["13 ties already drawn: see the Davis Cup page", "13 rencontres déjà tirées : voir la page Coupe Davis"]),
+            ("2027-09-17", "Davis Cup — Qualifiers, 2nd round", "Coupe Davis — qualifications, 2e tour", ["17–19 Sep", "17-19 sept."],
+             ["Spain (2026 finalist) starts here, against Japan or Hungary", "L'Espagne (finaliste 2026) entre ici, contre le Japon ou la Hongrie"]),
+            ("2027-11-22", "Davis Cup — Final 8 (Bologna)", "Coupe Davis — Final 8 (Bologne)", None,
+             ["Italy already qualified as host", "L'Italie est déjà qualifiée, en tant que pays hôte"])] if TOUR != "wta" else
+           [("2027-04-05", "Billie Jean King Cup — Qualifiers", "Billie Jean King Cup — qualifications", None, None),
+            ("2027-09-20", "Billie Jean King Cup — Finals (Shenzhen)", "Billie Jean King Cup — Finals (Shenzhen)", None, None),
+            ("2027-11-15", "Billie Jean King Cup — Play-offs", "Billie Jean King Cup — play-offs", None, None)])
+for d_, n_, f_, dl_, sub_ in TEAM_EV:
+    CAL["events"].append({"d": d_, "name": n_, "fr": f_, "cat": "T", "surf": "", "sure": False, "team": 1, "dl": dl_, "sub": sub_})
+# point 16 : Coupe Davis 2027, 1er tour des qualifications (tirage officiel daviscup.com, pays qui reçoit en premier).
+# Fenêtre 5-7 févr. ; chaque pays hôte choisit 2 jours (5-6 ou 6-7) et la surface : à confirmer. Pas d'équivalent BJK publié.
+TNEXT = ({"d1": "2027-02-05", "d2": "2027-02-07",
+          "ties": [["jp", "hu"], ["hr", "de"], ["dk", "kr"], ["cz", "no"], ["br", "nl"], ["mc", "be"], ["ar", "sk"],
+                   ["gb", "pe"], ["fr", "cl"], ["rs", "at"], ["au", "ec"], ["us", "tw"], ["in", "ca"]],
+          "bye": "es", "wc": "it",
+          # 2e tour (17-19 sept.) fixé par le tableau du tirage : un pays (exempté) ou l'indice d'une rencontre du 1er tour
+          "r2d": ["17–19 Sep 2027", "17-19 sept. 2027"],
+          "r2": [["es", 0], [1, 2], [3, 4], [5, 6], [7, 8], [9, 10], [11, 12]]} if TOUR != "wta" else None)
 CAL["events"].sort(key=lambda e: e["d"])
 # (2) rencontres des 12 derniers mois (simples seulement : la source n'a pas les doubles), pays déduits des joueurs
 _tm = allm_all[(allm_all.tourney_level.astype(str) == "D")].copy()
@@ -743,7 +755,7 @@ out = {"date": date.fromordinal(today).strftime("%d %b %Y"), "live": live, "fres
        "next": {"en": nxt["next"]["en"], "fr": nxt["next"]["fr"]} if nxt else None,
        "ranking": [{**r_, "ioc": flags.fix_ioc(r_["name"], r_.get("ioc")), "sk": _skrow(r_["id"]), "iso": flags.iso_player(flags.fix_ioc(r_["name"], r_.get("ioc")))} for r_ in json.loads(top.to_json(orient="records"))],
        "tflags": flags.TOURNEYS, "pal_isos": sorted(i for i in pal_isos | {i for v in EVH.values() for x in v for i in (x[3], x[6], x[10])} if i),
-       "evh": EVH, "evk": {k: 1 for k in EVH}, "pslope": __import__("seeded_model").PROB_SLOPE.get(TOUR, 1.0), "ties": ties,   # point 10 : drapeaux des tournois du palmarès              # point 1 : nom de tournoi → pays (drapeaux)
+       "evh": EVH, "evk": {k: 1 for k in EVH}, "pslope": __import__("seeded_model").PROB_SLOPE.get(TOUR, 1.0), "ties": ties, "tnext": TNEXT,   # point 10 : drapeaux des tournois du palmarès              # point 1 : nom de tournoi → pays (drapeaux)
        "circuit": TOUR, "players": players, "season": season, "season_year": YEAR, "cal": CAL, "odds": odds_out, "odds_record": odds_record, "archive": archive_out,
        "ao": json.loads(ao.to_json(orient="records")),
        "bilan": json.loads(bilan.to_json(orient="records")),
