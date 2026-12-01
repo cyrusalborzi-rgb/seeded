@@ -12,7 +12,7 @@ Notre source de résultats ne donne souvent que la date de début du tournoi. Ma
   et au plus MAX_CALLS appels par passage.
 Jamais bloquant : en cas d'erreur, on garde ce qu'on a.
 """
-import json, os, sys, urllib.error, urllib.request
+import json, os, sys, time, urllib.error, urllib.request
 from datetime import date, datetime, timedelta, timezone
 from paths import DATA
 
@@ -28,13 +28,31 @@ LIVE_DAYS = 18          # un tournoi commencé il y a moins de 18 jours peut enc
 left = None             # appels restants aujourd'hui (lu dans les en-têtes de Matchstat)
 reset_at = None         # heure (UTC) de remise à zéro du quota
 calls = 0
+GAP = 3.0               # secondes entre deux appels : Matchstat refuse les rafales (erreur 429 vue le 1/12 après ~15 appels d'affilée)
+_last = 0.0
+stopped = False         # 429 malgré l'attente : on arrête tout pour ce passage (chaque refus compte quand même dans le quota)
 QUOTA = DATA / "matchstat_quota.json"   # dernier état connu du quota : évite de « tester » le quota quand il est déjà épuisé
 
 
-def get(path):
-    global left, calls, reset_at
+def get(path, retry=True):
+    global left, calls, reset_at, _last, stopped
+    wait = GAP - (time.time() - _last)
+    if wait > 0:
+        time.sleep(wait)
+    _last = time.time()
     req = urllib.request.Request(f"https://{HOST}{path}", headers={"X-RapidAPI-Key": KEY, "X-RapidAPI-Host": HOST})
-    with urllib.request.urlopen(req, timeout=40) as r:
+    try:
+        r = urllib.request.urlopen(req, timeout=40)
+    except urllib.error.HTTPError as e:
+        if e.code == 429:
+            calls += 1
+            if retry:
+                print("Matchstat : trop d'appels d'affilée (429), pause de 60 s puis nouvel essai")
+                time.sleep(60)
+                return get(path, retry=False)
+            stopped = True
+        raise
+    with r:
         calls += 1
         v = r.headers.get("X-RateLimit-Requests-Remaining")
         left = int(v) if v and v.isdigit() else left
@@ -45,7 +63,7 @@ def get(path):
 
 
 def can_call():
-    return calls < MAX_CALLS and (left is None or left > RESERVE)
+    return not stopped and calls < MAX_CALLS and (left is None or left > RESERVE)
 
 
 def keep(tour, ev):
@@ -93,6 +111,8 @@ def profiles(today, now):
             body = get(f"/tennis/v2/{tour}/player/profile/{key}")
             st[tour][x["name"]] = {"fetched": now, **_prof(body)}
         except urllib.error.HTTPError as e:              # nom partagé par plusieurs joueurs, joueur inconnu… : on note et on passe
+            if e.code == 429:                            # refus pour rafale : on réessaiera au prochain passage
+                print(f"fiche {x['name']} : refusée (429)"); continue
             st[tour][x["name"]] = {"fetched": now, "error": e.code}
         except (urllib.error.URLError, ValueError, TimeoutError) as e:
             print(f"fiche {x['name']} : échec ({e})"); continue
