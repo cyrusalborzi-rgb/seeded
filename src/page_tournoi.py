@@ -39,7 +39,7 @@ CSS = r"""
 .st-l b{font-variant-numeric:tabular-nums;font-size:11px;flex-shrink:0}
 .st-dur{color:#8a8a8a;font-weight:normal} .st-ct{color:#555}
 .st-l.win{font-weight:bold;background:#e3f1d6} .st-l.lose{color:#999} .st-l.fav b{color:#1a7f1a}
-.st-l.tbd{color:#555} .st-l i{color:#999;font-style:normal;font-size:11px}
+.st-sd{color:#8a99ad;font-weight:normal;font-size:10px} .st-l.tbd{color:#555} .st-l i{color:#999;font-style:normal;font-size:11px}
 .st-l.click{cursor:pointer} .st-l.click:hover{background:#fff1d6;outline:1px solid #f0b85a}
 .st-l.pick{background:#ffd98f;font-weight:bold} .st-l.pick b{color:#7a4a00}
 .st-l.beaten{color:#b9a27a;text-decoration:line-through}
@@ -65,7 +65,7 @@ function SeededTournament(root, D, lang) {
       tab0: 'Title odds', tab1: 'Draw · What if?',
       note0: 'Rating = current Seeded Rating /100, updated after every match of the tournament; the small number = change since the start of the tournament (10 points ≈ 70% win chance). Each cell = chance (%) to <b>reach</b> that round. WIN = chance to win the title. +/- = change since the previous update. Court time = total time on court in this tournament. Click a column to sort.',
       search: 'Search a player…', player: 'Player', ctry: 'Ctry', rating: 'Rating', delta: '+/-', change: 'Change', court: 'Court time', courtTip: 'Total time on court in this tournament (retirements included)', durTip: 'Match length',
-      col: {64: 'R2', 32: 'R3', 16: 'R4', 8: 'QF', 4: 'SF', 2: 'F', 1: 'WIN'},
+      col: {16: 'R16', 8: 'QF', 4: 'SF', 2: 'F', 1: 'WIN'},
       rnd: {2: 'Final', 4: 'Semis', 8: 'Quarters', 16: 'R16'}, rndN: k => `Round ${k}`, champ: 'Champion',
       vQF: 'Quarters → Final', vS: q => `Section ${q}`, vAll: 'Draw',
       how: '<b>What if?</b> <span class="st-plus">Seeded+</span> &nbsp;Click a player to make him win his match — the whole tournament is replayed instantly. Click him again to cancel.',
@@ -82,7 +82,7 @@ function SeededTournament(root, D, lang) {
       tab0: 'Chances de titre', tab1: 'Tableau · Et si ?',
       note0: 'Note = Seeded Rating /100 actuel, mis à jour après chaque match du tournoi ; le petit chiffre = évolution depuis le début du tournoi (10 points d\'écart ≈ 70 % de chances de gagner). Chaque case = chance (%) d\'<b>atteindre</b> ce tour. TITRE = chance de gagner le tournoi. +/- = évolution depuis la dernière mise à jour. Temps de jeu = temps total passé sur le court dans ce tournoi. Clique sur une colonne pour trier.',
       search: 'Chercher un joueur…', player: 'Joueur', ctry: 'Pays', rating: 'Note', delta: '+/-', change: 'Écart', court: 'Temps de jeu', courtTip: 'Temps total passé sur le court dans ce tournoi (abandons compris)', durTip: 'Durée du match',
-      col: {64: '2e tour', 32: '3e tour', 16: '8es', 8: 'QF', 4: 'DF', 2: 'F', 1: 'TITRE'},
+      col: {16: '8es', 8: 'QF', 4: 'DF', 2: 'F', 1: 'TITRE'},
       rnd: {2: 'Finale', 4: 'Demies', 8: 'Quarts', 16: '8es de finale'}, rndN: k => k === 1 ? '1er tour' : `${k}e tour`, champ: 'Vainqueur',
       vQF: 'Quarts → Finale', vS: q => `Partie ${q}`, vAll: 'Tableau',
       how: '<b>Et si ?</b> <span class="st-plus">Seeded+</span> &nbsp;Clique sur un joueur pour le faire gagner son match — tout le tournoi est rejoué instantanément. Reclique dessus pour annuler.',
@@ -100,8 +100,10 @@ function SeededTournament(root, D, lang) {
   const pc = (v, d = 0) => nf(v, d) + (L === 'fr' ? ' %' : '%');
   const N = D.players.length, B = D.bracket, SIZE = B.length, NR = Math.round(Math.log2(SIZE));
   const name = i => i < 0 ? 'BYE' : D.players[i].name;
+  const tag = i => { const p = D.players[i]; const s = !p ? '' : p.seed ? `[${p.seed}]` : p.entry ? `(${p.entry})` : '';   // point 17 : tête de série / Q, WC…
+    return s ? ` <small class="st-sd">${s}</small>` : ''; };
   const pos = new Int32Array(N); B.forEach((p, k) => { if (p >= 0) pos[p] = k; });
-  const colLabel = k => t().col[SIZE >> k] || ('R' + (k + 1));
+  const colLabel = k => (SIZE >> k) > 16 ? (L === 'fr' ? `${k + 1}e tour` : `R${k + 1}`) : (t().col[SIZE >> k] || ('R' + (k + 1)));   // point 17 : tableaux de 16 à 128
   const roundName = k => t().rnd[SIZE >> k] || t().rndN(k + 1);
   const reachTxt = k => t().reach(k, SIZE >> k);
 
@@ -184,9 +186,10 @@ function SeededTournament(root, D, lang) {
             state: D.meta.n_played ? t().stN(D.meta.n_played, colLabelForRound(D.meta.last_round)) : t().st0, rows: top.map(i => [name(i), CUR[NR][i]])};
   }
   function colLabelForRound(r) {   // "R32" (tour joué) -> libellé du tour
-    const left = {R128: 128, R64: 64, R32: 32, R16: 16, QF: 8, SF: 4, F: 2}[r] || 0;
-    return L === 'fr' ? ({128: '1er tour', 64: '2e tour', 32: '3e tour', 16: '8es', 8: 'quarts', 4: 'demies', 2: 'la finale'}[left] || r)
-                      : ({128: 'round 1', 64: 'round 2', 32: 'round 3', 16: 'R16', 8: 'QF', 4: 'SF', 2: 'final'}[left] || r);
+    const left = {R128: 128, R64: 64, R32: 32, R16: 16, QF: 8, SF: 4, F: 2}[r] || 0, k = Math.round(Math.log2(SIZE / left)) + 1;
+    if (left > 16) return L === 'fr' ? (k === 1 ? '1er tour' : `${k}e tour`) : `round ${k}`;
+    return L === 'fr' ? ({16: '8es', 8: 'quarts', 4: 'demies', 2: 'la finale'}[left] || r)
+                      : ({16: 'R16', 8: 'QF', 4: 'SF', 2: 'final'}[left] || r);
   }
   function scenario() {
     const P_ = picks(), sc = R('sc');
@@ -217,7 +220,7 @@ function SeededTournament(root, D, lang) {
       const dc = (d == null || o.out || Math.abs(d) < .1) ? `<td class="n z">${o.out || d == null ? '–' : '='}</td>` :
         `<td class="n ${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${nf(d)}</td>`;
       const cls = o.out ? 'out' : o.wout ? 'wout' : FW[o.i] > RW[o.i] ? 'pick' : '';
-      return `<tr class="${cls}"><td class="n">${n}</td><td class="pl">${window.SEEDED_PLINK ? window.SEEDED_PLINK(o.p.name) : o.p.name}${FW[o.i] > RW[o.i] ? ' 🔮' : ''}</td><td>${o.p.ioc || ''}</td>
+      return `<tr class="${cls}"><td class="n">${n}</td><td class="pl">${window.SEEDED_PLINK ? window.SEEDED_PLINK(o.p.name) : o.p.name}${tag(o.i)}${FW[o.i] > RW[o.i] ? ' 🔮' : ''}</td><td>${o.p.ioc || ''}</td>
         <td class="n">${o.p.atp ?? ''}</td><td class="n">${nf(o.p.note ?? (o.p.level - 1000) / 15)}${noteDelta(o.p)}</td>` +
         cols.map(k => o.out ? '<td class="n z">–</td>' : cell(o.r[k])).join('') + dc +
         (showCourt ? `<td class="n st-ct">${dur(o.p.court) || '–'}</td>` : '') + '</tr>';
@@ -233,7 +236,7 @@ function SeededTournament(root, D, lang) {
     return {t: 'open', c: ranked.slice(0, 2).filter(p => reach(p, k) >= .05)};
   }
   const ln = (i, right, cls, wins, tip) =>
-    `<div class="st-l ${cls}"${wins ? ` data-win="${i},${wins}" title="${tip}"` : ''}><span>${name(i)}</span><b>${right}</b></div>`;
+    `<div class="st-l ${cls}"${wins ? ` data-win="${i},${wins}" title="${tip}"` : ''}><span>${name(i)}${i >= 0 ? tag(i) : ''}</span><b>${right}</b></div>`;
   function box(k, j) {
     const span = 2 ** (k + 1), lo = j * span;
     const sa = side(B.slice(lo, lo + span / 2), k), sb = side(B.slice(lo + span / 2, lo + span), k), out = [];

@@ -3,7 +3,7 @@ Mise à jour complète du site Seeded (lancée chaque nuit par GitHub Actions) :
   1. téléchargement des données (option --download) + cotes du marché si la clé ODDS_API_KEY existe
      + classement officiel ATP/WTA si la clé MATCHSTAT_KEY existe (point 5)
   2. backtest  -> facts.json (précision, calibration…) = source de vérité des chiffres
-  3. pages tournoi (tournaments/tournaments.json)
+  3. pages tournoi (tournaments/tournaments.json) ; 3b. tableaux relevés chez Matchstat (draws.py, point 17)
   4. données du site (classement, joueurs, comparateur…)
   5. génération du site (site/)
 Lancer depuis la racine du dépôt :  python src/run_all.py [--download]
@@ -46,6 +46,7 @@ if "--live" in sys.argv:
         if t.get("tours_joues"):
             args += ["--tours-joues", t["tours_joues"]]
         step(f"3. Page tournoi : {t['nom']}", args)
+    step("3b. Tableaux des tournois en cours (Matchstat)", ["draws.py"])
     step("4. Données du site", ["build_data.py"])
     step("4. Données du site (WTA)", ["build_data.py", "--wta"])
     step("4b. Concours : matchs et résultats vers Supabase (jamais bloquant)", ["contest_sync.py"])
@@ -68,6 +69,7 @@ for t in json.loads((TOURNAMENTS / "tournaments.json").read_text()):
     if t.get("tours_joues"):
         args += ["--tours-joues", t["tours_joues"]]
     step(f"3. Page tournoi : {t['nom']}", args)
+step("3b. Tableaux des tournois en cours (Matchstat : relevés chaque nuit ; chances recalculées à chaque passage)", ["draws.py"])
 step("4. Données du site", ["build_data.py"])
 step("4. Données du site (WTA)", ["build_data.py", "--wta"])
 step("4b. Concours : matchs et résultats vers Supabase (jamais bloquant)", ["contest_sync.py"])

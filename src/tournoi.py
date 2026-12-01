@@ -52,17 +52,59 @@ def slug(text):
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
+def raw_files(year):
+    return ([DATA / f"{year}_wta.csv", DATA / "wta_ongoing_tourneys.csv"] if CIRCUIT == "wta"
+            else [DATA / f"{year}.csv", DATA / "ongoing_tourneys.csv",
+                  DATA / f"{year}_challenger.csv", DATA / "challenger_ongoing_tourneys.csv"])   # point 17 : Challengers aussi
+
+
 def read_raw(tourney_id):
     """Tous les matchs (forfaits compris) d'un tournoi, depuis les fichiers bruts."""
     year = tourney_id[:4]
     frames = []
-    for f in ([DATA / f"{year}_wta.csv", DATA / "wta_ongoing_tourneys.csv"] if CIRCUIT == "wta"
-              else [DATA / f"{year}.csv", DATA / "ongoing_tourneys.csv"]):
+    for f in raw_files(year):
         if f.exists():
             d = pd.read_csv(f, dtype={"winner_id": str, "loser_id": str})
             frames.append(d[d.tourney_id == tourney_id])
     raw = pd.concat(frames).drop_duplicates(["round", "winner_id", "loser_id"])
     return raw[raw["round"].isin(ROUNDS)]
+
+
+def find_by_players(names, start):
+    """Point 17 : retrouve le tournoi dans nos fichiers de résultats à partir des joueurs du tableau (les noms de
+    tournoi diffèrent d'une source à l'autre). Tournoi commencé à ±10 jours de la date prévue, au moins 4 joueurs en commun."""
+    want = {norm(n) for n in names if n}
+    best, best_n = None, 0
+    d0 = pd.Timestamp(start)
+    for y in {d0.year, (d0 - pd.Timedelta(days=10)).year}:
+        for f in raw_files(y):
+            if not f.exists():
+                continue
+            d = pd.read_csv(f, usecols=["tourney_id", "tourney_date", "round", "winner_name", "loser_name"], dtype=str)
+            d = d[d["round"].isin(ROUNDS)]
+            dt = pd.to_datetime(d.tourney_date, format="%Y%m%d", errors="coerce")
+            d = d[(dt - d0).abs() <= pd.Timedelta(days=10)]
+            for tid, g in d.groupby("tourney_id"):
+                n = len(want & ({norm(x) for x in g.winner_name} | {norm(x) for x in g.loser_name}))
+                if n > best_n:
+                    best, best_n = str(tid), n
+    return best if best_n >= 4 else None
+
+
+def ms_raw(path, bracket, draw_names):
+    """Point 17 : résultats tirés du tableau Matchstat, quand le tournoi n'est pas (encore) dans nos fichiers.
+    Mêmes colonnes que read_raw ; les joueurs sont ceux du tableau (même position → même joueur)."""
+    res = json.loads(Path(path).read_text())
+    pid = {}
+    for p, n in zip(bracket, draw_names):
+        if p is not None:
+            pid.setdefault(norm(n), p)
+    rows = [{"round": r, "winner_id": pid.get(norm(w)), "loser_id": pid.get(norm(l)), "winner_name": w, "loser_name": l,
+             "score": sc, "minutes": None, "winner_rank": np.nan, "loser_rank": np.nan, "winner_ioc": None, "loser_ioc": None}
+            for r, w, l, sc, _ in res]
+    raw = pd.DataFrame(rows, columns=["round", "winner_id", "loser_id", "winner_name", "loser_name", "score", "minutes",
+                                      "winner_rank", "loser_rank", "winner_ioc", "loser_ioc"])
+    return raw.dropna(subset=["winner_id", "loser_id"])
 
 
 def find_tourney_id(nom):
@@ -124,6 +166,11 @@ def match_players(draw, model, matches):
         if pid is None:
             close = get_close_matches(n, by_norm.keys(), n=1, cutoff=0.85)
             pid = by_norm[close[0]] if close else None
+        if pid is None:      # point 17 : nom plus long ou plus court selon la source (« Daniel Merida Aguilar » / « Daniel Merida »)
+            tk = set(n.split())
+            cand = {by_norm[k] for k in by_norm if len(tk) >= 2 and len(k.split()) >= 2
+                    and (set(k.split()) <= tk or tk <= set(k.split()))}
+            pid = cand.pop() if len(cand) == 1 else None
         if pid is None:
             pid = f"NOUVEAU-{n}"
             model.names[pid] = name
@@ -132,9 +179,12 @@ def match_players(draw, model, matches):
     return bracket, unknown
 
 
-def qualifier_rating(model, matches, surface):
-    """Note "typique" d'un qualifié : médiane des qualifiés des 8 derniers Grands Chelems."""
-    g = matches[(matches.tourney_level == "G") & (matches.source == "main")]
+def qualifier_rating(model, matches, surface, level="G"):
+    """Note "typique" d'un qualifié : médiane des qualifiés des 8 derniers Grands Chelems
+    (point 17 : des 8 derniers tournois du même niveau pour un ATP 250/500, un Masters ou un Challenger)."""
+    g = matches[(matches.tourney_level == level) & (matches.source == "main")]
+    if g.empty:
+        g = matches[(matches.tourney_level == "G") & (matches.source == "main")]
     recent = g[g.tourney_id.isin(g.tourney_id.drop_duplicates().tail(8))]
     ids = set(recent.loc[recent.winner_entry == "Q", "winner_id"]) | \
           set(recent.loc[recent.loser_entry == "Q", "loser_id"])
@@ -156,6 +206,9 @@ def main():
     ap.add_argument("--exporter-tableau", help="démo : exporter le tableau d'un tournoi passé")
     ap.add_argument("--sortie", default="tableaux/tableau.csv")
     ap.add_argument("--circuit", default="atp", choices=["atp", "wta"])
+    ap.add_argument("--debut", help="point 17 : date de début prévue (AAAA-MM-JJ) → tournoi retrouvé par ses joueurs")
+    ap.add_argument("--resultats", help="point 17 : résultats Matchstat (JSON) si le tournoi n'est pas dans nos fichiers")
+    ap.add_argument("--niveau", default="G", help="point 17 : niveau des qualifiés de référence (G, M, A, C…)")
     a = ap.parse_args()
     global CIRCUIT
     CIRCUIT = a.circuit
@@ -170,7 +223,9 @@ def main():
 
     print("Chargement des matchs…")
     matches = load_matches(DATA, 1995, year, tour=CIRCUIT)
-    tid = a.id or find_tourney_id(a.nom)
+    tid = a.id or (find_by_players(draw.joueur, a.debut) if a.debut else find_tourney_id(a.nom))
+    if a.debut:
+        print("Tournoi dans nos fichiers :", tid or "pas encore (résultats Matchstat)")
 
     engine = SeededRating()
     day0 = engine.fit(matches, stop_before_tourney=tid)   # niveaux au début du tableau principal
@@ -178,8 +233,20 @@ def main():
     bracket, unknown = match_players(draw, model, matches)
     if unknown:
         print("⚠ Joueurs inconnus de la base (note de départ 1500) :", ", ".join(unknown))
+    if tid:   # point 17 : place de qualifié encore vide dans le tableau, alors que le qualifié a déjà joué chez notre source
+        r0 = read_raw(tid)
+        if a.tours_joues:
+            r0 = r0[r0["round"].isin(a.tours_joues.split(","))]
+        inb = set(bracket)
+        for w, l, wn, ln_ in zip(r0.winner_id, r0.loser_id, r0.winner_name, r0.loser_name):
+            for me, other, oname in ((w, l, ln_), (l, w, wn)):
+                if me in inb and other not in inb:
+                    j = bracket.index(me) ^ 1                  # son adversaire du 1er tour
+                    if j < len(bracket) and isinstance(bracket[j], str) and bracket[j].startswith("QUALIF-"):
+                        bracket[j] = other; model.names[other] = oname; inb.add(other)
+                        print(f"Qualifié placé d'après les résultats : {oname}")
 
-    q_rating = qualifier_rating(model, matches, a.surface)
+    q_rating = qualifier_rating(model, matches, a.surface, a.niveau)
     override = {p: q_rating for p in bracket if p and p.startswith("QUALIF-")}
     real = [p for p in dict.fromkeys(bracket) if p and not p.startswith("QUALIF-")]
     note0 = {p: float(to_100(model.display_level(p, a.surface))) for p in real}   # note au début du tournoi
@@ -213,6 +280,13 @@ def main():
             day_now = max(day_now, r.day)
         if len(done):
             model = engine.view(day_now, tid)
+    elif a.resultats and Path(a.resultats).exists():          # point 17 : résultats du tableau Matchstat
+        raw = ms_raw(a.resultats, bracket, list(draw.joueur))
+        played = list(zip(raw.winner_id, raw.loser_id))
+        n_played = len(played)
+        if n_played:
+            last_round = max(raw["round"], key=ROUNDS.index)
+        day_now = day0
     else:
         day_now = day0
 
@@ -231,6 +305,10 @@ def main():
         for side in ("winner", "loser"):
             for pid, rk, ioc in read_raw(tid)[[f"{side}_id", f"{side}_rank", f"{side}_ioc"]].itertuples(index=False):
                 info[pid] = (rk, ioc, 99999999)
+    if "pays" in draw.columns:                                 # point 17 : pays donné par le tableau Matchstat (nouveaux venus)
+        for p, c in zip(bracket, draw.pays):
+            if p and isinstance(c, str) and c and (p not in info or not isinstance(info[p][1], str) or not info[p][1]):
+                info[p] = (info.get(p, (np.nan,))[0], c, info.get(p, (0, 0, 0))[2])
     sim["atp"] = sim.id.map(lambda p: info.get(p, (np.nan,))[0])
     sim["ioc"] = sim.id.map(lambda p: info.get(p, (None, ""))[1])
     losers = {l for _, l in played}
@@ -261,13 +339,20 @@ def main():
             "last_round": last_round, "sims": a.sims}
 
     # ---- point 16 : archives publiques (vraies prédictions seulement ; jamais pour un tournoi rejoué en démo)
-    arch_env = os.environ.get("SEEDED_ARCHIVE")
-    played_r = list(zip(raw["round"], raw.winner_id, raw.loser_id)) if tid and n_played else []
-    names_all = (dict(zip(raw.winner_id, raw.winner_name)) | dict(zip(raw.loser_id, raw.loser_name)) if tid and n_played else {}) \
+    arch_env, arch_path = os.environ.get("SEEDED_ARCHIVE"), None
+    played_r = list(zip(raw["round"], raw.winner_id, raw.loser_id)) if n_played else []
+    names_all = (dict(zip(raw.winner_id, raw.winner_name)) | dict(zip(raw.loser_id, raw.loser_name)) if n_played else {}) \
         | dict(zip(sim.id, sim.player))
-    if arch_env or not a.tours_joues:
+    if (arch_env or not a.tours_joues) and not os.environ.get("SEEDED_ARCHIVE_OFF"):
         arch_path = Path(arch_env) if arch_env else STATE / f"archive{'_wta' if CIRCUIT == 'wta' else ''}.json"
+        try:
+            known = slug(a.nom) + SUFX in json.loads(arch_path.read_text()).get("tournaments", {})
+        except (OSError, ValueError):
+            known = False
+        if not known and sim.alive.sum() <= 1:               # point 17 : tableau découvert une fois le tournoi fini → aucune vraie prédiction à archiver
+            arch_path = None
         by_title = sim.sort_values("Titre", ascending=False)
+    if arch_path:
         archive.update(arch_path, slug(a.nom) + SUFX,
                        {"name": a.nom, "name_fr": nom_fr, "circuit": CIRCUIT, "surface": a.surface, "bo": a.bo, "year": year},
                        bracket, played_r, names_all,
@@ -298,7 +383,7 @@ def main():
                for p in ids]
     played_js = []
     court = {}       # point 23 : temps passé sur le court dans ce tournoi (info brute, abandons compris)
-    if tid and n_played:
+    if n_played:
         for r in raw.itertuples(index=False):
             if r.winner_id in idx and r.loser_id in idx:
                 mn = clean_minutes(getattr(r, "minutes", None), a.bo)
@@ -308,6 +393,15 @@ def main():
                         court[p_] = court.get(p_, 0) + mn
     for p_, pl in zip(ids, players):
         pl["court"] = court.get(p_)
+    if "tds" in draw.columns:                                  # point 17 : tête de série [1] et statut (Q, WC, LL…) du tableau officiel
+        sd = {}
+        for p_, s_, e_ in zip(bracket, draw.tds, draw.statut):
+            if p_ and not str(p_).startswith("QUALIF-"):
+                sd[p_] = (str(int(s_)) if pd.notna(s_) and str(s_).strip() not in ("", "nan") else None,
+                          str(e_).strip() if pd.notna(e_) and str(e_).strip() not in ("", "nan") else None)
+        for p_, pl in zip(ids, players):
+            if p_ in sd:
+                pl["seed"], pl["entry"] = sd[p_]
     data = {"meta": meta, "bo": a.bo, "wi_sims": 20000, "players": players,
             "bracket": [idx[p] if p is not None else -1 for p in bracket], "played": played_js}
     (OUT / f"{slug(a.nom)}{SUFX}.html").write_text(build_page(data, a.nom), encoding="utf-8")

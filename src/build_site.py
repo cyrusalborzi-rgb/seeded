@@ -13,6 +13,7 @@ from paths import OUT, SITE, TOURNAMENTS, ROOT
 
 FEEDBACK_FORM = "o9RgDP"        # formulaire Tally « Seeded — Feedback » (réponses : tally.so)
 CONFIG = json.loads((TOURNAMENTS / "tournaments.json").read_text())
+DRAWS_IDX = json.loads((OUT / "draws_index.json").read_text()) if (OUT / "draws_index.json").exists() else []   # point 17
 facts_atp = json.loads((OUT / "facts.json").read_text())        # (point 16 : la Méthodologie WTA a désormais ses propres chiffres)
 
 
@@ -130,6 +131,14 @@ a.pl{color:#1d3557}
 .ct-lead tr.bot td{background:#f3f9ec;font-weight:bold} .ct-lead tr.me td{background:#eef2f7;font-weight:bold} .ct-lead a{cursor:pointer}
 .ct-ok{color:#1a7f37} .ct-err{color:#c0392b}
 .calfav{font-size:12px;color:#555;margin-top:2px;white-space:normal}
+/* point 17 : tableaux disponibles (liste en haut de la page Tableaux, lien depuis le Calendrier) */
+.dsel{max-width:1180px;margin:0 auto;padding:10px 10px 0} .dsel h3{margin:0 0 6px;font-size:13px;color:#1d3557}
+.dgr{margin-bottom:8px} .dgr>.k{font-size:11px;font-weight:bold;color:#6f86a3;text-transform:uppercase;letter-spacing:.5px;margin:0 0 4px}
+.dch{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.dc{flex:0 0 auto;display:block;border:1px solid #d5dde8;background:#fff;padding:6px 9px;min-width:150px;max-width:290px;color:#222;white-space:nowrap}
+.dc:hover{text-decoration:none;border-color:#9fb3cc;background:#eef2f7} .dc.on{border:2px solid #1d3557;padding:5px 8px;background:#eef2f7}
+.dc b{color:#1d3557} .dc .ct{font-size:10px;padding:0 4px;margin-left:4px;vertical-align:1px} .dc small{display:block;color:#666;font-size:11px;margin-top:2px;overflow:hidden;text-overflow:ellipsis}
+.dlk{font-size:11px;margin-left:6px;white-space:nowrap}
 .ok{color:#1a7f37;font-weight:bold} .ko{color:#c0392b;font-weight:bold}
 .tag.dis{background:#fde2c4;color:#8a4b00;border-color:#f0c08a} .tag.demo{background:#c0392b;color:#fff;border-color:#c0392b}
 tr.click{cursor:pointer} tr.click:hover td{background:#eef4fb!important}
@@ -202,9 +211,9 @@ __TCSS__
     <div class="card"><div class="k" data-i="c4k"></div><div id="h4"></div></div>
   </div>
   <div class="grid"><div>
-    <div class="box"><h2><a class="ql" href="#tournament" data-i="ao_mini_t"></a></h2><div class="boxin">
+    <div class="box"><h2><a class="ql" href="#tournament" id="ao-t" data-i="ao_mini_t"></a></h2><div class="boxin">
       <table id="ao-mini"></table>
-      <div style="margin-top:6px"><a href="#tournament" data-i="ao_more"></a></div></div></div>
+      <div style="margin-top:6px"><a href="#tournament" id="ao-more" data-i="ao_more"></a></div></div></div>
     <div class="box"><h2><a class="ql" href="#rating" data-i="top10_t"></a></h2><div class="boxin"><table id="r-mini"></table>
       <div style="margin-top:6px"><a href="#rating" data-i="rank_more"></a></div></div></div>
     <div class="box"><h2><a class="ql" href="#rating" data-i="movers_t"></a></h2><div class="boxin"><table id="movers"></table></div></div>
@@ -231,7 +240,7 @@ __TCSS__
 </div>
 
 <!-- ================= TOURNAMENT (page tournoi complète + What if) ================= -->
-<div class="page" id="p-tournament"><div id="tour-app"></div></div>
+<div class="page" id="p-tournament"><div id="dsel" class="dsel"></div><div id="tour-app"></div></div>
 
 <!-- ================= PLAYER (une page par joueur du top 300 : #player/<nom>) ================= -->
 <div class="page" id="p-player">
@@ -407,13 +416,18 @@ const $ = s => document.querySelector(s);
 const T = {
  en: {
   nav_home: 'Home', nav_draws: 'Draws', nav_rating: 'Seeded Rating', nav_players: 'Players', nav_predictor: 'Predictor', nav_record: 'Track record', nav_method: 'Methodology',
-  sub: () => (D.live.length ? `<b>Live:</b> ${D.live.map(x => tf(x, x)).join(', ')} · ` : '') + (D.next ? `<b>Next:</b> ${D.next.en.replace(/^([^—]+?)(\s*—|$)/, '<a class="ql" href="#calendar">$1</a>$2')} · ` : '') + 'Data through',
+  sub: () => (D.live.length ? `<b>Live:</b> ${D.live.map(dLive).join(', ')} · ` : '') + (D.next ? `<b>Next:</b> ${D.next.en.replace(/^([^—]+?)(\s*—|$)/, '<a class="ql" href="#calendar">$1</a>$2')} · ` : '') + 'Data through',
   upd_at: w => `site updated ${w}`,
   lag: (h, w) => `⚠ No new result from our data source for ${h} h (last one received ${w}): the latest matches may be missing. <a href="#method/9">Why?</a>`,
   ad_lb: 'ADVERTISEMENT · 728×90', ad_mr: 'ADVERTISEMENT · 300×250',
   c1k: 'Seeded #1', c2k: () => `Model accuracy (ATP, ${F.first_test_year}–${String(F.last_year).slice(2)})`, c2s: () => `vs ${pct(F.main.atp)} for the ATP ranking`, c3k: () => `Last ${F.top3.n} Grand Slams`,
   c3s: 'champion was in our pre-tournament top 3', c4k: 'Underrated / overrated', uo_up: 'most underrated', uo_down: 'most overrated', uo_more: 'Ranking by gap →',
   ao_mini_t: 'Australian Open 2026 — replay demo (after round 3)', ao_more: 'Full title odds &amp; draw →',
+  ao_s_live: 'live title odds', ao_s_next: 'title odds before the first ball', ao_s_done: 'final odds',
+  dr_h: 'Draws', dr_live: 'In progress', dr_next: 'Draw out', dr_done: 'Just finished', dr_fav: (n, p) => `favourite: ${n} ${p}`,
+  dr_champ: n => `champion: ${n}`, dr_start: d => `starts ${d}`, dr_load: 'Loading the draw…', dr_err: 'This draw could not be loaded. Try again in a moment.',
+  dr_demo: () => `No draw is out right now. Every ${D.circuit === 'wta' ? 'WTA draw' : 'ATP draw (and the Challengers)'} appears here automatically as soon as it is made, with each player's chances updated after every match. Meanwhile, a replay demo: the Australian Open 2026 as if we were after round 3.`,
+  cal_draw: 'Draw →',
   top10_t: 'Seeded Rating — top 10', rank_more: () => `Full ranking (${R.length} players) →`, movers_t: 'Biggest movers — last 30 days (Seeded top 100)',
   nl_t: 'Newsletter', nl_txt: 'Title odds in your inbox every night of a Grand Slam.', nl_btn: 'Subscribe — free',
   plus_txt: 'Unlimited "what if" draw simulator, round-by-round odds for every tournament, upset alerts, full player stats.<br><b>€3 / month</b> · or €5 per Grand Slam',
@@ -499,7 +513,7 @@ const T = {
   pred_meta: 'Pick two players and a surface — powered by the Seeded Rating (real data)', bo3: 'Best of 3', bo5: 'Best of 5',
   rec_meta: 'Every number published before the tournament, checked after it. No hiding.',
   rec_t1: 'Grand Slams 2024–2026: our pre-tournament odds', rec_t2: () => `Calibration (${F.n_slams_calib} Grand Slams)`, rec_calib_note: 'When we say X%, it happens about X% of the time.',
-  foot: 'SEEDED · tennis by the numbers · About · <a href="#method">Methodology</a> · <a href="javascript:fbToggle(true)">Contact</a> (<a class="mailto"></a>) · <a class="mailto" data-s="Advertising on Seeded" data-keep="1">Advertise with us</a><br>Data: TennisMyLife (non-commercial use). Seeded is an independent project, not affiliated with the ATP. Not betting advice.',
+  foot: 'SEEDED · tennis by the numbers · About · <a href="#method">Methodology</a> · <a href="javascript:fbToggle(true)">Contact</a> (<a class="mailto"></a>) · <a class="mailto" data-s="Advertising on Seeded" data-keep="1">Advertise with us</a><br>Data: TennisMyLife (non-commercial use) · official rankings, player cards and draws: Matchstat. Seeded is an independent project, not affiliated with the ATP. Not betting advice.',
   mock: 'MOCKUP — real data, layout to discuss',
   // tableaux
   fb_btn: '💬 Feedback', fb_title: 'Your feedback helps Seeded', fb_alt: u => `Form not showing? <a href="${u}" target="_blank" rel="noopener">Open it in a new tab</a>`,
@@ -562,13 +576,18 @@ const T = {
  },
  fr: {
   nav_home: 'Accueil', nav_draws: 'Tableaux', nav_rating: 'Seeded Rating', nav_players: 'Joueurs', nav_predictor: 'Comparateur', nav_record: 'Bilan', nav_method: 'Méthodologie',
-  sub: () => (D.live.length ? `<b>En cours :</b> ${D.live.map(x => tf(x, x)).join(', ')} · ` : '') + (D.next ? `<b>À venir :</b> ${D.next.fr.replace(/^([^—]+?)(\s*—|$)/, '<a class="ql" href="#calendar">$1</a>$2')} · ` : '') + 'Données au',
+  sub: () => (D.live.length ? `<b>En cours :</b> ${D.live.map(dLive).join(', ')} · ` : '') + (D.next ? `<b>À venir :</b> ${D.next.fr.replace(/^([^—]+?)(\s*—|$)/, '<a class="ql" href="#calendar">$1</a>$2')} · ` : '') + 'Données au',
   upd_at: w => `site mis à jour le ${w}`,
   lag: (h, w) => `⚠ Aucun nouveau résultat reçu de notre source depuis ${h} h (dernier reçu le ${w}) : les derniers matchs peuvent manquer. <a href="#method/9">Pourquoi ?</a>`,
   ad_lb: 'PUBLICITÉ · 728×90', ad_mr: 'PUBLICITÉ · 300×250',
   c1k: 'N°1 Seeded', c2k: () => `Précision du modèle (ATP, ${F.first_test_year}-${String(F.last_year).slice(2)})`, c2s: () => `contre ${pct(F.main.atp)} pour le classement ATP`, c3k: () => `${F.top3.n} derniers Grands Chelems`,
   c3s: 'le vainqueur était dans notre top 3 avant le tournoi', c4k: 'Sous-coté / sur-coté', uo_up: 'le plus sous-coté', uo_down: 'le plus sur-coté', uo_more: 'Classement par écart →',
   ao_mini_t: 'Open d\'Australie 2026 — démo rejouée (après le 3e tour)', ao_more: 'Toutes les probabilités et le tableau →',
+  ao_s_live: 'chances de titre en direct', ao_s_next: 'chances de titre avant le premier match', ao_s_done: 'chances finales',
+  dr_h: 'Tableaux', dr_live: 'En cours', dr_next: 'Tirage fait', dr_done: 'Terminés', dr_fav: (n, p) => `favori : ${n} ${p}`,
+  dr_champ: n => `vainqueur : ${n}`, dr_start: d => `début le ${d}`, dr_load: 'Chargement du tableau…', dr_err: 'Ce tableau n\'a pas pu être chargé. Réessaie dans un instant.',
+  dr_demo: () => `Aucun tableau n'est sorti en ce moment. Chaque ${D.circuit === 'wta' ? 'tableau WTA' : 'tableau ATP (et les Challengers)'} s'affiche ici tout seul dès le tirage, avec les chances de chaque joueur mises à jour après chaque match. En attendant, une démo rejouée : l'Open d'Australie 2026 comme si on était après le 3e tour.`,
+  cal_draw: 'Tableau →',
   top10_t: 'Seeded Rating — top 10', rank_more: () => `Classement complet (${R.length} joueurs) →`, movers_t: 'Plus fortes évolutions — 30 derniers jours (top 100 Seeded)',
   nl_t: 'Newsletter', nl_txt: 'Les chances de titre dans ta boîte mail chaque soir de Grand Chelem.', nl_btn: 'S\'inscrire — gratuit',
   plus_txt: 'Simulateur « Et si ? » illimité, probabilités tour par tour pour chaque tournoi, alertes surprises, stats complètes des joueurs.<br><b>3 € / mois</b> · ou 5 € par Grand Chelem',
@@ -655,7 +674,7 @@ const T = {
   pred_meta: 'Choisis deux joueurs et une surface — calculé avec le Seeded Rating (vraies données)', bo3: '2 sets gagnants', bo5: '3 sets gagnants',
   rec_meta: 'Chaque chiffre publié avant le tournoi, vérifié après. Sans rien cacher.',
   rec_t1: 'Grands Chelems 2024-2026 : nos probabilités avant le tournoi', rec_t2: () => `Calibration (${F.n_slams_calib} Grands Chelems)`, rec_calib_note: 'Quand on annonce X %, ça arrive environ X % du temps.',
-  foot: 'SEEDED · le tennis en chiffres · À propos · <a href="#method">Méthodologie</a> · <a href="javascript:fbToggle(true)">Contact</a> (<a class="mailto"></a>) · <a class="mailto" data-s="Publicité sur Seeded" data-keep="1">Annoncer chez nous</a><br>Données : TennisMyLife (usage non commercial). Seeded est un projet indépendant, sans lien avec l\'ATP. Pas un conseil de paris.',
+  foot: 'SEEDED · le tennis en chiffres · À propos · <a href="#method">Méthodologie</a> · <a href="javascript:fbToggle(true)">Contact</a> (<a class="mailto"></a>) · <a class="mailto" data-s="Publicité sur Seeded" data-keep="1">Annoncer chez nous</a><br>Données : TennisMyLife (usage non commercial) · classement officiel, fiches et tableaux : Matchstat. Seeded est un projet indépendant, sans lien avec l\'ATP. Pas un conseil de paris.',
   mock: 'MAQUETTE — vraies données, mise en page à discuter',
   fb_btn: '💬 Ton avis', fb_title: 'Ton avis aide Seeded à progresser', fb_alt: u => `Le formulaire ne s'affiche pas ? <a href="${u}" target="_blank" rel="noopener">Ouvre-le dans un nouvel onglet</a>`,
   h_trend: 'Tendance (6 mois)', spark_tip: (a, b) => `Il y a 6 mois : ${a} → aujourd'hui : ${b}`,
@@ -901,7 +920,7 @@ function renderCalendar() {
       // point 36b : favori annoncé 7 jours avant chaque tournoi, puis figé jusqu'à la fin (✓ / ✗ une fois le vainqueur connu)
       const fv = e.fav ? `<div class="calfav">${t('cal_fav')} ${e.fav_i != null ? plink(e.fav_i, e.fav) : e.fav}` +
         (e.win ? (e.win === e.fav ? ' <span class="ok">✓</span>' : ' <span class="ko">✗</span>') : '') + '</div>' : '';
-      h += `<tr class="${nx && e === nx ? 'nx' : ''}"><td class="${e.sure ? '' : 'tbc'}">${dfmt(e.d, e.sure)}</td><td>${e.team ? `<a class="ql" href="#nations"><b>${esc(L === 'fr' && e.fr ? e.fr : e.name)}</b></a>` : evA(e.hk, ['G', 'M', 'F'].includes(e.cat) ? '<b>' + tf(e.name) + '</b>' : e.iso ? flagH(e.iso) + t('tour', e.name) : tf(e.name))}${e.ctry && !e.iso ? ` <span class="meta" style="margin:0">${e.ctry}</span>` : ''}${fv}</td>
+      h += `<tr class="${nx && e === nx ? 'nx' : ''}"><td class="${e.sure ? '' : 'tbc'}">${dfmt(e.d, e.sure)}</td><td>${e.team ? `<a class="ql" href="#nations"><b>${esc(L === 'fr' && e.fr ? e.fr : e.name)}</b></a>` : evA(e.hk, ['G', 'M', 'F'].includes(e.cat) ? '<b>' + tf(e.name) + '</b>' : e.iso ? flagH(e.iso) + t('tour', e.name) : tf(e.name))}${e.ctry && !e.iso ? ` <span class="meta" style="margin:0">${e.ctry}</span>` : ''}${dLink(e)}${fv}</td>
         <td>${catChip(e.cat, e.lvl)}</td><td>${e.surf ? sfChip(e.surf) : '–'}</td></tr>`;
     });
     if (calCat === 'C' && !CH.length) h += `<tr><td colspan="4" class="z">${t('cal_noC')}</td></tr>`;
@@ -1357,6 +1376,59 @@ function renderRecord() {
 }
 
 let TOUR = null;
+// ---- point 17 : tableaux disponibles automatiquement (relevés chaque nuit chez Matchstat, chances recalculées à chaque mise à jour)
+const DRAWS = D.draws || [], DCACHE = {};
+let DSL = null;                                              // tableau affiché (null = démo, quand aucun tableau n'est sorti)
+const dState = x => x.final ? 'done' : x.n_played ? 'live' : 'next';
+const dName = x => flagH(x.iso) + esc(t('tour', x.city)) + (x.cat === 'C' ? ' Challenger' : '') + ' ' + x.start.slice(0, 4);
+const dCat = c => `<span class="ct ${({'500': 'c5', '250': 'c2'})[c] || c}">${t('cat', c)}</span>`;
+const dDef = () => (DRAWS.find(x => !x.final) || DRAWS[0] || {}).slug || null;
+const dNorm = s => slug(String(s || '')).replace(/-(challenger|open)$/, '');
+function dFind(e) {                                          // tableau d'un tournoi du Calendrier : même semaine, même ville
+  return DRAWS.find(x => (x.cat === 'C') === (e.cat === 'C') && Math.abs(new Date(x.start) - new Date(e.d)) <= 3 * 864e5 &&
+    (dNorm(x.city) === dNorm(e.name) || dNorm(e.name).includes(dNorm(x.city)) || dNorm(x.city).includes(dNorm(e.name))));
+}
+const dLive = n => { const x = DRAWS.find(y => !y.final && (dNorm(y.city) === dNorm(n) || dNorm(n).includes(dNorm(y.city))));   // bandeau « En cours »
+  return x ? `<a class="ql" href="#tournament/${x.slug}">${tf(n, n)}</a>` : tf(n, n); };
+const dLink = e => { const x = !e.team && dFind(e); return x ? `<a class="dlk" href="#tournament/${x.slug}">${t('cal_draw')}</a>` : ''; };
+function drawData(sl) {
+  if (D.drawd && D.drawd[sl]) return Promise.resolve(D.drawd[sl]);
+  if (!DCACHE[sl]) DCACHE[sl] = fetch(`data/draws/${sl}.json` + VQ).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  return DCACHE[sl];
+}
+function dSub(x) {
+  const st = dState(x), fav = x.fav ? t('dr_fav', esc(x.fav[0]), pct(x.fav[2], 0)) : '';
+  if (st === 'done') return x.champ ? t('dr_champ', esc(x.champ[0])) : '';
+  if (st === 'next') return (x.start > today ? t('dr_start', dfmt(x.start)) + ' · ' : '') + fav;
+  return fav;
+}
+function renderDrawSel() {
+  const el = $('#dsel'); if (!el) return;
+  if (!DRAWS.length) { el.innerHTML = `<div class="wnote" style="max-width:none">${t('dr_demo')}</div>`; return; }
+  const G = {live: [], next: [], done: []}; DRAWS.forEach(x => G[dState(x)].push(x));
+  el.innerHTML = `<h3>${t('dr_h')}</h3>` + ['live', 'next', 'done'].filter(k => G[k].length).map(k => `<div class="dgr"><div class="k">${t('dr_' + k)}</div><div class="dch">` +
+    G[k].map(x => `<a class="dc ${x.slug === DSL ? 'on' : ''}" href="#tournament/${x.slug}"><b>${dName(x)}</b>${dCat(x.cat)}<small>${dSub(x)}</small></a>`).join('') + '</div></div>').join('');
+  const on = el.querySelector('.dc.on'); if (on) on.scrollIntoView({block: 'nearest', inline: 'nearest'});
+}
+function showDraw(sl) {
+  DSL = sl && DRAWS.some(x => x.slug === sl) ? sl : null; renderDrawSel();
+  if (!DSL) { TOUR = SeededTournament($('#tour-app'), DT, L); return; }
+  const want = DSL; TOUR = null;
+  $('#tour-app').innerHTML = `<div class="meta" style="padding:20px 10px">${t('dr_load')}</div>`;
+  drawData(want).then(d => { if (DSL === want) TOUR = SeededTournament($('#tour-app'), d, L); })
+    .catch(() => { if (DSL === want) $('#tour-app').innerHTML = `<div class="meta" style="padding:20px 10px">${t('dr_err')}</div>`; });
+}
+function renderHomeDraw() {                                  // encadré de l'accueil : le tableau en cours le plus important
+  const x = DRAWS.find(y => !y.final) || DRAWS[0]; if (!x) return;
+  $('#ao-t').innerHTML = `${dName(x)} — ${t('ao_s_' + dState(x))}`; $('#ao-t').href = $('#ao-more').href = '#tournament/' + x.slug;
+  drawData(x.slug).then(d => {
+    const P = d.players, NR = Math.round(Math.log2(d.bracket.length)), lost = new Set(d.played.map(m => m[1]));
+    const key = i => P[i].reach.slice().reverse(), cmp = (a, b) => { const A = key(a), B = key(b); for (let k = 0; k < A.length; k++) if (A[k] !== B[k]) return B[k] - A[k]; return 0; };
+    const ids = P.map((p, i) => i), alive = ids.filter(i => !lost.has(i)), top = (x.final ? ids : alive).sort(cmp).slice(0, 5);
+    $('#ao-mini').innerHTML = `<tr><th>${t('h_player')}</th><th>${t('h_qf')}</th><th>${t('h_sf')}</th><th>${t('h_f')}</th><th>${t('h_win')}</th></tr>` +
+      top.map(i => `<tr><td><b>${nlink(P[i].name)}</b></td><td class="n">${fmt(P[i].reach[NR - 3])}</td><td class="n">${fmt(P[i].reach[NR - 2])}</td><td class="n">${fmt(P[i].reach[NR - 1])}</td><td class="n b">${pct(P[i].reach[NR])}</td></tr>`).join('');
+  }).catch(() => {});
+}
 
 // ---- archives publiques des prédictions (point 16)
 let AF = 'all', AN = 60;
@@ -1668,7 +1740,7 @@ function renderFeedback() { $('#fb-btn').textContent = t('fb_btn'); $('#fb-title
 const MAIL = ['seededfr', ['gmail', 'com'].join('.')].join('@');
 function fillMail() { document.querySelectorAll('.mailto').forEach(a => { a.href = 'mailto:' + MAIL + (a.dataset.s ? '?subject=' + encodeURIComponent(a.dataset.s) : ''); if (!a.dataset.keep) a.textContent = MAIL; }); }
 function renderAll() { renderFeedback(); renderStatic(); renderHome(); renderHomeNext(); renderOdds(); renderRating(); renderCalendar(); renderSurface(); renderPlayer(); renderPredictor(); renderRecord(); renderArchives(); renderContest(); renderMethod(); fillMail(); if (EVK) renderEvent(); if (location.hash.startsWith('#nations')) renderNations();
-  if (TOUR) TOUR.setLang(L); else TOUR = SeededTournament($('#tour-app'), DT, L); }
+  renderDrawSel(); renderHomeDraw(); if (TOUR) TOUR.setLang(L); }
 
 // ------------------------------------------------------------ interactions
 document.querySelectorAll('[data-lang]').forEach(a => a.onclick = () => {
@@ -1691,6 +1763,7 @@ function route() {
   else if (id === 'contest' && CT.loaded) ctLoad();                       // rafraîchit en revenant sur la page
   if (id === 'event') { EVK = decodeURIComponent(arg || ''); renderEvent(); }
   if (id === 'nations') renderNations();
+  if (id === 'tournament') { const sl = arg && DRAWS.some(x => x.slug === arg) ? arg : dDef(); if (sl !== DSL || !TOUR) showDraw(sl); }
   if (id === 'calendar') { calCat = ['big', '500', '250', 'C'].includes(arg) ? arg : 'all'; renderCalendar(); }
   if (id === 'predictor' && arg && SLUG[arg] != null) {           // « Comparer » depuis une page joueur
     const k = SLUG[arg]; $('#pa').value = k; if (+$('#pb').value === k) $('#pb').value = k === 0 ? 1 : 0; renderPredictor(); }
@@ -1717,7 +1790,7 @@ def flag_css(d):
     """Point 1 : feuille de style des drapeaux, réduite aux pays présents dans les données de la page."""
     used = {r.get("iso") for r in d.get("ranking", [])} | set((d.get("tflags") or {}).values())
     used |= {e.get("iso") for e in (d.get("cal") or {}).get("ch", []) if isinstance(e, dict)}
-    used |= set(d.get("pal_isos") or [])
+    used |= set(d.get("pal_isos") or []) | {x.get("iso") for x in d.get("draws") or []}
     return "\n".join(l for l in flags.css().split("\n") if not l.startswith(".fl-") or l[4:l.index("{")] in used)
 
 def page(data_obj, facts, tour, circ="atp", files=True):
@@ -1746,7 +1819,20 @@ for circ, html_name, pdir, h2h_name, alone in (("atp", "index.html", "p", "h2h.j
     for p in site_data["players"]:
         (SITE / "data" / pdir / f"{p['id']}.json").write_text(json.dumps(p))
     (SITE / "data" / ("events_wta.json" if circ == "wta" else "events.json")).write_text(json.dumps(site_data.get("evh", {})))
-    light = {k: v for k, v in site_data.items() if k not in ("h2h", "players", "evh")}
+    # point 17 : tableaux disponibles (index dans la page, chaque tableau dans data/draws/<slug>.json, chargé à la demande)
+    site_data["draws"] = [dict(x, iso=flags.iso_tourney(x["city"]) or flags.iso_player(x.get("cc") or "") or "")
+                          for x in DRAWS_IDX if x["circ"] == circ]
+    ddir = SITE / "data" / "draws"
+    ddir.mkdir(exist_ok=True)
+    if circ == "atp":
+        for f in ddir.glob("*.json"):
+            f.unlink()
+    site_data["drawd"] = {}
+    for x in site_data["draws"]:
+        src = OUT / "draws" / f"{x['slug']}_data.json"
+        (ddir / f"{x['slug']}.json").write_text(src.read_text())
+        site_data["drawd"][x["slug"]] = json.loads(src.read_text())
+    light = {k: v for k, v in site_data.items() if k not in ("h2h", "players", "evh", "drawd")}
     (SITE / html_name).write_text(page(light, facts, tour, circ), encoding="utf-8")
     # 2) version tout-en-un (fichier unique, pour l'ouvrir sans serveur)
     (OUT / alone).write_text(page(site_data, facts, tour, circ, files=False), encoding="utf-8")

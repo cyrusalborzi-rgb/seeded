@@ -133,6 +133,91 @@ def profiles(today, now):
         print("fiches en erreur (réessayées plus tard) :", ", ".join(errs))
 
 
+DRAW_BEFORE = 6         # point 17 : on cherche le tableau dès 6 jours avant la date du tournoi (tirage ~2-4 jours avant)
+DRAW_AFTER = 16         # … et on le suit jusqu'à 16 jours après (Grand Chelem : 2 semaines + 1 jour)
+DRAW_MAX = 16           # tableaux relevés au plus par passage (le reste du quota va aux fiches puis aux dates)
+
+
+def _side(p, seed, entry):
+    p = p or {}
+    s = str(p.get("seed") or seed or "").strip()
+    return [p.get("name"), p.get("id"), s if s.isdigit() else None,
+            (entry or (s.upper() if s and not s.isdigit() else "")) or None, p.get("countryAcr"), bool(p.get("tbd"))]
+
+
+def draws(today, now, cals):
+    """Point 17 : tableau de chaque tournoi en cours ou à venir (GET /tennis/v2/tournament/{tour}/{id}/{année}/draws).
+    Circuit principal ATP et WTA d'abord, puis Challengers ATP. Une fois par passage tant que le tournoi n'est pas fini.
+    Ne garde que le simple : position, tour, joueurs (nom, id, tête de série, statut Q/WC/LL…, pays), vainqueur, score, date.
+    Fichiers data/draws_{tour}.json : cache privé du robot, JAMAIS commités."""
+    todo = []
+    st = {}
+    for tour in ("atp", "wta"):
+        f = DATA / f"draws_{tour}.json"
+        st[tour] = json.loads(f.read_text()) if f.exists() else {}
+        cal = cals.get(tour, {})
+        for y in (today.year - 1, today.year, today.year + 1):
+            for e in (cal.get(str(y)) or {}).get("events", []):
+                tier = str(e.get("tier") or "").lower()
+                if "finals" in tier or "cup" in tier or "olymp" in tier:   # poules ou par équipes : pas un tableau à élimination
+                    continue
+                dd = (today - date.fromisoformat(e["d"])).days
+                if dd < -DRAW_BEFORE or dd > DRAW_AFTER:
+                    continue
+                old = st[tour].get(str(e["id"]))
+                if old and (old.get("final") or _hours(old.get("fetched"), now) < (20 if old.get("rows") else 6)):
+                    continue      # chaque mise en ligne relance le robot : pas deux relevés du même tableau dans la journée
+                chal = (e.get("rank") or 0) <= 1 and tour == "atp" and "grand slam" not in tier
+                todo.append((1 if chal else 0, abs(dd), tour, e))
+    todo.sort(key=lambda x: (x[0], x[1]))
+    n = 0
+    for _, _, tour, e in todo:
+        if n >= DRAW_MAX or not can_call():
+            break
+        try:
+            body = get(f"/tennis/v2/tournament/{tour}/{e['id']}/{e['d'][:4]}/draws?fullBracket=true")
+        except (urllib.error.URLError, ValueError, TimeoutError) as ex:
+            print(f"tableau {tour.upper()} : {e['name']} en échec ({ex})"); continue
+        n += 1
+        d = body.get("data", body) if isinstance(body, dict) else {}
+        rows = []
+        for x in (d.get("singles") or []) if isinstance(d, dict) else []:
+            rows.append([x.get("draw"), x.get("roundId"), _side(x.get("player1"), x.get("seed1"), x.get("winner_entry")),
+                         _side(x.get("player2"), x.get("seed2"), x.get("loser_entry")), x.get("winnerId"),
+                         x.get("result") or "", str(x.get("date") or "")[:10], bool(x.get("bye") or x.get("isBye"))])
+        dm = []                                   # dates des matchs (même format que match_dates : date, tour, vainqueur, perdant)
+        for x in ((d.get("singles") or []) + (d.get("qualifying") or [])) if isinstance(d, dict) else []:
+            p1, p2, w = (x.get("player1") or {}), (x.get("player2") or {}), x.get("winnerId")
+            if x.get("result") and x.get("date") and w and p1.get("name") and p2.get("name") and not (p1.get("tbd") or p2.get("tbd")):
+                win, los = (p1, p2) if w == p1.get("id") else (p2, p1)
+                dm.append([str(x["date"])[:10], x.get("roundId"), win["name"], los["name"]])
+        r1 = [r for r in rows if r[1] == min((r[1] for r in rows if r[1] is not None), default=None)]
+        real = sum(1 for r in r1 for s in (r[2], r[3]) if s[0] and not s[5] and s[0] != "TBA")
+        fin = [r for r in rows if r[1] == 12 and r[4]]
+        dd = (today - date.fromisoformat(e["d"])).days
+        st[tour][str(e["id"])] = {"name": e["name"], "d": e["d"], "tier": e.get("tier"), "court": e.get("court"),
+                                  "rank": e.get("rank"), "cc": e.get("cc"), "fetched": now,
+                                  "final": bool(fin) or dd > DRAW_AFTER, "rows": rows if real else [], "dm": dm}
+        print(f"tableau {tour.upper()} : {e['name']} ({e['d']}) → " +
+              (f"{len(r1) * 2} places, {real} joueurs connus" + (" · terminé" if fin else "") if real else "pas encore tiré"))
+    for tour in ("atp", "wta"):
+        keep_ = {k: v for k, v in st[tour].items()
+                 if (today - date.fromisoformat(v["d"])).days <= 60}                   # on oublie les tableaux de plus de 2 mois
+        if keep_ or (DATA / f"draws_{tour}.json").exists():
+            (DATA / f"draws_{tour}.json").write_text(json.dumps(keep_, ensure_ascii=False))
+    if todo:
+        print(f"tableaux : {n} relevé(s), {max(0, len(todo) - n)} en attente")
+    # tableaux relevés depuis moins de 20 h : leurs dates de matchs remplacent l'appel « résultats » du même tournoi
+    return {(tour, k): v for tour in st for k, v in st[tour].items() if v.get("dm") is not None and _hours(v.get("fetched"), now) < 20}
+
+
+def _hours(a, b):
+    try:
+        return (datetime.fromisoformat(b) - datetime.fromisoformat(a)).total_seconds() / 3600
+    except (TypeError, ValueError):
+        return 1e9
+
+
 def main():
     if not KEY:
         print("dates des matchs : pas de clé MATCHSTAT_KEY → ignoré"); return
@@ -148,20 +233,24 @@ def main():
         print(f"dates des matchs : quota du jour presque épuisé ({left} appels restants) → rien à faire"); return
     today = date.today()
     now = datetime.now(timezone.utc).isoformat(timespec="minutes")
-    profiles(today, now)
     files, states, todo = {}, {}, []
     for tour in ("atp", "wta"):
         f = files[tour] = DATA / f"match_dates_{tour}.json"
         st = states[tour] = json.loads(f.read_text()) if f.exists() else {}
         cal, seasons = st.setdefault("cal", {}), st.setdefault("seasons", {})
         # 1) calendrier (année en cours chaque semaine ; année d'avant une fois)
-        for y in (today.year - 1, today.year):
+        years = (today.year - 1, today.year) + ((today.year + 1,) if (today.month, today.day) >= (12, 15) else ())
+        for y in years:
             c = cal.get(str(y))
-            stale = not c or (y == today.year and (today - date.fromisoformat(c["fetched"][:10])).days >= 7)
+            stale = (not c or (y >= today.year and (today - date.fromisoformat(c["fetched"][:10])).days >= 7)
+                     or (y >= today.year and c["events"] and "court" not in c["events"][0]))   # point 17 : ancien format
+            # l'année suivante (relevée dès la mi-décembre pour les tableaux de début janvier) : chaque semaine aussi
             if stale and can_call():
                 try:
                     body = get(f"/tennis/v2/{tour}/tournament/calendar/{y}")
-                    evs = [{"id": e["id"], "name": e.get("name"), "d": str(e.get("date", ""))[:10]}
+                    evs = [{"id": e["id"], "name": e.get("name"), "d": str(e.get("date", ""))[:10],
+                            "tier": e.get("tier"), "court": (e.get("court") or {}).get("name"), "rank": e.get("rankId"),
+                            "cc": (e.get("country") or {}).get("acronym")}          # point 17 : catégorie et surface du tableau
                            for e in body.get("data", []) if keep(tour, e) and e.get("id") and e.get("date")]
                     cal[str(y)] = {"fetched": now, "events": evs}
                     print(f"dates {tour.upper()} : calendrier {y} → {len(evs)} tournois")
@@ -180,8 +269,17 @@ def main():
                     # notre source), puis rattrapage ATP (Challengers et saisons passées), du plus récent au plus ancien
                     todo.append((0 if age < LIVE_DAYS else (1 if tour == "wta" else 2), -d0.toordinal(), tour, e))
     todo.sort(key=lambda x: (x[0], x[1]))
+    covered = draws(today, now, {tour: states[tour].get("cal", {}) for tour in states})   # point 17 : tableaux d'abord (calendrier à jour)
+    profiles(today, now)
     got = {"atp": 0, "wta": 0}
+    saved = 0
     for _, _, tour, e in todo:
+        dv = covered.get((tour, str(e["id"])))
+        if dv is not None:                        # dates déjà lues dans le tableau du tournoi : pas d'appel
+            age = (today - date.fromisoformat(e["d"])).days
+            states[tour]["seasons"][str(e["id"])] = {"name": e["name"], "d": e["d"], "fetched": now, "final": age >= LIVE_DAYS, "m": dv["dm"]}
+            got[tour] += 1; saved += 1
+            continue
         if not can_call():
             break
         try:
@@ -209,7 +307,7 @@ def main():
         print(f"dates {tour.upper()} : {got[tour]} tournoi(s) relevé(s) · {len(seasons)} en cache, {n} matchs datés · reste à rattraper : {rest}")
     if calls:
         QUOTA.write_text(json.dumps({"left": left, "reset_at": reset_at}))
-    print(f"dates des matchs : {calls} appel(s) · appels restants aujourd'hui : {left}")
+    print(f"dates des matchs : {calls} appel(s) · appels restants aujourd'hui : {left}" + (f" · {saved} tournoi(s) daté(s) par leur tableau, sans appel" if saved else ""))
 
 if __name__ == "__main__":
     try:

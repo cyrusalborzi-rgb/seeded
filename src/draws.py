@@ -1,0 +1,171 @@
+"""
+Point 17 — tableaux disponibles automatiquement.
+
+Lit les tableaux relevés chez Matchstat par le robot (data/draws_{atp,wta}.json, cache privé, jamais commité) et,
+pour chaque tournoi en cours, à venir ou fini depuis moins de VISIBLE_AFTER jours :
+  1. écrit le tableau au format de tournoi.py (outputs/draws/<slug>.csv : position, joueur, pays)
+     et les résultats déjà connus chez Matchstat (outputs/draws/<slug>_res.json) ;
+  2. lance tournoi.py (chances de chaque joueur à chaque tour, simulateur « Et si ? », archives publiques) ;
+     tournoi.py retrouve le tournoi dans nos fichiers de résultats par ses joueurs et prend nos résultats s'il y en a ;
+  3. écrit l'index des tableaux du site (outputs/draws_index.json).
+Jamais bloquant : un tableau en échec est simplement absent du site.
+"""
+import json, re, subprocess, sys, unicodedata
+from datetime import date
+from pathlib import Path
+
+from paths import DATA, OUT
+
+VISIBLE_AFTER = 10      # un tableau reste sur la page Tableaux 10 jours après la finale (ensuite : page Archives)
+SIMS = 50_000           # simulations par tableau (comme dans la Méthodologie)
+SURF = {"hard": "Hard", "clay": "Clay", "grass": "Grass", "i.hard": "Indoor", "carpet": "Indoor", "i.carpet": "Indoor"}
+SIZE_ROUND = {64: "R128", 32: "R64", 16: "R32", 8: "R16", 4: "QF", 2: "SF", 1: "F"}
+
+
+def slug(text):
+    s = unicodedata.normalize("NFKD", str(text)).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+
+def category(tier, tour):
+    t = str(tier or "").lower()
+    if "grand slam" in t:
+        return "G"
+    if "1000" in t or "masters" in t:
+        return "M"
+    if "500" in t:
+        return "500"
+    if "challenger" in t:
+        return "C"
+    return "250"
+
+
+def short_name(name):
+    """« Rolex Paris Masters - Paris » → « Paris » ; « Bogota Challenger » → « Bogota » ; « French Open - Paris » → « Roland-Garros »."""
+    n = str(name or "").strip()
+    big = {"australian open": "Australian Open", "french open": "Roland Garros", "roland garros": "Roland Garros",
+           "wimbledon": "Wimbledon", "us open": "US Open"}
+    for k, v in big.items():
+        if n.lower().startswith(k):
+            return v
+    if " - " in n:
+        n = n.rsplit(" - ", 1)[1]
+    n = re.sub(r"\s*\bchallenger\b.*$", "", n, flags=re.I)
+    n = re.sub(r"\s+\d+$", "", n)            # « Hersonissos 5 » → « Hersonissos »
+    return n.strip() or str(name)
+
+
+def one(tour, eid, ev, today):
+    rows = ev.get("rows") or []
+    if not rows:
+        return None
+    rids = sorted({r[1] for r in rows if r[1] is not None and r[1] >= 4})
+    if not rids:
+        return None
+    r1 = sorted([r for r in rows if r[1] == rids[0]], key=lambda r: r[0] or 0)
+    size = 2 * len(r1)
+    if size not in (8, 16, 32, 64, 128) or len({r[0] for r in r1}) != len(r1):
+        print(f"  {ev['name']} : tableau incomplet ({len(r1)} matchs au 1er tour) → ignoré"); return None
+    lab = {rid: SIZE_ROUND.get(sum(1 for r in rows if r[1] == rid)) for rid in rids}
+
+    def nm(s):
+        if not s or not s[0] or s[5] or s[0] == "TBA":
+            return "Qualifier"
+        return s[0]
+    def cell(s):                                              # nom, pays, tête de série, statut (Q, WC, LL, PR, SE, ALT)
+        if not s or nm(s) == "Qualifier":
+            return ("Qualifier", "", "", "")
+        return (nm(s), s[4] or "", s[2] or "", s[3] or "")
+    pos = []
+    for r in r1:
+        a, b = r[2], r[3]
+        if r[7] or not b or not b[0]:                         # exemption (bye) : le joueur, puis BYE
+            pos += [cell(a), ("BYE", "", "", "")]
+        else:
+            pos += [cell(a), cell(b)]
+    # résultats connus chez Matchstat (simple, hors exemptions) : tour, vainqueur, perdant, score, date
+    res = []
+    for r in rows:
+        if r[1] not in lab or not r[4] or r[7] or not r[2] or not r[3] or not r[2][0] or not r[3][0]:
+            continue
+        w, l = (r[2], r[3]) if r[4] == r[2][1] else (r[3], r[2])
+        if w[0] == "TBA" or l[0] == "TBA":
+            continue
+        res.append([lab[r[1]], w[0], l[0], r[5], r[6]])
+    cat = category(ev.get("tier"), tour)
+    year = int(ev["d"][:4])
+    city = short_name(ev["name"])
+    nom = f"{city} {year}" if cat != "C" else f"{city} Challenger {year}"
+    suf = "-wta" if tour == "wta" else ""
+    sl = slug(nom) + suf
+    d = OUT / "draws"
+    d.mkdir(parents=True, exist_ok=True)
+    with open(d / f"{sl}.csv", "w", encoding="utf-8") as f:
+        f.write("position,joueur,pays,tds,statut\n")
+        for i, (n, c, s, e) in enumerate(pos, 1):
+            f.write(f'{i},"{n}",{c},{s},{e}\n')
+    (d / f"{sl}_res.json").write_text(json.dumps(res, ensure_ascii=False))
+    surface = SURF.get(str(ev.get("court") or "").lower(), "Hard")
+    bo = 5 if cat == "G" and tour == "atp" else 3
+    args = [sys.executable, "tournoi.py", "--tableau", str(d / f"{sl}.csv"), "--nom", nom, "--surface", surface,
+            "--bo", str(bo), "--circuit", tour, "--debut", ev["d"], "--resultats", str(d / f"{sl}_res.json"),
+            "--niveau", cat, "--sims", str(SIMS)]
+    env = dict(__import__("os").environ)
+    if cat == "C":                       # Challengers : pas dans les archives publiques (circuit principal seulement)
+        env["SEEDED_ARCHIVE_OFF"] = "1"
+    done_f = d / f"{sl}_done.txt"                             # tournoi fini et déjà calculé : rien ne bouge plus
+    if ev.get("final") and done_f.exists() and done_f.read_text() == ev.get("fetched", "") and (d / f"{sl}_data.json").exists():
+        data, note = json.loads((d / f"{sl}_data.json").read_text()), ["déjà calculé"]
+    else:
+        p = subprocess.run(args, cwd=Path(__file__).parent, capture_output=True, text=True, env=env)
+        if p.returncode:
+            print(f"  {nom} ({tour.upper()}) : échec du calcul\n{p.stdout[-600:]}{p.stderr[-900:]}"); return None
+        note = [l for l in p.stdout.splitlines() if l.startswith(("Tournoi dans nos fichiers", "⚠"))]
+        data_f = OUT / f"{slug(nom)}{suf}_data.json"
+        data = json.loads(data_f.read_text())
+        (d / f"{sl}_data.json").write_text(data_f.read_text())
+        for x in (data_f, OUT / f"{slug(nom)}{suf}.html", OUT / f"{slug(nom)}{suf}.csv"):
+            x.unlink(missing_ok=True)                        # tout vit dans outputs/draws/
+        if ev.get("final"):
+            done_f.write_text(ev.get("fetched", ""))
+    pl = data["players"]
+    alive = [i for i in range(len(pl)) if not any(i == x[1] for x in data["played"])]
+    fav = max(alive or range(len(pl)), key=lambda i: pl[i]["reach"][-1])
+    champ = alive[0] if len(alive) == 1 and data["meta"]["n_played"] else None
+    ends = max([r[6] for r in rows if r[6]] or [ev["d"]])
+    print(f"  {nom} ({tour.upper()}, {surface}, {size} places) : {len(res)} résultat(s) Matchstat · " + " · ".join(note))
+    return {"slug": sl, "circ": tour, "name": nom, "city": city, "cat": cat, "surface": surface, "size": size, "start": ev["d"],
+            "last": ends, "final": bool(ev.get("final")) and champ is not None, "n_played": data["meta"]["n_played"],
+            "fav": [pl[fav]["name"], pl[fav]["ioc"], round(pl[fav]["reach"][-1], 1)],
+            "champ": [pl[champ]["name"], pl[champ]["ioc"]] if champ is not None else None, "ms": eid,
+            "cc": ev.get("cc") or "", "updated": data["meta"]["maj_iso"]}
+
+
+def main():
+    today = date.today()
+    index = []
+    for tour in ("atp", "wta"):
+        f = DATA / f"draws_{tour}.json"
+        if not f.exists():
+            continue
+        for eid, ev in json.loads(f.read_text()).items():
+            last = max([r[6] for r in ev.get("rows") or [] if r[6]] or [ev["d"]])
+            if ev.get("final") and (today - date.fromisoformat(last)).days > VISIBLE_AFTER:
+                continue
+            try:
+                x = one(tour, eid, ev, today)
+            except Exception as e:                           # jamais bloquant
+                print(f"  {ev.get('name')} : erreur {e}"); x = None
+            if x:
+                index.append(x)
+    order = {"G": 0, "M": 1, "500": 2, "250": 3, "C": 4}
+    index.sort(key=lambda x: (x["final"], order.get(x["cat"], 5), x["start"], x["name"]))
+    (OUT / "draws_index.json").write_text(json.dumps(index, ensure_ascii=False))
+    print(f"Tableaux sur le site : {len(index)}" + (" — " + ", ".join(f"{x['name']} ({x['circ'].upper()})" for x in index) if index else ""))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as e:                                   # jamais bloquant : le reste du site se met à jour quand même
+        print("tableaux : erreur inattendue", e)

@@ -47,7 +47,8 @@ to turn that level into probabilities. Every number on the site is measured and 
 <div class="boxin" style="max-width:640px"><svg class="curve" width="100%" viewBox="0 0 620 230"></svg></div>
 
 <h2>3. The draw simulation</h2>
-<ul><li>Each match probability comes from the two players' ratings on the tournament's surface, adjusted for best-of-5 at Grand Slams.</li>
+<ul><li><b>Every draw, automatically:</b> each A_T_P and WTA draw (and the A_T_P Challengers) is picked up as soon as it is made, with seeds, qualifiers, wild cards and byes, then followed every night until the final. A qualifying spot not filled yet counts as a typical qualifier of that level of tournament.</li>
+<li>Each match probability comes from the two players' ratings on the tournament's surface, adjusted for best-of-5 at Grand Slams.</li>
 <li>The whole draw is played <b>50,000 times</b>. A player's chance to reach a round is the share of simulations where he gets there.</li>
 <li>Matches already played are locked in, and the odds are updated as soon as a new result reaches our source (checked every 30 minutes).</li>
 <li><b>What if?</b> Your picks are locked in too, and 20,000 draws are replayed instantly in your browser.</li></ul>
@@ -114,14 +115,16 @@ to turn that level into probabilities. Every number on the site is measured and 
 <b>What do "most underrated" and "most overrated" mean?</b>The "Gap" compares the Seeded ranking with the official ranking. Most underrated: among the Seeded top 50, the player whose official ranking is furthest below his level. Most overrated: among the official top 50, the one whose Seeded level is furthest below his official ranking. Inactive players (no match for 3 months, often injured) are left out: an injured player keeps a good official ranking for a while without playing. Click "Gap" in the ranking to sort everyone by it.
 <b>Can I compare an ATP rating with a WTA rating?</b>No: the two tours never play each other, so a rating only makes sense within its own tour. On the same raw scale, WTA ratings came out about 7 points lower than ATP ratings at the same rank (our data has no WTA 125 or ITF events, and the top of the WTA is tighter). Since v0.38, every WTA rating is shifted by +7 points so that the top of both rankings looks alike. It is a simple shift, so no probability changes because of it. (Since v0.39 and the calibration of WTA percentages, 10 points apart means about 67% on the WTA, 70% on the A_T_P.)
 <b>Why is there an “Indoor” surface?</b>Hard courts under a roof (Paris, Vienna, Basel, the ATP Finals…) play differently: no wind, no sun, often faster. Some players are much better there. The Indoor rating mixes the hard-court rating and a rating built only from indoor matches; it is used for the probabilities of indoor tournaments. Details in section 2.
+<b>When does a tournament's draw appear?</b>Usually the night after the draw is made (2 to 4 days before the first match), on the Draws page and from the Calendar (“Draw →”). Odds are then updated after every match. A draw stays on the Draws page for 10 days after the final; the predictions we published stay in the Archives forever.
 <b>How often is it updated?</b>A full refresh every night. On top of that, a robot checks ongoing tournaments every 30 minutes: as soon as a new result appears in our source, ratings, draws and pages are recalculated and republished (usually within the hour). The limit is our source: when it publishes a result late, Seeded is late too. In practice (measured in November 2026), our source adds results several times a day, usually within a few hours. If a tournament is in progress and no new result has arrived for more than 24 hours, a yellow warning appears in the bar at the top of the page.
 </div>
 
 <h2>10. Data &amp; credits</h2>
-<p>Match data: <b>TennisMyLife</b> (stats.tennismylife.org), used for non-commercial purposes. Official ATP and WTA rankings: <b>Matchstat Tennis API</b>, refreshed every night. Flags: <b>flag-icons</b> (MIT licence). Thanks to everyone who keeps tennis data open.</p>
+<p>Match data: <b>TennisMyLife</b> (stats.tennismylife.org), used for non-commercial purposes. Official A_T_P and WTA rankings, player cards, match dates and draws: <b>Matchstat Tennis API</b>, refreshed every night. Flags: <b>flag-icons</b> (MIT licence). Thanks to everyone who keeps tennis data open.</p>
 
 <h2>11. Version history</h2>
 <table class="ver">
+<tr><td>v0.40</td><td>Every draw on the site automatically (A_T_P, WTA and Challengers), as soon as it is made: list of draws on the Draws page, link from the Calendar, seeds and qualifiers shown</td></tr>
 <tr><td>v0.39</td><td>WTA percentages calibrated (they were a little too confident); ratings and favourites unchanged</td></tr>
 <tr><td>v0.38</td><td>WTA ratings shifted by +7 points (same scale meaning; no probability changes)</td></tr>
 <tr><td>v0.37</td><td>Model: on grass, the A_T_P surface rating borrows 30% from the hard-court rating (clay-court tweaks tested and rejected)</td></tr>
@@ -195,7 +198,8 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 <div class="boxin" style="max-width:640px"><svg class="curve" width="100%" viewBox="0 0 620 230"></svg></div>
 
 <h2>3. La simulation des tableaux</h2>
-<ul><li>La probabilité de chaque match vient des notes des deux joueurs sur la surface du tournoi, ajustée pour les matchs en 3 sets gagnants des Grands Chelems.</li>
+<ul><li><b>Tous les tableaux, automatiquement :</b> chaque tableau A_T_P et WTA (et les Challengers A_T_P) est relevé dès le tirage, avec les têtes de série, les qualifiés, les invités (wild cards) et les exemptions, puis suivi chaque nuit jusqu'à la finale. Une place de qualifié pas encore connue compte comme un qualifié typique de ce niveau de tournoi.</li>
+<li>La probabilité de chaque match vient des notes des deux joueurs sur la surface du tournoi, ajustée pour les matchs en 3 sets gagnants des Grands Chelems.</li>
 <li>Le tableau entier est joué <b>50 000 fois</b>. Les chances d'un joueur d'atteindre un tour = la part des simulations où il y arrive.</li>
 <li>Les matchs déjà joués sont figés, et les probabilités sont mises à jour dès qu'un nouveau résultat arrive dans notre source (vérifié toutes les 30 minutes).</li>
 <li><b>Et si ?</b> Tes choix sont figés eux aussi, et 20 000 tableaux sont rejoués instantanément dans ton navigateur.</li></ul>
@@ -262,14 +266,16 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 <b>Que veulent dire « le plus sous-coté » et « le plus sur-coté » ?</b>L'« Écart » compare le classement Seeded au classement officiel. Le plus sous-coté : parmi le top 50 Seeded, le joueur dont le classement officiel est le plus en dessous de son niveau. Le plus sur-coté : parmi le top 50 officiel, celui dont le niveau Seeded est le plus en dessous de son classement. Les joueurs inactifs (pas de match depuis 3 mois, souvent blessés) sont écartés : un blessé garde un bon classement officiel un moment sans jouer. Clique sur « Écart » dans le classement pour trier tout le monde.
 <b>Peut-on comparer une note ATP et une note WTA ?</b>Non : les deux circuits ne jouent jamais l'un contre l'autre, donc une note n'a de sens que dans son circuit. Sur la même échelle brute, les notes WTA sortaient environ 7 points plus bas que les notes ATP au même rang (nos données n'ont ni WTA 125 ni ITF, et le haut de la WTA est plus serré). Depuis la v0.38, toutes les notes WTA sont décalées de +7 points pour que le haut des deux classements se ressemble. C'est un simple décalage, donc il ne change aucune probabilité. (Depuis la v0.39 et la calibration des pourcentages WTA, 10 points d'écart valent environ 67 % sur la WTA, 70 % sur l'A_T_P.)
 <b>Pourquoi une surface « Indoor » ?</b>Le dur en salle (Paris, Vienne, Bâle, les ATP Finals…) se joue différemment : pas de vent, pas de soleil, souvent plus rapide. Certains joueurs y sont bien meilleurs. La note Indoor mélange la note sur dur et une note calculée sur les seuls matchs en salle ; elle sert aux probabilités des tournois en salle. Détails en partie 2.
+<b>Quand le tableau d'un tournoi apparaît-il ?</b>En général la nuit qui suit le tirage (2 à 4 jours avant le premier match), sur la page Tableaux et depuis le Calendrier (« Tableau → »). Les chances sont ensuite mises à jour après chaque match. Un tableau reste sur la page Tableaux 10 jours après la finale ; les prédictions publiées restent pour toujours dans les Archives.
 <b>À quelle fréquence c'est mis à jour ?</b>Une mise à jour complète chaque nuit. En plus, un robot vérifie les tournois en cours toutes les 30 minutes : dès qu'un nouveau résultat apparaît dans notre source, les notes, les tableaux et les pages sont recalculés et republiés (en général dans l'heure). La limite, c'est notre source : quand elle publie un résultat en retard, Seeded l'est aussi. En pratique (mesuré en novembre 2026), notre source ajoute des résultats plusieurs fois par jour, en général dans les quelques heures. Si un tournoi est en cours et qu'aucun nouveau résultat n'est arrivé depuis plus de 24 h, un avertissement jaune s'affiche dans la barre en haut de la page.
 </div>
 
 <h2>10. Données et crédits</h2>
-<p>Données des matchs : <b>TennisMyLife</b> (stats.tennismylife.org), utilisées à des fins non commerciales. Classements officiels ATP et WTA : <b>Matchstat Tennis API</b>, relevés chaque nuit. Drapeaux : <b>flag-icons</b> (licence MIT). Merci à tous ceux qui gardent les données du tennis ouvertes.</p>
+<p>Données des matchs : <b>TennisMyLife</b> (stats.tennismylife.org), utilisées à des fins non commerciales. Classements officiels A_T_P et WTA, fiches des joueurs, dates des matchs et tableaux : <b>Matchstat Tennis API</b>, relevés chaque nuit. Drapeaux : <b>flag-icons</b> (licence MIT). Merci à tous ceux qui gardent les données du tennis ouvertes.</p>
 
 <h2>11. Historique des versions</h2>
 <table class="ver">
+<tr><td>v0.40</td><td>Tous les tableaux sur le site automatiquement (A_T_P, WTA et Challengers), dès le tirage : liste des tableaux sur la page Tableaux, lien depuis le Calendrier, têtes de série et qualifiés affichés</td></tr>
 <tr><td>v0.39</td><td>Pourcentages WTA calibrés (ils étaient un peu trop sûrs d'eux) ; notes et favoris inchangés</td></tr>
 <tr><td>v0.38</td><td>Notes WTA décalées de +7 points (même sens de l'échelle ; aucune probabilité ne change)</td></tr>
 <tr><td>v0.37</td><td>Modèle : sur gazon, la note surface A_T_P emprunte 30 % à la note sur dur (réglages terre battue testés et rejetés)</td></tr>
