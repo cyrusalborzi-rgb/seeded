@@ -133,6 +133,66 @@ def profiles(today, now):
         print("fiches en erreur (réessayées plus tard) :", ", ".join(errs))
 
 
+# ---- point 10 (300 joueuses WTA, « go » de Cyrus le 2/12) : résultats WTA 125 + ITF W100/W75 des 12 derniers mois.
+# COLLECTE SEULEMENT : rien n'est utilisé par le modèle ni affiché tant que les tests ne sont pas faits et validés.
+# Fichier data/ms_wta_extra.json : cache privé du robot, JAMAIS commité.
+EXTRA_MAX = 30          # tournois relevés au plus par passage (priorité de Cyrus : avant les fiches et les dates)
+EXTRA_DAYS = (10, 370)  # tournois commencés il y a 10 à 370 jours (finis) ; les tournois en cours viendront avec l'intégration
+EXTRA_ITF = ("W100", "W75")
+
+
+def _extra_keep(e):
+    tier, name = str(e.get("tier") or ""), str(e.get("name") or "")
+    return tier == "WTA 125" or ("ITF" in tier and name.split(" ")[0] in EXTRA_ITF)
+
+
+def wta_extra(today, now):
+    f = DATA / "ms_wta_extra.json"
+    st = json.loads(f.read_text()) if f.exists() else {}
+    cal, res = st.setdefault("cal", {}), st.setdefault("res", {})
+    for y in (today.year - 1, today.year):
+        c = cal.get(str(y))
+        if (not c or (y == today.year and (today - date.fromisoformat(c["fetched"][:10])).days >= 7)) and can_call():
+            try:
+                body = get(f"/tennis/v2/wta/tournament/calendar/{y}")
+                cal[str(y)] = {"fetched": now, "events": [{"id": e["id"], "name": e.get("name"), "d": str(e.get("date", ""))[:10],
+                               "tier": e.get("tier"), "court": (e.get("court") or {}).get("name"), "cc": (e.get("country") or {}).get("acronym")}
+                               for e in body.get("data", []) if _extra_keep(e) and e.get("id") and e.get("date")]}
+                print(f"WTA 125/ITF : calendrier {y} → {len(cal[str(y)]['events'])} tournois (WTA 125, W100, W75)")
+            except (urllib.error.URLError, ValueError, KeyError, TimeoutError) as e:
+                print(f"WTA 125/ITF : calendrier {y} en échec ({e})")
+    todo = []
+    for y in (today.year, today.year - 1):
+        for e in (cal.get(str(y)) or {}).get("events", []):
+            age = (today - date.fromisoformat(e["d"])).days
+            if EXTRA_DAYS[0] <= age <= EXTRA_DAYS[1] and str(e["id"]) not in res:
+                todo.append(e)
+    todo.sort(key=lambda e: e["d"], reverse=True)       # du plus récent au plus ancien
+    got = 0
+    for e in todo:
+        if got >= EXTRA_MAX or not can_call():
+            break
+        try:
+            body = get(f"/tennis/v2/wta/tournament/results/{e['id']}")
+        except (urllib.error.URLError, ValueError, TimeoutError) as ex:
+            print(f"WTA 125/ITF : {e['name']} en échec ({ex})"); continue
+        rows = []
+        data = body.get("data") or {}
+        for q, key in ((0, "singles"), (1, "qualifying")):
+            for x in data.get(key) or []:
+                p1, p2 = x.get("player1") or {}, x.get("player2") or {}
+                if not x.get("result") or not p1.get("name") or not p2.get("name"):
+                    continue
+                w, l = (p1, p2) if x.get("match_winner") in (None, x.get("player1Id")) else (p2, p1)
+                rows.append([str(x.get("date") or "")[:10], x.get("roundId"), w["name"], l["name"], w.get("countryAcr"), l.get("countryAcr"),
+                             x.get("result"), x.get("result_type"), x.get("best_of"), q, w.get("id"), l.get("id")])
+        res[str(e["id"])] = {"name": e["name"], "d": e["d"], "tier": e["tier"], "court": e.get("court"), "cc": e.get("cc"), "fetched": now, "m": rows}
+        got += 1
+    f.write_text(json.dumps(st, ensure_ascii=False))
+    n = sum(len(v["m"]) for v in res.values())
+    print(f"WTA 125/ITF : {got} tournoi(s) relevé(s) cette nuit · en cache {len(res)} tournois, {n} matchs · reste à relever : {max(0, len(todo) - got)}")
+
+
 DRAW_BEFORE = 6         # point 17 : on cherche le tableau dès 6 jours avant la date du tournoi (tirage ~2-4 jours avant)
 DRAW_AFTER = 16         # … et on le suit jusqu'à 16 jours après (Grand Chelem : 2 semaines + 1 jour)
 DRAW_MAX = 16           # tableaux relevés au plus par passage (le reste du quota va aux fiches puis aux dates)
@@ -272,6 +332,10 @@ def main():
                     todo.append((0 if age < LIVE_DAYS else (1 if tour == "wta" else 2), -d0.toordinal(), tour, e))
     todo.sort(key=lambda x: (x[0], x[1]))
     covered = draws(today, now, {tour: states[tour].get("cal", {}) for tour in states})   # point 17 : tableaux d'abord (calendrier à jour)
+    try:
+        wta_extra(today, now)                    # point 10 : WTA 125 + W100/W75 (priorité de Cyrus avant fiches et dates)
+    except Exception as ex:                      # jamais bloquant
+        print("WTA 125/ITF : erreur inattendue", ex)
     profiles(today, now)
     got = {"atp": 0, "wta": 0}
     saved = 0

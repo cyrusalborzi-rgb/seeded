@@ -11,7 +11,7 @@ def main():
         blob = r.read()
     print(f"  {len(blob) / 1e6:.1f} Mo reçus")
     # fichiers Matchstat (classement, dates des matchs, quota) : gardés d'un passage à l'autre (sinon tout serait relevé à nouveau)
-    keep = {p.name: p.read_bytes() for pat in ("rankings_*.json", "match_dates_*.json", "ms_profiles_*.json", "draws_*.json", "odds_pin*.json", "matchstat_quota.json")
+    keep = {p.name: p.read_bytes() for pat in ("rankings_*.json", "match_dates_*.json", "ms_profiles_*.json", "draws_*.json", "ms_wta_extra.json", "odds_pin*.json", "matchstat_quota.json")
             for p in (DATA.glob(pat) if DATA.exists() else [])}
     if DATA.exists():
         shutil.rmtree(DATA)
