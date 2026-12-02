@@ -52,6 +52,12 @@ for path in sys.argv[1:] or ["/tennis/v2/atp/ranking/singles", "/tennis/v2/wta/r
         for (tr, rk), n in sorted(c.items(), key=lambda x: -x[1]):
             ex = [r for r in rows if str(r.get("tier")) == tr and r.get("rankId") == rk][:3]
             print(f"tier={tr!r} rankId={rk} : {n} tournois · ex. " + " | ".join(f"{r.get('id')} {r.get('name')} {str(r.get('date'))[:10]}" for r in ex))
+        import re as _re
+        pre = Counter((_re.match(r"(W\d+)", str(r.get("name"))) or [None, "?"])[1] for r in rows if "ITF" in str(r.get("tier")))
+        if pre:
+            print("ITF par montant :", dict(sorted(pre.items())))
+        fin = [r for r in rows if str(r.get("tier")) == "WTA 125" and str(r.get("date"))[:10] < "2026-10-01"]
+        print("WTA 125 finis (ex.) :", " | ".join(f"{r.get('id')} {r.get('name')} {str(r.get('date'))[:10]}" for r in fin[:6]))
     if "/results/" in path and rows:                     # point 11 : contenu d'un tournoi (tours, pays, stats ?)
         print("clés d'une ligne :", sorted(rows[0].keys()) if isinstance(rows[0], dict) else type(rows[0]).__name__)
     if "/draws" in path and isinstance(body, dict):      # point 17 : résumé du tableau
