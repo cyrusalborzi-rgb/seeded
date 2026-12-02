@@ -159,8 +159,10 @@ def draws(today, now, cals):
         for y in (today.year - 1, today.year, today.year + 1):
             for e in (cal.get(str(y)) or {}).get("events", []):
                 tier = str(e.get("tier") or "").lower()
-                if "finals" in tier or "cup" in tier or "olymp" in tier:   # poules ou par équipes : pas un tableau à élimination
-                    continue
+                nm = str(e.get("name") or "").lower()
+                if ("finals" in tier or "cup" in tier or "olymp" in tier
+                        or "davis cup" in nm or "billie jean" in nm or "united cup" in nm):   # poules ou par équipes : pas un tableau
+                    continue          # (2/12 : les rencontres de Coupe Davis passaient par le nom, 7 appels perdus par nuit)
                 dd = (today - date.fromisoformat(e["d"])).days
                 if dd < -DRAW_BEFORE or dd > DRAW_AFTER:
                     continue
