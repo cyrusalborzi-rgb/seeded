@@ -165,7 +165,7 @@ def wta_extra(today, now):
     for y in (today.year, today.year - 1):
         for e in (cal.get(str(y)) or {}).get("events", []):
             age = (today - date.fromisoformat(e["d"])).days
-            if EXTRA_DAYS[0] <= age <= EXTRA_DAYS[1] and str(e["id"]) not in res:
+            if EXTRA_DAYS[0] <= age <= EXTRA_DAYS[1] and str(e["id"]) not in res and all(t["id"] != e["id"] for t in todo):
                 todo.append(e)
     todo.sort(key=lambda e: e["d"], reverse=True)       # du plus récent au plus ancien
     got = 0
