@@ -46,6 +46,14 @@ for path in sys.argv[1:] or ["/tennis/v2/atp/ranking/singles", "/tennis/v2/wta/r
         print(f"lignes contenant « {g} » :", len(hit))
         for r in hit[:15]:
             print(json.dumps(r, ensure_ascii=False)[:400])
+    if "/calendar/" in path and rows:                    # point 11 : combien de tournois par catégorie (tier / rankId)
+        from collections import Counter
+        c = Counter((str(r.get("tier")), r.get("rankId")) for r in rows if isinstance(r, dict))
+        for (tr, rk), n in sorted(c.items(), key=lambda x: -x[1]):
+            ex = [r for r in rows if str(r.get("tier")) == tr and r.get("rankId") == rk][:3]
+            print(f"tier={tr!r} rankId={rk} : {n} tournois · ex. " + " | ".join(f"{r.get('id')} {r.get('name')} {str(r.get('date'))[:10]}" for r in ex))
+    if "/results/" in path and rows:                     # point 11 : contenu d'un tournoi (tours, pays, stats ?)
+        print("clés d'une ligne :", sorted(rows[0].keys()) if isinstance(rows[0], dict) else type(rows[0]).__name__)
     if "/draws" in path and isinstance(body, dict):      # point 17 : résumé du tableau
         d = body.get("data", body)
         groups = d if isinstance(d, dict) else {"?": d}
