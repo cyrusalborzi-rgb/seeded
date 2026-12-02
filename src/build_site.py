@@ -28,7 +28,7 @@ def load_circuit(circ):
 # Thème WTA « Framboise » (choix de Cyrus, 20/11) : chaque couleur du thème ATP a sa jumelle rose
 WTA_THEME = {"#1d3557": "#8a1c4a", "#1d4f91": "#b0285f", "#eef2f7": "#fbeef3", "#d9e4f1": "#f6d6e3", "#9fb3cc": "#d9a3b9",
              "#9fd36b": "#f7a8c8", "#2c4a73": "#a8325f", "#dfe7f2": "#f7dce7", "#6f86a3": "#c993ab", "#d5dde8": "#efd0dc",
-             "#c5ef93": "#fbd0e2", "#7fb34b": "#d9799f"}
+             "#c5ef93": "#fbd0e2", "#7fb34b": "#d9799f", "#7a8ea8": "#c993ab", "#c9d3df": "#efd0dc"}
 
 HTML = r"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
@@ -67,6 +67,20 @@ h1{font-size:19px;margin:10px 0 2px} h2{font-size:14px;margin:0;padding:5px 8px;
 .meta{color:#666;font-size:12px;margin-bottom:8px}
 .grid{display:grid;grid-template-columns:1fr 300px;gap:14px}
 .box{margin-bottom:14px} .boxin{border:1px solid #ccc;padding:8px}
+.um-box{border:1px solid #ccc;margin:0 0 14px;background:#fff;max-width:900px}
+.um-g{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#eef2f7;border-bottom:1px solid #ccc;padding:7px 10px;font-size:14px}
+.um-g b{color:#1d3557} .um-gm{color:#666;font-size:12px} .um-gl{margin-left:auto;font-size:12.5px}
+.um{display:grid;grid-template-columns:44px minmax(0,1fr) 46px 110px 46px minmax(0,1fr);column-gap:8px;align-items:center;padding:7px 10px;border-top:1px solid #eee;font-size:13.5px}
+.um:nth-child(2){border-top:0} .um:nth-child(odd){background:#fafbfc}
+.um-rd{font-size:11.5px;color:#777} .um-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right} .um-nb{text-align:left}
+.um-nm.fav,.um-pa.fav,.um-pb.fav{font-weight:bold} .um-pa{text-align:right} .um-pb{text-align:left} .um-pa,.um-pb{white-space:nowrap;color:#444} .um-pa.fav,.um-pb.fav{color:#1d3557}
+.um-b{display:flex;height:6px;border-radius:3px;overflow:hidden;background:#c9d3df} .um-b div{background:#1d3557}
+.um-x{grid-column:2/-1;font-size:11.5px;color:#666;text-align:center;margin-top:2px} .um-x a{white-space:nowrap}
+@media(max-width:760px){
+ .um{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"rd rd" "a pa" "b pb" "bar bar" "x x";row-gap:2px;padding:8px 10px}
+ .um-rd{grid-area:rd} .um-nm{grid-area:a;text-align:left} .um-nb{grid-area:b} .um-pa{grid-area:pa;text-align:right} .um-pb{grid-area:pb;text-align:right}
+ .um-b{grid-area:bar;margin-top:3px} .um-x{grid-area:x;text-align:left}
+}
 .note{background:#f4f4f4;border:1px solid #ddd;padding:6px 8px;margin:8px 0;font-size:12px;line-height:1.5}
 table{border-collapse:collapse;width:100%}
 th{background:#f0f0f0;border:1px solid #ccc;padding:4px 5px;white-space:nowrap;font-size:12px}
@@ -97,7 +111,7 @@ table.fiche{width:100%} table.fiche td{border:0;padding:3px 6px 3px 0;vertical-a
 .na-teams select{width:100%;margin:2px 0;font-size:12px} .na-tie{border-top:1px solid #eee;padding:6px 0} .na-tie:first-child{border-top:0}
 .na-nx{cursor:pointer} .na-nx:hover{background:#f6f9fc} .na-nx.off{cursor:default} .na-nx.off:hover{background:none}
 .na-nxr{display:flex;justify-content:space-between;gap:8px;align-items:baseline} .na-nxr .p{font-size:12px;color:#555;white-space:nowrap}
-.na-nxb{display:flex;height:6px;border-radius:3px;overflow:hidden;background:#7a8ea8;margin-top:4px} .na-nxb div{background:#1d3557}
+.na-nxb{display:flex;height:6px;border-radius:3px;overflow:hidden;background:#c9d3df;margin-top:4px} .na-nxb div{background:#1d3557}
 .na-nxx{font-size:12.5px;margin:3px 0} .na-r2h{font-weight:bold;font-size:13.5px;margin:4px 0 2px;color:#1d3557} .na-r2{font-size:12.5px;padding:4px 0}
 .pbar{display:flex;height:34px;border:1px solid #999;margin:10px 0;font-weight:bold;color:#fff}
 .pbar div{display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
@@ -204,7 +218,7 @@ __TCSS__
 <div class="top"><div class="topin">
   <a class="logo" href="#home" data-i-title="nav_home">__LOGO__<span>SEED<i>ED</i></span></a>
   <span class="nav">
-    <a href="#tournament" data-i="nav_draws"></a><a href="#calendar" data-i="nav_cal"></a><a href="#rating" data-i="nav_rating"></a>
+    <a href="#tournament" data-i="nav_draws"></a><a href="#matches" data-i="nav_matches"></a><a href="#calendar" data-i="nav_cal"></a><a href="#rating" data-i="nav_rating"></a>
     <a href="#player" data-i="nav_players"></a><a href="#predictor" data-i="nav_predictor"></a><a href="#contest" data-i="nav_contest"></a><a href="#record" data-i="nav_record"></a><a href="#archives" data-i="nav_arch"></a><a href="#method" data-i="nav_method"></a>
   </span>
   <span class="sp"></span>
@@ -241,6 +255,12 @@ __TCSS__
     <div class="box"><h2>Seeded+</h2><div class="boxin" style="line-height:1.6" data-i="plus_txt"></div></div>
     <div class="box"><h2 data-i="nav_predictor"></h2><div class="boxin" data-i="pred_teaser"></div></div>
   </div></div>
+</div>
+
+<!-- ================= MATCHS À VENIR (point 9) ================= -->
+<div class="page" id="p-matches">
+  <h1 data-i="um_t"></h1><div class="meta" id="um-meta"></div>
+  <div id="um-f" style="margin:6px 0"></div><div id="um-list"></div>
 </div>
 
 <!-- ================= RATING ================= -->
@@ -436,7 +456,7 @@ const $ = s => document.querySelector(s);
 // ------------------------------------------------------------ traductions
 const T = {
  en: {
-  nav_home: 'Home', nav_draws: 'Draws', nav_rating: 'Seeded Rating', nav_players: 'Players', nav_predictor: 'Predictor', nav_record: 'Track record', nav_method: 'Methodology',
+  nav_home: 'Home', nav_draws: 'Draws', nav_matches: 'Matches', nav_rating: 'Seeded Rating', nav_players: 'Players', nav_predictor: 'Predictor', nav_record: 'Track record', nav_method: 'Methodology',
   sub: () => (D.live.length ? `<b>Live:</b> ${D.live.map(dLive).join(', ')} · ` : '') + (D.next ? `<b>Next:</b> ${D.next.en.replace(/^([^—]+?)(\s*—|$)/, '<a class="ql" href="#calendar">$1</a>$2')} · ` : '') + 'Data through',
   upd_at: w => `site updated ${w}`,
   lag: (h, w) => `⚠ No new result from our data source for ${h} h (last one received ${w}): the latest matches may be missing. <a href="#method/9">Why?</a>`,
@@ -496,7 +516,12 @@ const T = {
   cal_none: 'The 2027 calendar is coming very soon.',
   cal_chNote: (upto, v) => `The ATP releases the 2027 Challenger calendar in several parts: tournaments up to the week of ${upto} so far${v ? ' (ATP version of ' + v + ')' : ''}. More will be added as they are announced. No favourites are shown for Challengers: the top players never play them.`,
   cal_sum_ch: n => `<b>${n}</b> Challengers announced so far for 2027.`,
-  surf2: c => ({H: 'Hard', IH: 'Indoor', CL: 'Clay', G: 'Grass'})[c], cal_more: 'Full calendar →', home_next_t: 'Next tournaments',
+  surf2: c => ({H: 'Hard', IH: 'Indoor', CL: 'Clay', G: 'Grass'})[c], cal_more: 'Full calendar →',
+  um_t: 'Upcoming matches', um_meta: 'Every match whose two players are known, in the draws we follow (main tour and Challengers), with the Seeded chance of each player. The bookmakers\' figure is shown when we have it, for information. Days and times are not known yet for the Challengers. Updated with every new result we receive (usually a few hours after the match).',
+  um_none: 'No upcoming match in our draws right now. They appear as soon as a draw is made (the 2027 season starts in the last days of December).',
+  um_all: 'All', um_main: 'Main tour', um_ch: 'Challengers', um_q: 'Qualifier', um_tbd: 'day to be confirmed', um_mkt: p => `bookmakers ${p}`,
+  um_full: 'Full analysis →', um_draw: 'Draw →', um_pick: 'Make a pick →', um_n: n => `${n} match${n > 1 ? 'es' : ''}`,
+  hm_t: 'Upcoming matches', hm_more: 'All upcoming matches →', home_next_t: 'Next tournaments',
   cal_sum_next: (n, b, nx) => `<b>${n}</b> tournaments, including <b>${b}</b> Grand Slams &amp; Masters 1000.` + (nx ? `<br>Next: <b>${nx}</b>.` : '') + '<br>Seeded title odds are published as soon as each draw is out.',
   cal_sum_past: (n, f, t3) => `<b>${n}</b> tournaments completed.<br>Our pre-tournament favourite won <b>${f}</b> of them; the champion was in our top 3 in <b>${t3}</b>.<br><span class="meta">A 250 or 500 favourite usually has only a 20–35% title chance: a few wins out of many is expected.</span>`,
   wrk: (k, n) => k == null ? '–' : k === 1 ? '<b class="up">favourite</b>' : `#${k} / ${n}`, live_t: 'in progress',
@@ -608,7 +633,7 @@ const T = {
   arc_live: 'In progress', arc_leg: 'Seeded = the chances of our favourite (in bold). ✓ = our favourite won, ✗ = it lost.', af_all: 'All', af_pend: 'Waiting', af_done: 'Finished', arc_more: n => `Show ${n} more`, arc_none_t: 'No tournament archived yet.',
  },
  fr: {
-  nav_home: 'Accueil', nav_draws: 'Tableaux', nav_rating: 'Seeded Rating', nav_players: 'Joueurs', nav_predictor: 'Comparateur', nav_record: 'Bilan', nav_method: 'Méthodologie',
+  nav_home: 'Accueil', nav_draws: 'Tableaux', nav_matches: 'Matchs', nav_rating: 'Seeded Rating', nav_players: 'Joueurs', nav_predictor: 'Comparateur', nav_record: 'Bilan', nav_method: 'Méthodologie',
   sub: () => (D.live.length ? `<b>En cours :</b> ${D.live.map(dLive).join(', ')} · ` : '') + (D.next ? `<b>À venir :</b> ${D.next.fr.replace(/^([^—]+?)(\s*—|$)/, '<a class="ql" href="#calendar">$1</a>$2')} · ` : '') + 'Données au',
   upd_at: w => `site mis à jour le ${w}`,
   lag: (h, w) => `⚠ Aucun nouveau résultat reçu de notre source depuis ${h} h (dernier reçu le ${w}) : les derniers matchs peuvent manquer. <a href="#method/9">Pourquoi ?</a>`,
@@ -668,7 +693,12 @@ const T = {
   cal_none: 'Le calendrier 2027 arrive très bientôt.',
   cal_chNote: (upto, v) => `L'ATP publie le calendrier Challenger 2027 en plusieurs fois : pour l'instant, les tournois jusqu'à la semaine du ${upto}${v ? ' (version ATP du ' + v + ')' : ''}. La suite sera ajoutée au fur et à mesure. Pas de favoris pour les Challengers : les meilleurs joueurs n'y jouent pas.`,
   cal_sum_ch: n => `<b>${n}</b> Challengers annoncés pour l'instant en 2027.`,
-  surf2: c => ({H: 'Dur', IH: 'Indoor', CL: 'Terre battue', G: 'Gazon'})[c], cal_more: 'Tout le calendrier →', home_next_t: 'Prochains tournois',
+  surf2: c => ({H: 'Dur', IH: 'Indoor', CL: 'Terre battue', G: 'Gazon'})[c], cal_more: 'Tout le calendrier →',
+  um_t: 'Matchs à venir', um_meta: 'Tous les matchs dont les deux joueurs sont connus, dans les tableaux que nous suivons (circuit principal et Challengers), avec les chances Seeded de chacun. Le chiffre des bookmakers est affiché quand on l\'a, pour info. Jours et heures pas encore connus pour les Challengers. Mis à jour à chaque nouveau résultat reçu (en général quelques heures après le match).',
+  um_none: 'Aucun match à venir dans nos tableaux pour l\'instant. Ils apparaissent dès qu\'un tableau est tiré (la saison 2027 démarre dans les derniers jours de décembre).',
+  um_all: 'Tous', um_main: 'Circuit principal', um_ch: 'Challengers', um_q: 'Qualifié', um_tbd: 'jour à confirmer', um_mkt: p => `bookmakers ${p}`,
+  um_full: 'Analyse complète →', um_draw: 'Tableau →', um_pick: 'Pronostiquer →', um_n: n => `${n} match${n > 1 ? 's' : ''}`,
+  hm_t: 'Matchs à venir', hm_more: 'Tous les matchs à venir →', home_next_t: 'Prochains tournois',
   cal_sum_next: (n, b, nx) => `<b>${n}</b> tournois, dont <b>${b}</b> Grands Chelems et Masters 1000.` + (nx ? `<br>Prochain : <b>${nx}</b>.` : '') + '<br>Les chances de titre Seeded sont publiées dès la sortie de chaque tableau.',
   cal_sum_past: (n, f, t3) => `<b>${n}</b> tournois terminés.<br>Notre favori d\'avant-tournoi en a gagné <b>${f}</b> ; le vainqueur était dans notre top 3 pour <b>${t3}</b> d\'entre eux.<br><span class="meta">Le favori d\'un 250 ou d\'un 500 n\'a souvent que 20 à 35 % de chances de titre : quelques victoires sur beaucoup de tournois, c\'est normal.</span>`,
   wrk: (k, n) => k == null ? '–' : k === 1 ? '<b class="up">favori</b>' : `n°${k} / ${n}`, live_t: 'en cours',
@@ -818,6 +848,7 @@ const MONTHS_FR = {Jan: 'janv.', Feb: 'févr.', Mar: 'mars', Apr: 'avr.', May: '
                    Sep: 'sept.', Oct: 'oct.', Nov: 'nov.', Dec: 'déc.', Now: 'Auj.'};
 const dt = s => L === 'fr' ? s.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Now)\b/g, m => MONTHS_FR[m]) : s;
 const num = s => L === 'fr' ? String(s).replace(/(\d)\.(\d)/g, '$1,$2') : String(s);
+const favBar = p => `<div style="width:${100 * Math.max(p, 1 - p)}%${p < .5 ? ';margin-left:auto' : ''}"></div>`;   // barre : le foncé = toujours le favori, de son côté
 const fmt = (v, d = 1) => v == null ? '' : num(Number(v).toFixed(d));
 const pct = (v, d = 1) => v == null ? '' : fmt(v, d) + (L === 'fr' ? ' %' : '%');
 const gapCell = g => g == null ? '<td class="n z">–</td>' : Math.abs(g) < 3 ? '<td class="n z">=</td>' :
@@ -1182,13 +1213,14 @@ function renderNations() {
   const ps = rub.map(x => x === 'D' ? naP(dA, dB) : naP(v(x[0]), v(x[1])));
   const pt = naAtLeastK(ps, fin ? 2 : 3), na = ctryName(naSel.a), nb = ctryName(naSel.b);
   $('#na-ba').style.width = (100 * pt) + '%'; $('#na-bb').style.width = (100 * (1 - pt)) + '%';
+  $('#na-ba').style.background = pt >= .5 ? '#1d3557' : '#7a8ea8'; $('#na-bb').style.background = pt >= .5 ? '#7a8ea8' : '#1d3557';
   $('#na-ba').textContent = `${na} ${pct(100 * pt, 0)}`; $('#na-bb').textContent = `${pct(100 * (1 - pt), 0)} ${nb}`;
   // chaque match : les % des deux côtés, le favori en gras, et une petite barre
   const side = (html, p, right) => { const f = p > 0.5; return right
     ? `<td class="n${f ? ' b' : ''}" style="${f ? '' : 'color:#888'}">${pct(100 * p, 0)}</td><td${f ? ' style="font-weight:bold"' : ''}>${html}</td>`
     : `<td${f ? ' style="font-weight:bold"' : ''}>${html}</td><td class="n${f ? ' b' : ''}" style="${f ? '' : 'color:#888'}">${pct(100 * p, 0)}</td>`; };
   const mob = window.innerWidth < 760, sn = i => mob ? R[i].name.split(' ').slice(1).join(' ') || R[i].name : R[i].name;   // téléphone : noms de famille
-  const mini = p => mob ? '' : `<td style="width:70px;padding:0 4px"><div style="display:flex;height:8px;border-radius:4px;overflow:hidden;background:#7a8ea8"><div style="width:${100 * p}%;background:#1d3557"></div></div></td>`;
+  const mini = p => mob ? '' : `<td style="width:70px;padding:0 4px"><div style="display:flex;height:8px;border-radius:4px;overflow:hidden;background:#c9d3df">${favBar(p).replace('"></div>', ';background:#1d3557"></div>')}</div></td>`;
   $('#na-rub').innerHTML = `<tr><th>${t('na_rub_t')}</th><th colspan="2">${flagH(naSel.a)}${na}</th>${mob ? '' : '<th></th>'}<th colspan="2">${flagH(naSel.b)}${nb}</th></tr>` + rub.map((x, k) => {
     const pa = ps[k], la = x === 'D' ? `${sn(A[2])} / ${sn(A[3])}` : plink(x[0], sn(x[0])), lb = x === 'D' ? `${sn(B[2])} / ${sn(B[3])}` : plink(x[1], sn(x[1]));
     return `<tr><td>${x === 'D' ? t('na_dbl_lbl') : k + 1}</td>${side(la, pa, false)}${mini(pa)}${side(lb, 1 - pa, true)}</tr>`; }).join('');
@@ -1209,7 +1241,7 @@ function renderNations() {
       if (r) return `<div class="na-tie na-nx off"><div class="na-nxr"><span>${r.win === a ? '<b>' : ''}${flagH(a)}${ctryName(a)}${r.win === a ? '</b>' : ''} – ${r.win === b ? '<b>' : ''}${flagH(b)}${ctryName(b)}${r.win === b ? '</b>' : ''}</span><span class="p"><b>${r.s}</b></span></div></div>`;
       const p = tieP(a, b), fa = p != null && p >= .5;
       return `<div class="na-tie na-nx${p == null ? ' off' : ''}" data-ta="${a}" data-tb="${b}"><div class="na-nxr"><span>${fa ? '<b>' : ''}${flagH(a)}${ctryName(a)}${fa ? '</b>' : ''} – ${p != null && !fa ? '<b>' : ''}${flagH(b)}${ctryName(b)}${p != null && !fa ? '</b>' : ''}</span>
-        <span class="p">${p == null ? t('na_next_na') : `${pp(p)} – ${pp(1 - p)}`}</span></div>${p == null ? '' : `<div class="na-nxb"><div style="width:${100 * p}%"></div></div>`}</div>`; }).join('');
+        <span class="p">${p == null ? t('na_next_na') : `${pp(p)} – ${pp(1 - p)}`}</span></div>${p == null ? '' : `<div class="na-nxb">${favBar(p)}</div>`}</div>`; }).join('');
     $('#na-next-x').innerHTML = (TN.r2 ? `<div class="na-r2h">${t('na_r2_t', TN.r2d[+(L === 'fr')])}</div><div class="meta" style="margin:0 0 4px">${t('na_r2_m', ctryName(TN.bye))}</div>` +
       TN.r2.map(([u, v]) => `<div class="na-tie na-r2">${side(u)} <span class="meta" style="margin:0">–</span> ${side(v)}</div>`).join('') : '') + `<div class="na-nxx" style="margin-top:8px">${flagH(TN.wc)}${t('na_next_wc', '<b>' + ctryName(TN.wc) + '</b>')}</div>`;
     document.querySelectorAll('.na-nx:not(.off)').forEach(el => el.onclick = () => {
@@ -1405,6 +1437,7 @@ function renderPredictor() {
   let p = 1 / (1 + Math.pow(10, -(((a[sf] - b[sf]) * 15 + rdiff) * PS) / 400));   // note /100 -> échelle Elo, + rythme
   if ($('#pbo').value === '5') p = bo5(p);
   $('#ba').style.width = (100 * p) + '%'; $('#bb').style.width = (100 * (1 - p)) + '%';
+  $('#ba').style.background = p >= .5 ? '#1d3557' : '#7a8ea8'; $('#bb').style.background = p >= .5 ? '#7a8ea8' : '#1d3557';
   $('#ba').textContent = `${a.name} ${pct(100 * p, 0)}`; $('#bb').textContent = `${pct(100 * (1 - p), 0)} ${b.name}`;
   const p0 = 1 / (1 + Math.pow(10, -(((a[sf] - b[sf]) * 15 - RB * ((a.rb || 0) - (b.rb || 0))) * PS) / 400)), dr = 100 * (p - (($('#pbo').value === '5') ? bo5(p0) : p0));
   const rbl = [a, b].filter(x => x.rb).map(x => t('rb_line', x.name)).join('<br>');
@@ -1583,6 +1616,47 @@ function showDraw(sl) {
   drawData(want).then(d => { if (DSL === want) TOUR = SeededTournament($('#tour-app'), d, L); })
     .catch(() => { if (DSL === want) $('#tour-app').innerHTML = `<div class="meta" style="padding:20px 10px">${t('dr_err')}</div>`; });
 }
+// ---- matchs à venir (point 9) : page « Matchs » + encadré de l'accueil (seulement NOTRE pourcentage, choix de Cyrus)
+const UP = (D.upc && D.upc.items) || [];
+let UMF = 'all';
+const umDraw = m => m.s ? DRAWS.find(x => x.slug === m.s) : null;
+const umName = sd => sd[5] != null ? plink(sd[5]) : flagH(sd[1]) + (/^Qualifier \d+$/.test(sd[0]) ? `<i>${t('um_q')}</i>` : esc(sd[0]));
+const umTag = sd => sd[2] ? ` <span class="st-sd">[${sd[2]}]</span>` : sd[3] ? ` <span class="st-sd">(${esc(sd[3])})</span>` : '';
+const umWhen = m => m.time ? oWhen(m.time) : t('um_tbd');
+function umRow(m) {
+  const fa = m.p >= .5, cmp = m.a[5] != null && m.b[5] != null;
+  const nm = (sd, f) => `<span class="um-nm${f ? ' fav' : ''}">${umName(sd)}${umTag(sd)}</span>`;
+  const x = [m.time ? oWhen(m.time) : '', m.pm != null ? t('um_mkt', pct(100 * m.pm, 0) + ' – ' + pct(100 * (1 - m.pm), 0)) : '',
+    cmp ? `<a href="#predictor" data-um="${UP.indexOf(m)}">${t('um_full')}</a>` : '', m.time ? `<a href="#contest">${t('um_pick')}</a>` : ''].filter(Boolean).join(' · ');
+  return `<div class="um"><span class="um-rd">${m.rd ? t('round', m.rd) : ''}</span>${nm(m.a, fa)}<span class="um-pa${fa ? ' fav' : ''}">${pct(100 * m.p, 0)}</span>` +
+    `<span class="um-b">${favBar(m.p)}</span><span class="um-pb${fa ? '' : ' fav'}">${pct(100 * (1 - m.p), 0)}</span>${nm(m.b, !fa).replace('um-nm', 'um-nm um-nb')}` +
+    (x ? `<span class="um-x">${x}</span>` : '') + '</div>';
+}
+function renderMatches() {
+  $('#um-meta').innerHTML = t('um_meta');
+  const isCh = m => { const x = umDraw(m); return x ? x.cat === 'C' : false; };
+  const L_ = UP.filter(m => UMF === 'all' || (UMF === 'C') === isCh(m));
+  $('#um-f').innerHTML = UP.length ? ['all', 'main', 'C'].map(k => `<button class="btn${UMF === k ? ' on' : ''}" data-umf="${k}">${t(k === 'all' ? 'um_all' : k === 'C' ? 'um_ch' : 'um_main')}</button>`).join(' ') : '';
+  if (!L_.length) { $('#um-list').innerHTML = `<p>${t('um_none')}</p>`; return; }
+  const CATO = {G: 0, F: 1, M: 2, '500': 3, '250': 4, C: 6};
+  const groups = {};
+  L_.forEach(m => { const k = m.s || ('o:' + (m.t || '')); (groups[k] = groups[k] || []).push(m); });
+  const keys = Object.keys(groups).sort((a, b) => { const A = umDraw(groups[a][0]), B = umDraw(groups[b][0]);
+    return ((A ? CATO[A.cat] ?? 5 : 5) - (B ? CATO[B.cat] ?? 5 : 5)) || ((A && A.city || a) < (B && B.city || b) ? -1 : 1); });
+  $('#um-list').innerHTML = keys.map(k => { const g = groups[k], x = umDraw(g[0]);
+    const head = x ? `<b>${dName(x)}</b> ${dCat(x.cat)} <span class="um-gm">${t(x.surface.toLowerCase()) || x.surface} · ${t('um_n', g.length)}</span><a class="um-gl" href="#tournament/${x.slug}">${t('um_draw')}</a>` : `<b>${oTour(g[0].t)}</b>`;
+    return `<div class="um-box"><div class="um-g">${head}</div>${g.map(umRow).join('')}</div>`; }).join('');
+}
+document.addEventListener('click', ev => {
+  const f = ev.target.closest('[data-umf]'); if (f) { UMF = f.dataset.umf; renderMatches(); return; }
+  const a = ev.target.closest('a[data-um]'); if (!a) return;
+  const m = UP[+a.dataset.um], x = umDraw(m); if (!m) return;
+  $('#pa').value = m.a[5]; $('#pb').value = m.b[5];
+  if (x) { const sf = x.surface.toLowerCase(); $('#ps').value = x.surface === 'Indoor' ? 'indoor' : sf === 'carpet' ? 'hard' : sf; }
+  const dd = m.s && D.drawd && D.drawd[m.s]; if ($('#pbo')) $('#pbo').value = String((dd && dd.bo) || (x && x.cat === 'G' ? 5 : 3));
+  renderPredictor();
+});
+
 function renderHomeDraw() {                                  // encadré de l'accueil : le tableau en cours le plus important
   const x = DRAWS.find(y => !y.final) || DRAWS[0]; if (!x) return;
   $('#ao-t').innerHTML = `${dName(x)} — ${t('ao_s_' + dState(x))}`; $('#ao-t').href = $('#ao-more').href = '#tournament/' + x.slug;
@@ -1689,7 +1763,8 @@ async function shDraw(kind) {
       c.font = shFont('bold', 150); c.fillStyle = pr >= .5 ? NAVY : GREY; c.fillText(pct(100 * pr, 0), x, 560); c.textAlign = 'left'; };
     col(A, 60, 'left', pa); col(B, W - 60, 'right', 1 - pa);
     c.font = shFont('bold', 34); c.fillStyle = GREY; c.textAlign = 'center'; c.fillText(t('sh_win'), W / 2, 655); c.textAlign = 'left';
-    c.fillStyle = '#9fb3cc'; c.fillRect(60, 700, W - 120, 70); c.fillStyle = NAVY; c.fillRect(60, 700, (W - 120) * pa, 70);
+    c.fillStyle = '#9fb3cc'; c.fillRect(60, 700, W - 120, 70); c.fillStyle = NAVY;
+    if (pa >= .5) c.fillRect(60, 700, (W - 120) * pa, 70); else c.fillRect(60 + (W - 120) * pa, 700, (W - 120) * (1 - pa), 70);   // foncé = favori
     let y = 880;
     if (D.h2h && M.a !== M.b) { const key = Math.min(M.a, M.b) + '-' + Math.max(M.a, M.b), list = D.h2h[key] || [];
       const wa = list.filter(m => (m[4] === 0 ? Math.min(M.a, M.b) : Math.max(M.a, M.b)) === M.a).length;
@@ -1905,7 +1980,7 @@ function renderFeedback() { $('#fb-btn').textContent = t('fb_btn'); $('#fb-title
 // point 18 (ancien 50) : adresse de contact, assemblée dans le navigateur (jamais en clair dans la page, contre les robots de spam)
 const MAIL = ['seededfr', ['gmail', 'com'].join('.')].join('@');
 function fillMail() { document.querySelectorAll('.mailto').forEach(a => { a.href = 'mailto:' + MAIL + (a.dataset.s ? '?subject=' + encodeURIComponent(a.dataset.s) : ''); if (!a.dataset.keep) a.textContent = MAIL; }); }
-function renderAll() { renderFeedback(); renderStatic(); renderHome(); renderHomeNext(); renderOdds(); renderRating(); renderCalendar(); renderSurface(); renderPlayer(); renderPredictor(); renderRecord(); renderArchives(); renderContest(); renderMethod(); fillMail(); if (EVK) renderEvent(); if (location.hash.startsWith('#nations')) renderNations();
+function renderAll() { renderFeedback(); renderStatic(); renderHome(); renderHomeNext(); renderMatches(); renderOdds(); renderRating(); renderCalendar(); renderSurface(); renderPlayer(); renderPredictor(); renderRecord(); renderArchives(); renderContest(); renderMethod(); fillMail(); if (EVK) renderEvent(); if (location.hash.startsWith('#nations')) renderNations();
   renderDrawSel(); renderHomeDraw(); if (TOUR) TOUR.setLang(L); }
 
 // ------------------------------------------------------------ interactions
@@ -1955,6 +2030,55 @@ SUPABASE_JS = json.dumps({"url": _sb_url, "key": _sb_key}) if (_sb_url and _sb_k
 
 
 import flags
+
+
+def upcoming(sd):
+    """Point 9 : prochains matchs connus. Source 1 = tableaux en cours (Matchstat) : chaque match dont les deux joueurs
+    sont connus et qui n'est pas encore joué, avec la proba Seeded du simulateur de la page tournoi. Source 2 = matchs
+    cotés (The Odds API : heure de début + proba du marché, circuit principal seulement). Jamais de match inventé."""
+    from seeded_model import bo3_to_bo5
+    import numpy as np
+    R = sd["ranking"]
+    by_name = {r["name"]: i for i, r in enumerate(R)}
+    items = []
+    for x in sd.get("draws", []):
+        d = sd.get("drawd", {}).get(x["slug"])
+        if x.get("final") or not d:
+            continue
+        P, br = d["players"], [None if b == -1 else b for b in d["bracket"]]
+        won = {(min(w, l), max(w, l)): w for w, l, *_ in d["played"]}
+        cur, size, k = [(b if b is not None else "bye") for b in br], len(br), 0
+        while len(cur) > 1:
+            left, nxt = size >> k, []
+            for i in range(0, len(cur), 2):
+                a_, b_ = cur[i], cur[i + 1]
+                if a_ == "bye" or b_ == "bye":
+                    nxt.append(b_ if a_ == "bye" else a_)
+                elif a_ is None or b_ is None:
+                    nxt.append(None)                       # adversaire pas encore connu
+                elif (min(a_, b_), max(a_, b_)) in won:
+                    nxt.append(won[(min(a_, b_), max(a_, b_))])
+                else:
+                    pa, pb = P[a_], P[b_]
+                    pr = 1 / (1 + 10 ** ((pb["level"] - pa["level"]) / 400))
+                    if d.get("bo") == 5:
+                        pr = float(bo3_to_bo5(np.array([pr]))[0])
+                    side = lambda q: [q["name"], flags.iso_player(q.get("ioc") or "") or "", q.get("seed"), q.get("entry"),
+                                      q.get("note"), by_name.get(q["name"])]
+                    items.append({"s": x["slug"], "rd": {2: "F", 4: "SF", 8: "QF"}.get(left, f"R{left}"), "a": side(pa), "b": side(pb),
+                                  "p": round(pr, 4), "time": None, "pm": None})
+                    nxt.append(None)
+            cur, k = nxt, k + 1
+    for e in (sd.get("odds") or {}).get("events", []):     # matchs cotés : heure + marché (affichage seulement)
+        hit = next((m for m in items if {m["a"][5], m["b"][5]} == {e.get("ai"), e.get("bi")} and e.get("ai") is not None), None)
+        if hit:
+            hit["time"] = e["time"]
+            hit["pm"] = e["pm"] if hit["a"][5] == e["ai"] else round(1 - e["pm"], 4)
+        elif e.get("ps") is not None:
+            side = lambda i, n: [n, R[i]["iso"], None, None, R[i].get("note"), i] if i is not None else [n, "", None, None, None, None]
+            items.append({"s": None, "t": e["t"], "rd": None, "a": side(e.get("ai"), e["a"]), "b": side(e.get("bi"), e["b"]),
+                          "p": e["ps"], "time": e["time"], "pm": e["pm"]})
+    return {"items": items}
 def flag_css(d):
     """Point 1 : feuille de style des drapeaux, réduite aux pays présents dans les données de la page."""
     used = {r.get("iso") for r in d.get("ranking", [])} | set((d.get("tflags") or {}).values())
@@ -2002,6 +2126,7 @@ for circ, html_name, pdir, h2h_name, alone in (("atp", "index.html", "p", "h2h.j
         src = OUT / "draws" / f"{x['slug']}_data.json"
         (ddir / f"{x['slug']}.json").write_text(src.read_text())
         site_data["drawd"][x["slug"]] = json.loads(src.read_text())
+    site_data["upc"] = upcoming(site_data)          # point 9 (liste) : matchs à venir, page « Matchs » + encadré de l'accueil
     # point 9 : tableaux des tournois passés (data/pd ou data/pdw/<id>.json) ; l'aperçu autonome n'embarque que ceux du top 10
     pdsrc, pddst = OUT / ("pd_wta" if circ == "wta" else "pd"), SITE / "data" / ("pdw" if circ == "wta" else "pd")
     if pddst.exists():

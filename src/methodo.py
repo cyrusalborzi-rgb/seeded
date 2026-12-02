@@ -49,6 +49,7 @@ to turn that level into probabilities. Every number on the site is measured and 
 <h2>3. The draw simulation</h2>
 <ul><li><b>Every draw, automatically:</b> each A_T_P and WTA draw (and the A_T_P Challengers) is picked up as soon as it is made, with seeds, qualifiers, wild cards and byes, then followed every night until the final. A qualifying spot not filled yet counts as a typical qualifier of that level of tournament.</li>
 <li>Each match probability comes from the two players' ratings on the tournament's surface, adjusted for best-of-5 at Grand Slams.</li>
+<li><b>Upcoming matches</b> (Matches page): every match of these draws whose two players are known and that has not been played yet, with the same probability. The start time and the bookmakers' figure are added when we have them (main tour only), for information. No time means the day is not confirmed yet.</li>
 <li>The whole draw is played <b>50,000 times</b>. A player's chance to reach a round is the share of simulations where he gets there.</li>
 <li>Matches already played are locked in, and the odds are updated as soon as a new result reaches our source (checked every 30 minutes).</li>
 <li><b>What if?</b> Your picks are locked in too, and 20,000 draws are replayed instantly in your browser.</li></ul>
@@ -126,6 +127,7 @@ to turn that level into probabilities. Every number on the site is measured and 
 
 <h2>11. Version history</h2>
 <table class="ver">
+<tr><td>v0.45</td><td>New Matches page: every upcoming match of the draws we follow, with the Seeded chances. On every probability bar of the site, the dark part is now always the favourite</td></tr>
 <tr><td>v0.44</td><td>Retirements now count for half in the ratings (model a little more accurate), small penalty in the first match after a retirement, and retirements shown in each player's recent matches</td></tr>
 <tr><td>v0.43</td><td>Davis Cup 2027: real dates of the Qualifiers in the Calendar, the 13 ties of the 1st round with our chances and the 7 ties of the 2nd round on the Davis Cup page (Spain exempt until September, Italy qualified as host)</td></tr>
 <tr><td>v0.42</td><td>“Feedback” button easier to spot; say whether it is an idea, a bug or something else, and leave your email to get a reply</td></tr>
@@ -206,6 +208,7 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 <h2>3. La simulation des tableaux</h2>
 <ul><li><b>Tous les tableaux, automatiquement :</b> chaque tableau A_T_P et WTA (et les Challengers A_T_P) est relevé dès le tirage, avec les têtes de série, les qualifiés, les invités (wild cards) et les exemptions, puis suivi chaque nuit jusqu'à la finale. Une place de qualifié pas encore connue compte comme un qualifié typique de ce niveau de tournoi.</li>
 <li>La probabilité de chaque match vient des notes des deux joueurs sur la surface du tournoi, ajustée pour les matchs en 3 sets gagnants des Grands Chelems.</li>
+<li><b>Matchs à venir</b> (page Matchs) : chaque match de ces tableaux dont les deux joueurs sont connus et qui n'est pas encore joué, avec la même probabilité. L'heure de début et le chiffre des bookmakers s'ajoutent quand on les a (circuit principal seulement), pour info. Sans heure, le jour n'est pas encore confirmé.</li>
 <li>Le tableau entier est joué <b>50 000 fois</b>. Les chances d'un joueur d'atteindre un tour = la part des simulations où il y arrive.</li>
 <li>Les matchs déjà joués sont figés, et les probabilités sont mises à jour dès qu'un nouveau résultat arrive dans notre source (vérifié toutes les 30 minutes).</li>
 <li><b>Et si ?</b> Tes choix sont figés eux aussi, et 20 000 tableaux sont rejoués instantanément dans ton navigateur.</li></ul>
@@ -283,6 +286,7 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 
 <h2>11. Historique des versions</h2>
 <table class="ver">
+<tr><td>v0.45</td><td>Nouvelle page Matchs : tous les matchs à venir des tableaux suivis, avec les chances Seeded. Sur toutes les barres de probabilité du site, la partie foncée est maintenant toujours le favori</td></tr>
 <tr><td>v0.44</td><td>Les abandons comptent maintenant à moitié dans les notes (modèle un peu plus juste), petit malus au premier match après un abandon, et abandons affichés dans les derniers matchs de chaque joueur</td></tr>
 <tr><td>v0.43</td><td>Coupe Davis 2027 : vraies dates des qualifications dans le Calendrier, les 13 rencontres du 1er tour avec nos chances et les 7 affiches du 2e tour sur la page Coupe Davis (Espagne exemptée jusqu'en septembre, Italie qualifiée en tant que pays hôte)</td></tr>
 <tr><td>v0.42</td><td>Bouton « Ton avis » plus visible ; on précise si c'est une idée, un bug ou autre chose, et on peut laisser son e-mail pour avoir une réponse</td></tr>
