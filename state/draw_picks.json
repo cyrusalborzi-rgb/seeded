@@ -1,0 +1,44 @@
+{
+"bogota-challenger-2026": {
+"fav": "Nicolas Jarry",
+"iso": "cl",
+"note": 49.6,
+"pre": false,
+"at": "2026-12-03T15:12+00:00"
+},
+"temuco-challenger-2026": {
+"fav": "Igor Marcondes",
+"iso": "br",
+"note": 45.1,
+"pre": false,
+"at": "2026-12-03T15:12+00:00"
+},
+"chisinau-2-challenger-2026": {
+"fav": "Kilian Feldbausch",
+"iso": "ch",
+"note": 52.0,
+"pre": false,
+"at": "2026-12-03T15:12+00:00"
+},
+"hersonissos-5-challenger-2026": {
+"fav": "Mees Rottgering",
+"iso": "nl",
+"note": 50.4,
+"pre": false,
+"at": "2026-12-03T15:13+00:00"
+},
+"soma-bay-challenger-2026": {
+"fav": "Anton Arzhankin",
+"iso": "ru",
+"note": 48.0,
+"pre": false,
+"at": "2026-12-03T15:13+00:00"
+},
+"trnava-challenger-2026": {
+"fav": "Matthew William Donald",
+"iso": "cz",
+"note": 42.7,
+"pre": false,
+"at": "2026-12-03T15:13+00:00"
+}
+}
