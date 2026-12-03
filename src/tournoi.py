@@ -237,6 +237,29 @@ def main():
         r0 = read_raw(tid)
         if a.tours_joues:
             r0 = r0[r0["round"].isin(a.tours_joues.split(","))]
+        # 3/12 : même joueur écrit autrement selon la source (« Demetris Azoides » / « Dimitris Azoidis »,
+        # « Paulo Andre Saraiva Dos Santos » / …) : ses résultats ne trouvaient pas sa place dans le tableau.
+        # Les résultats du tournoi font foi : un joueur des résultats absent du tableau prend la place dont le nom
+        # lui ressemble le plus, si ce joueur du tableau n'apparaît dans aucun résultat.
+        from difflib import SequenceMatcher
+        rn = dict(zip(r0.winner_id, r0.winner_name)) | dict(zip(r0.loser_id, r0.loser_name))
+        dn = list(draw.joueur)
+        for rid, rname in rn.items():
+            if rid in bracket:
+                continue
+            best, sc = None, 0.0
+            for i, b in enumerate(bracket):
+                if not b or str(b).startswith("QUALIF-") or b in rn or i >= len(dn):
+                    continue
+                x, y = norm(rname), norm(dn[i])
+                r = SequenceMatcher(None, x, y).ratio()
+                if x.split() and y.split() and x.split()[-1] == y.split()[-1]:
+                    r = max(r, 0.8)                                     # même nom de famille
+                if r > sc:
+                    best, sc = i, r
+            if best is not None and sc >= 0.75:
+                print(f"Joueur reconnu d'après les résultats : {dn[best]} = {rname}")
+                bracket[best] = rid; model.names[rid] = rname
         inb = set(bracket)
         for w, l, wn, ln_ in zip(r0.winner_id, r0.loser_id, r0.winner_name, r0.loser_name):
             for me, other, oname in ((w, l, ln_), (l, w, wn)):
