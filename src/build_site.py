@@ -1723,7 +1723,7 @@ function renderArchives() {
 document.querySelectorAll('[data-af]').forEach(b => b.onclick = () => { AF = b.dataset.af; AN = 60; renderArchives(); });
 
 // ---- point 15 : « Partager ce visuel » — image 1080×1350 (format Instagram / X) dessinée dans un canvas
-const LOGO_SVG = __LOGO_SVG__, SITE_URL = 'cyrusalborzi-rgb.github.io/seeded';
+const LOGO_SVG = __LOGO_SVG__, SITE_URL = 'seeded-tennis.com';
 const SH = {img: null, blob: null, url: '', name: ''};
 const shFont = (w, px) => `${w} ${px}px Verdana, Arial, sans-serif`;
 function shFit(c, txt, w, px, max) { do { c.font = shFont(w, px); px -= 2; } while (c.measureText(txt).width > max && px > 20); }

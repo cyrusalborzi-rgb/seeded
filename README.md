@@ -3,7 +3,7 @@
 Seeded estime le **vrai niveau** de chaque joueur ATP (le *Seeded Rating*, note sur 100) et **simule les tournois**
 pour publier les chances de chaque joueur d'atteindre chaque tour. Site bilingue EN / FR.
 
-🌐 Site : https://cyrusalborzi-rgb.github.io/seeded
+🌐 Site : https://seeded-tennis.com
 
 ## Comment ça marche
 - Chaque nuit, le robot **GitHub Actions** (`.github/workflows/nightly.yml`) télécharge les données TennisMyLife,
