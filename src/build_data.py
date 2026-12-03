@@ -647,7 +647,7 @@ for e in CAL["events"] + CAL["ch"]:
     f_ = OUT / "draws" / f"{x['slug']}_data.json"
     pl = [p for p in (json.loads(f_.read_text())["players"] if f_.exists() else []) if not re.match(r"^Qualifier \d+$", p["name"])]
     if pl:
-        best = max(pl, key=lambda p: p["note"])
+        best = max(pl, key=lambda p: p["note0"] if p.get("note0") is not None else p["note"])
         CF[k] = {"name": e["name"], "d": e["d"], "cat": e["cat"], "surf": x["surface"].lower(), "fav": best["name"], "note": float(best["note"]),
                  "draw": x["slug"], "at": datetime.now(timezone.utc).isoformat(timespec="minutes") if not _sim_day else _real_today.isoformat() + "T08:00+00:00"}
         _new += 1

@@ -67,6 +67,8 @@ h1{font-size:19px;margin:10px 0 2px} h2{font-size:14px;margin:0;padding:5px 8px;
 .meta{color:#666;font-size:12px;margin-bottom:8px}
 .grid{display:grid;grid-template-columns:1fr 300px;gap:14px}
 .box{margin-bottom:14px} .boxin{border:1px solid #ccc;padding:8px}
+.dpk{display:block;color:#1d3557;font-weight:bold} .dpkb{border:1px solid #c9d3df;background:#f4f7fb;padding:7px 10px;margin:0 0 10px;font-size:14px;max-width:900px}
+.dpkb .okm{color:#2e7d32;font-weight:bold} .dpkb .kom{color:#c62828;font-weight:bold}
 .um-box{border:1px solid #ccc;margin:0 0 14px;background:#fff;max-width:900px}
 .um-g{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#eef2f7;border-bottom:1px solid #ccc;padding:7px 10px;font-size:14px}
 .um-g b{color:#1d3557} .um-gm{color:#666;font-size:12px} .um-gl{margin-left:auto;font-size:12.5px}
@@ -275,7 +277,7 @@ __TCSS__
 </div>
 
 <!-- ================= TOURNAMENT (page tournoi complète + What if) ================= -->
-<div class="page" id="p-tournament"><div id="dsel" class="dsel"></div><div id="tour-app"></div></div>
+<div class="page" id="p-tournament"><div id="dsel" class="dsel"></div><div id="dpk"></div><div id="tour-app"></div></div>
 
 <!-- ================= PLAYER (une page par joueur du top 300 : #player/<nom>) ================= -->
 <div class="page" id="p-player">
@@ -466,7 +468,8 @@ const T = {
   ao_mini_t: 'Australian Open 2026 — replay demo (after round 3)', ao_more: 'Full title odds &amp; draw →',
   n1_30: 'in 30 days', n1_off: tl => `Official ${tl} ranking:`, n1_lead: (g, p) => `${g} points ahead of ${p}`,
   ao_s_live: 'live title odds', ao_s_next: 'title odds before the first ball', ao_s_done: 'final odds',
-  dr_h: 'Draws', dr_live: 'In progress', dr_next: 'Draw out', dr_done: 'Just finished', dr_fav: (n, p) => `favourite: ${n} ${p}`,
+  dr_h: 'Draws', dr_live: 'In progress', dr_next: 'Draw out', dr_done: 'Just finished', dr_fav: (n, p) => `in the lead: ${n} ${p}`, dr_pick: n => `Our favourite: ${n}`,
+  dr_pick_pre: d => `picked before the first match, on ${d}, then frozen`, dr_pick_late: d => `picked with the ratings from the start of the tournament, frozen on ${d}`,
   dr_champ: n => `champion: ${n}`, dr_start: d => `starts ${d}`, dr_load: 'Loading the draw…', dr_err: 'This draw could not be loaded. Try again in a moment.',
   dr_demo: () => `No draw is out right now. Every ${D.circuit === 'wta' ? 'WTA draw' : 'ATP draw (and the Challengers)'} appears here automatically as soon as it is made, with each player's chances updated after every match. Meanwhile, a replay demo: the Australian Open 2026 as if we were after round 3.`,
   cal_draw: 'Draw →',
@@ -643,7 +646,8 @@ const T = {
   ao_mini_t: 'Open d\'Australie 2026 — démo rejouée (après le 3e tour)', ao_more: 'Toutes les probabilités et le tableau →',
   n1_30: 'en 30 jours', n1_off: tl => `Classement officiel ${tl} :`, n1_lead: (g, p) => `${g} points d'avance sur ${p}`,
   ao_s_live: 'chances de titre en direct', ao_s_next: 'chances de titre avant le premier match', ao_s_done: 'chances finales',
-  dr_h: 'Tableaux', dr_live: 'En cours', dr_next: 'Tirage fait', dr_done: 'Terminés', dr_fav: (n, p) => `favori : ${n} ${p}`,
+  dr_h: 'Tableaux', dr_live: 'En cours', dr_next: 'Tirage fait', dr_done: 'Terminés', dr_fav: (n, p) => `en tête : ${n} ${p}`, dr_pick: n => `Notre favori : ${n}`,
+  dr_pick_pre: d => `choisi avant le 1er match, le ${d}, puis figé`, dr_pick_late: d => `choisi avec les notes du début du tournoi, figé le ${d}`,
   dr_champ: n => `vainqueur : ${n}`, dr_start: d => `début le ${d}`, dr_load: 'Chargement du tableau…', dr_err: 'Ce tableau n\'a pas pu être chargé. Réessaie dans un instant.',
   dr_demo: () => `Aucun tableau n'est sorti en ce moment. Chaque ${D.circuit === 'wta' ? 'tableau WTA' : 'tableau ATP (et les Challengers)'} s'affiche ici tout seul dès le tirage, avec les chances de chaque joueur mises à jour après chaque match. En attendant, une démo rejouée : l'Open d'Australie 2026 comme si on était après le 3e tour.`,
   cal_draw: 'Tableau →',
@@ -1597,9 +1601,19 @@ function drawData(sl) {
 }
 function dSub(x) {
   const st = dState(x), fav = x.fav ? t('dr_fav', esc(x.fav[0]), pct(x.fav[2], 0)) : '';
-  if (st === 'done') return x.champ ? t('dr_champ', esc(x.champ[0])) : '';
-  if (st === 'next') return (x.start > today ? t('dr_start', dfmt(x.start)) + ' · ' : '') + fav;
-  return fav;
+  const pk = x.pick ? `<span class="dpk">⭐ ${t('dr_pick', esc(x.pick[0]))}${st === 'done' && x.champ ? (x.champ[0] === x.pick[0] ? ' ✓' : ' ✗') : ''}</span>` : '';
+  // 3/12 (Cyrus) : sur la carte, seulement « Notre favori », figé ; pas de « en tête » qui changerait après chaque match
+  // (les chances de titre qui évoluent restent dans le tableau en dessous)
+  if (st === 'done') return pk + (x.champ ? t('dr_champ', esc(x.champ[0])) : '');
+  if (st === 'next') return pk + (x.start > today ? t('dr_start', dfmt(x.start)) : '');
+  return pk || fav;
+}
+function dPickBar(x) {                    // bandeau « Notre favori » au-dessus du tableau (figé)
+  if (!x || !x.pick) return '';
+  const p = x.pick, i = BYNAME[p[0]];
+  return `<div class="dpkb">⭐ <b>${t('dr_pick', '')}</b>${i != null ? plink(i) : flagH(p[1]) + esc(p[0])}` +
+    `${x.champ ? (x.champ[0] === p[0] ? ' <span class="okm">✓</span>' : ' <span class="kom">✗</span>') : ''}` +
+    `<span class="meta" style="margin:0 0 0 6px">${t(p[3] ? 'dr_pick_pre' : 'dr_pick_late', dfmt(p[2].slice(0, 10)))}</span></div>`;
 }
 function renderDrawSel() {
   const el = $('#dsel'); if (!el) return;
@@ -1611,6 +1625,7 @@ function renderDrawSel() {
 }
 function showDraw(sl) {
   DSL = sl && DRAWS.some(x => x.slug === sl) ? sl : null; renderDrawSel();
+  $('#dpk').innerHTML = DSL ? dPickBar(DRAWS.find(x => x.slug === DSL)) : '';
   if (!DSL) { TOUR = SeededTournament($('#tour-app'), DT, L); return; }
   const want = DSL; TOUR = null;
   $('#tour-app').innerHTML = `<div class="meta" style="padding:20px 10px">${t('dr_load')}</div>`;

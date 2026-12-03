@@ -14,7 +14,7 @@ import json, re, subprocess, sys, unicodedata
 from datetime import date
 from pathlib import Path
 
-from paths import DATA, OUT
+from paths import DATA, OUT, STATE
 
 VISIBLE_AFTER = 10      # un tableau reste sur la page Tableaux 10 jours après la finale (ensuite : page Archives)
 SIMS = 50_000           # simulations par tableau (comme dans la Méthodologie)
@@ -143,12 +143,21 @@ def one(tour, eid, ev, today):
             "last": ends, "final": bool(ev.get("final")) and champ is not None, "n_played": data["meta"]["n_played"],
             "fav": [pl[fav]["name"], pl[fav]["ioc"], round(pl[fav]["reach"][-1], 1)],
             "champ": [pl[champ]["name"], pl[champ]["ioc"]] if champ is not None else None, "ms": eid,
-            "cc": ev.get("cc") or "", "updated": data["meta"]["maj_iso"]}
+            "cc": ev.get("cc") or "", "updated": data["meta"]["maj_iso"],
+            # candidat « notre favori » : meilleure note du tableau AU DÉBUT du tournoi (note0, jamais les résultats)
+            "_cand": max(([p["name"], p["ioc"], p.get("note0") if p.get("note0") is not None else p["note"]]
+                          for p in pl if not str(p["name"]).startswith("Qualifier ")), key=lambda c: c[2], default=None)}
 
 
 def main():
     today = date.today()
     index = []
+    # 3/12 (demande de Cyrus) : « Notre favori » de chaque tableau, FIGÉ la 1re fois que le robot voit le tableau (jamais réécrit,
+    # fichier public comme les Archives). Choisi avec les notes du début du tournoi ; pas de favori pour un tableau déjà fini.
+    from datetime import datetime, timezone
+    pf = STATE / "draw_picks.json"
+    picks = json.loads(pf.read_text()) if pf.exists() else {}
+    n_new = 0
     for tour in ("atp", "wta"):
         f = DATA / f"draws_{tour}.json"
         if not f.exists():
@@ -162,10 +171,22 @@ def main():
             except Exception as e:                           # jamais bloquant
                 print(f"  {ev.get('name')} : erreur {e}"); x = None
             if x:
+                c = x.pop("_cand", None)
+                if x["slug"] not in picks and not x["final"] and not ev.get("final") and c:
+                    import flags
+                    picks[x["slug"]] = {"fav": c[0], "iso": flags.iso_player(c[1] or "") or "", "note": round(float(c[2]), 1), "pre": not x["n_played"],
+                                        "at": datetime.now(timezone.utc).isoformat(timespec="minutes")}
+                    n_new += 1
+                if x["slug"] in picks:
+                    p_ = picks[x["slug"]]
+                    x["pick"] = [p_["fav"], p_.get("iso", ""), p_["at"], p_["pre"]]
                 index.append(x)
     order = {"G": 0, "M": 1, "500": 2, "250": 3, "C": 4}
     index.sort(key=lambda x: (x["final"], order.get(x["cat"], 5), x["start"], x["name"]))
     (OUT / "draws_index.json").write_text(json.dumps(index, ensure_ascii=False))
+    if n_new:
+        pf.write_text(json.dumps(picks, ensure_ascii=False, indent=0))
+    print(f"Notre favori : {n_new} nouveau(x) figé(s) · {len(picks)} au total")
     print(f"Tableaux sur le site : {len(index)}" + (" — " + ", ".join(f"{x['name']} ({x['circ'].upper()})" for x in index) if index else ""))
 
 
