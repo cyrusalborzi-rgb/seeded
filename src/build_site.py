@@ -1994,7 +1994,7 @@ setTimeout(() => { try { if (!localStorage.getItem('seeded_fb_seen')) { $('#fb-b
 function renderFeedback() { $('#fb-btn').textContent = t('fb_btn'); $('#fb-title').textContent = t('fb_title'); $('#fb-idea').innerHTML = t('id_fb'); }
 
 // point 18 (ancien 50) : adresse de contact, assemblée dans le navigateur (jamais en clair dans la page, contre les robots de spam)
-const MAIL = ['seededfr', ['gmail', 'com'].join('.')].join('@');
+const MAIL = ['contact', ['seeded-tennis', 'com'].join('.')].join('@');
 function fillMail() { document.querySelectorAll('.mailto').forEach(a => { a.href = 'mailto:' + MAIL + (a.dataset.s ? '?subject=' + encodeURIComponent(a.dataset.s) : ''); if (!a.dataset.keep) a.textContent = MAIL; }); }
 function renderAll() { renderFeedback(); renderStatic(); renderHome(); renderHomeNext(); renderMatches(); renderOdds(); renderRating(); renderCalendar(); renderSurface(); renderPlayer(); renderPredictor(); renderRecord(); renderArchives(); renderContest(); renderMethod(); fillMail(); if (EVK) renderEvent(); if (location.hash.startsWith('#nations')) renderNations();
   renderDrawSel(); renderHomeDraw(); if (TOUR) TOUR.setLang(L); }

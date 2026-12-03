@@ -127,7 +127,7 @@ to turn that level into probabilities. Every number on the site is measured and 
 
 <h2>11. Version history</h2>
 <table class="ver">
-<tr><td>v0.48</td><td>New address: <b>seeded-tennis.com</b> (seeded.fr also leads there); the old github.io links redirect automatically; shared images and “Copy link” use the new address</td></tr>
+<tr><td>v0.48</td><td>New address: <b>seeded-tennis.com</b> (seeded.fr also leads there) and a new contact address (footer); the old github.io links redirect automatically; shared images and “Copy link” use the new address</td></tr>
 <tr><td>v0.47</td><td>Draws page: “Our favourite” for every tournament (best Seeded rating at the start of the tournament), shown on the tournament card and above the draw, frozen for good; the title chances keep moving after every match</td></tr>
 <tr><td>v0.46</td><td>Calendar favourite: now the best Seeded player among those really in the draw, announced as soon as the draw is out and then frozen (before, the same world n°1 could be announced everywhere in the same week) · Challengers with two events in a row at the same place keep their number (Hersonissos 4 / 5)</td></tr>
 <tr><td>v0.45</td><td>New Matches page: every upcoming match of the draws we follow, with the Seeded chances. On every probability bar of the site, the dark part is now always the favourite</td></tr>
@@ -289,7 +289,7 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 
 <h2>11. Historique des versions</h2>
 <table class="ver">
-<tr><td>v0.48</td><td>Nouvelle adresse : <b>seeded-tennis.com</b> (seeded.fr y mène aussi) ; les anciens liens github.io redirigent automatiquement ; visuels partagés et « Copier le lien » avec la nouvelle adresse</td></tr>
+<tr><td>v0.48</td><td>Nouvelle adresse : <b>seeded-tennis.com</b> (seeded.fr y mène aussi) et nouvelle adresse de contact (pied de page) ; les anciens liens github.io redirigent automatiquement ; visuels partagés et « Copier le lien » avec la nouvelle adresse</td></tr>
 <tr><td>v0.47</td><td>Page Tableaux : « Notre favori » pour chaque tournoi (meilleure note Seeded au début du tournoi), affiché sur la carte du tournoi et au-dessus du tableau, figé pour de bon ; les chances de titre continuent d'évoluer après chaque match</td></tr>
 <tr><td>v0.46</td><td>Favori du Calendrier : désormais le meilleur joueur Seeded parmi ceux vraiment dans le tableau, annoncé dès la sortie du tableau puis figé (avant, le même n°1 pouvait être annoncé partout la même semaine) · deux Challengers de suite au même endroit gardent leur numéro (Hersonissos 4 / 5)</td></tr>
 <tr><td>v0.45</td><td>Nouvelle page Matchs : tous les matchs à venir des tableaux suivis, avec les chances Seeded. Sur toutes les barres de probabilité du site, la partie foncée est maintenant toujours le favori</td></tr>
