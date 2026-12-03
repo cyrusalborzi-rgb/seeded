@@ -83,10 +83,12 @@ def load_matches(data_dir="data", start_year=1995, end_year=2026, tour="atp"):
                      data_dir / "atp_quali" / f"{year}_atp_quali.csv"]):
             if path.exists():
                 df = pd.read_csv(path, usecols=lambda c: c in COLS,
-                                 dtype={"winner_id": str, "loser_id": str})
+                                 dtype={"winner_id": str, "loser_id": str, "tourney_level": str})
                 df["source"] = ("challenger" if "challenger" in path.name
                                 else "quali" if "quali" in path.name else "main")
                 frames.append(df)
+    # (3/12, répétition du passage à 2027 : un fichier de début d'année ne contient que des « 250 » → pandas les lisait
+    #  comme des nombres et les filtres sur la catégorie, qui attendent du texte, ne les voyaient plus : catégorie lue en texte)
     # Tournois en cours (ex : ATP Finals cette semaine)
     for name, src in ([("wta_ongoing_tourneys.csv", "main")] if wta else
                       [("ongoing_tourneys.csv", "main"),
@@ -94,7 +96,7 @@ def load_matches(data_dir="data", start_year=1995, end_year=2026, tour="atp"):
         path = data_dir / name
         if path.exists():
             df = pd.read_csv(path, usecols=lambda c: c in COLS,
-                             dtype={"winner_id": str, "loser_id": str})
+                             dtype={"winner_id": str, "loser_id": str, "tourney_level": str})
             df["source"] = src
             frames.append(df)
 

@@ -36,7 +36,7 @@ slams = {}
 for year in range(2012, YEAR + 1):
     if not (DATA / f"{year}{SUF}.csv").exists():
         continue
-    raw = pd.read_csv(DATA / f"{year}{SUF}.csv", dtype={"winner_id": str, "loser_id": str})
+    raw = pd.read_csv(DATA / f"{year}{SUF}.csv", dtype={"winner_id": str, "loser_id": str, "tourney_level": str})
     for tid, g in raw[raw.tourney_level == "G"].groupby("tourney_id"):
         if len(g) == 127 and "F" in set(g["round"]):
             slams[tid] = g
@@ -124,7 +124,7 @@ print(table.to_string())
 FACTS["n_slams_calib"] = len(slams)
 FACTS["n_matches_total"] = int(len(matches))
 FACTS["first_test_year"] = 2023
-FACTS["last_year"] = int(YEAR)
+FACTS["last_year"] = int(matches.tourney_date.max() // 10000)   # année des derniers matchs (au 1er janvier, encore l'année d'avant : « 2023-26 », pas « 2023-27 »)
 (OUT / f"facts{SUF}.json").write_text(json.dumps(FACTS, indent=1))   # source de vérité pour le site
 
 if ao2026 is None:

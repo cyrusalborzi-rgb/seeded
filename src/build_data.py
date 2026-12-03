@@ -175,10 +175,10 @@ frames = []
 for y in range(1990, YEAR + 1):
     for f in RAW_FILES(y):
         if f.exists():
-            frames.append(pd.read_csv(f, usecols=lambda c: c in RAWCOLS, dtype={"winner_id": str, "loser_id": str}))
+            frames.append(pd.read_csv(f, usecols=lambda c: c in RAWCOLS, dtype={"winner_id": str, "loser_id": str, "tourney_level": str}))
 for f in ONGOING:
     if f.exists():
-        frames.append(pd.read_csv(f, usecols=lambda c: c in RAWCOLS, dtype={"winner_id": str, "loser_id": str}))
+        frames.append(pd.read_csv(f, usecols=lambda c: c in RAWCOLS, dtype={"winner_id": str, "loser_id": str, "tourney_level": str}))
 allm = pd.concat(frames).drop_duplicates(["tourney_date", "tourney_name", "round", "winner_id", "loser_id"])
 # point 26 : « Indoor » pour le dur en salle (face-à-face et forme : la page compte le dur ET la salle sur « Dur »)
 from seeded_model import WTA_INDOOR, WTA_INDOOR_YEARS
@@ -604,7 +604,7 @@ print("cotes du marché :", len(odds_ev), "matchs" + (" (EXEMPLE)" if odds_out["
 live = []
 f_on = ONGOING[0]
 if f_on.exists():
-    _on = pd.read_csv(f_on)
+    _on = pd.read_csv(f_on, dtype={"tourney_level": str})
     # la source garde un tournoi fini dans « en cours » : on l'écarte si la finale est jouée
     # ou si la dernière date date de plus de 16 jours (un Grand Chelem dure 15 jours)
     for nm, g in _on.dropna(subset=["tourney_name"]).groupby("tourney_name"):

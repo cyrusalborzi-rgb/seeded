@@ -64,7 +64,7 @@ def read_raw(tourney_id):
     frames = []
     for f in raw_files(year):
         if f.exists():
-            d = pd.read_csv(f, dtype={"winner_id": str, "loser_id": str})
+            d = pd.read_csv(f, dtype={"winner_id": str, "loser_id": str, "tourney_level": str})
             frames.append(d[d.tourney_id == tourney_id])
     raw = pd.concat(frames).drop_duplicates(["round", "winner_id", "loser_id"])
     return raw[raw["round"].isin(ROUNDS)]
@@ -112,7 +112,7 @@ def find_tourney_id(nom):
     f = DATA / ("wta_ongoing_tourneys.csv" if CIRCUIT == "wta" else "ongoing_tourneys.csv")
     if not f.exists():
         return None
-    d = pd.read_csv(f)
+    d = pd.read_csv(f, dtype={"tourney_level": str})
     base = norm(re.sub(r"\d{4}", "", nom))
     hit = d[d.tourney_name.map(norm) == base]
     return None if hit.empty else str(hit.tourney_id.iloc[0])
