@@ -117,9 +117,11 @@ def one(tour, eid, ev, today):
     if cat == "C":                       # Challengers : pas dans les archives publiques (circuit principal seulement)
         env["SEEDED_ARCHIVE_OFF"] = "1"
     done_f = d / f"{sl}_done.txt"                             # tournoi fini et déjà calculé : rien ne bouge plus
-    if ev.get("final") and done_f.exists() and done_f.read_text() == ev.get("fetched", "") and (d / f"{sl}_data.json").exists():
-        data, note = json.loads((d / f"{sl}_data.json").read_text()), ["déjà calculé"]
-    else:
+    _complete = lambda dt: len([i for i in range(len(dt["players"])) if not any(i == x[1] for x in dt["played"])]) == 1
+    cached = json.loads((d / f"{sl}_data.json").read_text()) if (d / f"{sl}_data.json").exists() else None
+    if ev.get("final") and done_f.exists() and done_f.read_text() == ev.get("fetched", "") and cached and _complete(cached):
+        data, note = cached, ["déjà calculé"]
+    else:                     # (3/12 : un tableau fini mais incomplet chez nous — nom mal reconnu — est recalculé)
         p = subprocess.run(args, cwd=Path(__file__).parent, capture_output=True, text=True, env=env)
         if p.returncode:
             print(f"  {nom} ({tour.upper()}) : échec du calcul\n{p.stdout[-600:]}{p.stderr[-900:]}"); return None
@@ -129,7 +131,7 @@ def one(tour, eid, ev, today):
         (d / f"{sl}_data.json").write_text(data_f.read_text())
         for x in (data_f, OUT / f"{slug(nom)}{suf}.html", OUT / f"{slug(nom)}{suf}.csv"):
             x.unlink(missing_ok=True)                        # tout vit dans outputs/draws/
-        if ev.get("final"):
+        if ev.get("final") and _complete(data):              # marqué « fini » seulement s'il reste un seul joueur en lice
             done_f.write_text(ev.get("fetched", ""))
     pl = data["players"]
     alive = [i for i in range(len(pl)) if not any(i == x[1] for x in data["played"])]

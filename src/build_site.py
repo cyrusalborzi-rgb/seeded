@@ -507,14 +507,14 @@ const T = {
   orec_note: 'Both probabilities are recorded at the same moment, before the match. Retirements and walkovers excluded. The model never uses odds.',
   pl_search: () => `Find a player (top ${R.length})…`,
   nav_cal: 'Calendar', cal_h: y => `ATP calendar ${y}`, cal_res_h: y => `ATP ${y} — results`, cal_next: y => `${y} season`, cal_past: y => `${y} results`,
-  cal_meta: 'Date = start of the tournament week (official ATP calendar, January 2026). Favourite: our pick, announced 7 days before each tournament and then frozen until the end (the live title chances are on the Draws page).',
+  cal_meta: 'Date = start of the tournament week (official ATP calendar, January 2026). Favourite: the best Seeded player in the draw, announced as soon as the draw is out (before the first match) and then frozen until the end (the live title chances are on the Draws page).',
   cal_fav: 'Favourite:',
   cal_res_meta: 'Every tournament of the season: champion, final, and where the champion stood among our pre-tournament favourites (rating + 14-day rhythm, exactly as in our predictions).',
   cc_all: 'All', cc_big: 'Slams &amp; Masters', h_cat: 'Category', h_surf2: 'Surface', h_favs: 'Seeded favourite (surface)', h_final: 'Final',
   h_ourfav: 'Our favourite', h_winrk: 'Champion\'s Seeded rank', tbc: 'TBC', cat: c => ({G: 'Grand Slam', M: 'Masters 1000', F: 'ATP Finals', '500': 'ATP 500', '250': 'ATP 250', C: 'Challenger'})[c] || c,
   cal_noC: 'The 2027 Challenger calendar is released by the ATP in several parts: coming soon.',
   cal_none: 'The 2027 calendar is coming very soon.',
-  cal_chNote: (upto, v) => `The ATP releases the 2027 Challenger calendar in several parts: tournaments up to the week of ${upto} so far${v ? ' (ATP version of ' + v + ')' : ''}. More will be added as they are announced. No favourites are shown for Challengers: the top players never play them.`,
+  cal_chNote: (upto, v) => `The ATP releases the 2027 Challenger calendar in several parts: tournaments up to the week of ${upto} so far${v ? ' (ATP version of ' + v + ')' : ''}. More will be added as they are announced.`,
   cal_sum_ch: n => `<b>${n}</b> Challengers announced so far for 2027.`,
   surf2: c => ({H: 'Hard', IH: 'Indoor', CL: 'Clay', G: 'Grass'})[c], cal_more: 'Full calendar →',
   um_t: 'Upcoming matches', um_meta: 'Every match whose two players are known, in the draws we follow (main tour and Challengers), with the Seeded chance of each player. The bookmakers\' figure is shown when we have it, for information. Days and times are not known yet for the Challengers. Updated with every new result we receive (usually a few hours after the match).',
@@ -621,7 +621,7 @@ const T = {
   nav_arch: 'Archives', rec_arch: 'See every prediction archived before the matches →',
   arc_meta: 'Every Seeded prediction is saved <b>before</b> the match or the tournament, with its date, and never changed afterwards. Only the result is added once it is known.',
   arc_proof: u => ` Proof: the archive files are public, and their <a href="${u}" target="_blank" rel="noopener">history on GitHub</a> shows when each entry was saved.`,
-  arc_rec_h: 'Live record', arc_cf_h: 'Seeded favourites announced in the Calendar', arc_cf_none: 'The first favourites will be announced 7 days before the first tournaments of the 2027 season, then frozen until the end of each tournament.', arc_t_h: 'Tournaments — title odds before each round', arc_m_h: 'Matches — our pre-match probability',
+  arc_rec_h: 'Live record', arc_cf_h: 'Seeded favourites announced in the Calendar', arc_cf_none: 'The first favourites will be announced as soon as the draws of the first 2027 tournaments are out, then frozen until the end of each tournament.', arc_t_h: 'Tournaments — title odds before each round', arc_m_h: 'Matches — our pre-match probability',
   arc_rec: (n, acc, pend, since) => `Since ${since}: <b>${n}</b> finished match${n > 1 ? 'es' : ''} archived, our favourite won <b>${acc}</b>.` + (pend ? ` ${pend} waiting for a result.` : ''),
   arc_rec_none: (pend, since) => `No finished match yet${since ? ' (archive started on ' + since + ')' : ''}.` + (pend ? ` <b>${pend}</b> prediction${pend > 1 ? 's' : ''} waiting for a result.` : '') + ' Full tournaments are archived from the 2027 Australian Open draw onwards.',
   arc_small: 'Still very few matches: this percentage will only mean something after a few hundred.',
@@ -684,14 +684,14 @@ const T = {
   orec_note: 'Les deux probabilités sont enregistrées au même moment, avant le match. Abandons et forfaits exclus. Le modèle n\'utilise jamais les cotes.',
   pl_search: () => `Chercher un joueur (top ${R.length})…`,
   nav_cal: 'Calendrier', cal_h: y => `Calendrier ATP ${y}`, cal_res_h: y => `ATP ${y} — résultats`, cal_next: y => `Saison ${y}`, cal_past: y => `Résultats ${y}`,
-  cal_meta: 'Date = début de la semaine du tournoi (calendrier officiel ATP, janvier 2026). Favori : notre choix, annoncé 7 jours avant chaque tournoi puis figé jusqu\'à la fin (les chances qui évoluent sont sur la page Tableaux).',
+  cal_meta: 'Date = début de la semaine du tournoi (calendrier officiel ATP, janvier 2026). Favori : le meilleur joueur Seeded du tableau, annoncé dès la sortie du tableau (avant le 1er match) puis figé jusqu\'à la fin (les chances qui évoluent sont sur la page Tableaux).',
   cal_fav: 'Favori :',
   cal_res_meta: 'Tous les tournois de la saison : vainqueur, finale, et la place du vainqueur parmi nos favoris d\'avant-tournoi (note + rythme sur 14 jours, exactement comme dans nos prédictions).',
   cc_all: 'Tous', cc_big: 'Grands Chelems et Masters', h_cat: 'Catégorie', h_surf2: 'Surface', h_favs: 'Favori Seeded (surface)', h_final: 'Finale',
   h_ourfav: 'Notre favori', h_winrk: 'Rang Seeded du vainqueur', tbc: 'à confirmer', cat: c => ({G: 'Grand Chelem', M: 'Masters 1000', F: 'ATP Finals', '500': 'ATP 500', '250': 'ATP 250', C: 'Challenger'})[c] || c,
   cal_noC: 'Le calendrier Challenger 2027 est publié par l\'ATP en plusieurs fois : bientôt ici.',
   cal_none: 'Le calendrier 2027 arrive très bientôt.',
-  cal_chNote: (upto, v) => `L'ATP publie le calendrier Challenger 2027 en plusieurs fois : pour l'instant, les tournois jusqu'à la semaine du ${upto}${v ? ' (version ATP du ' + v + ')' : ''}. La suite sera ajoutée au fur et à mesure. Pas de favoris pour les Challengers : les meilleurs joueurs n'y jouent pas.`,
+  cal_chNote: (upto, v) => `L'ATP publie le calendrier Challenger 2027 en plusieurs fois : pour l'instant, les tournois jusqu'à la semaine du ${upto}${v ? ' (version ATP du ' + v + ')' : ''}. La suite sera ajoutée au fur et à mesure.`,
   cal_sum_ch: n => `<b>${n}</b> Challengers annoncés pour l'instant en 2027.`,
   surf2: c => ({H: 'Dur', IH: 'Indoor', CL: 'Terre battue', G: 'Gazon'})[c], cal_more: 'Tout le calendrier →',
   um_t: 'Matchs à venir', um_meta: 'Tous les matchs dont les deux joueurs sont connus, dans les tableaux que nous suivons (circuit principal et Challengers), avec les chances Seeded de chacun. Le chiffre des bookmakers est affiché quand on l\'a, pour info. Jours et heures pas encore connus pour les Challengers. Mis à jour à chaque nouveau résultat reçu (en général quelques heures après le match).',
@@ -804,7 +804,7 @@ const T = {
   nav_arch: 'Archives', rec_arch: 'Voir toutes les prédictions archivées avant les matchs →',
   arc_meta: 'Chaque prédiction Seeded est enregistrée <b>avant</b> le match ou le tournoi, avec sa date, et n\'est jamais modifiée ensuite. Seul le résultat vient s\'ajouter une fois connu.',
   arc_proof: u => ` La preuve : les fichiers d'archives sont publics, et leur <a href="${u}" target="_blank" rel="noopener">historique sur GitHub</a> montre la date de chaque enregistrement.`,
-  arc_rec_h: 'Bilan en direct', arc_cf_h: 'Favoris Seeded annoncés dans le Calendrier', arc_cf_none: 'Les premiers favoris seront annoncés 7 jours avant les premiers tournois de la saison 2027, puis figés jusqu\'à la fin de chaque tournoi.', arc_t_h: 'Tournois — chances de titre avant chaque tour', arc_m_h: 'Matchs — notre proba avant le match',
+  arc_rec_h: 'Bilan en direct', arc_cf_h: 'Favoris Seeded annoncés dans le Calendrier', arc_cf_none: 'Les premiers favoris seront annoncés dès la sortie des tableaux des premiers tournois 2027, puis figés jusqu\'à la fin de chaque tournoi.', arc_t_h: 'Tournois — chances de titre avant chaque tour', arc_m_h: 'Matchs — notre proba avant le match',
   arc_rec: (n, acc, pend, since) => `Depuis le ${since} : <b>${n}</b> match${n > 1 ? 's' : ''} terminé${n > 1 ? 's' : ''} archivé${n > 1 ? 's' : ''}, notre favori a gagné <b>${acc}</b>.` + (pend ? ` ${pend} en attente du résultat.` : ''),
   arc_rec_none: (pend, since) => `Pas encore de match terminé${since ? ' (archives ouvertes le ' + since + ')' : ''}.` + (pend ? ` <b>${pend}</b> prédiction${pend > 1 ? 's' : ''} en attente du résultat.` : '') + ' Les tournois complets sont archivés à partir du tirage de l\'Open d\'Australie 2027.',
   arc_small: 'Encore très peu de matchs : ce pourcentage ne voudra vraiment dire quelque chose qu\'après quelques centaines.',
@@ -998,7 +998,7 @@ function renderCalendar() {
     const rows = calCat === 'C' ? CH : calCat === 'all' ? [...D.cal.events, ...CH].sort((a, b) => a.d.localeCompare(b.d) || (a.cat === 'C') - (b.cat === 'C')) : D.cal.events.filter(e => catOk(e.cat));
     rows.forEach(e => {
       if (e.d.slice(0, 7) !== mo) { mo = e.d.slice(0, 7); h += `<tr class="mo"><td colspan="4">${monthName(e.d)}</td></tr>`; }
-      // point 36b : favori annoncé 7 jours avant chaque tournoi, puis figé jusqu'à la fin (✓ / ✗ une fois le vainqueur connu)
+      // point 36b : favori annoncé dès la sortie du tableau (meilleur Seeded du tableau), puis figé jusqu'à la fin (✓ / ✗ une fois le vainqueur connu)
       const fv = e.fav ? `<div class="calfav">${t('cal_fav')} ${e.fav_i != null ? plink(e.fav_i, e.fav) : e.fav}` +
         (e.win ? (e.win === e.fav ? ' <span class="ok">✓</span>' : ' <span class="ko">✗</span>') : '') + '</div>' : '';
       h += `<tr class="${nx && e === nx ? 'nx' : ''}"><td class="${e.sure ? '' : 'tbc'}">${e.dl ? e.dl[+(L === 'fr')] : dfmt(e.d, e.sure)}</td><td>${e.team ? `<a class="ql" href="#nations"><b>${esc(L === 'fr' && e.fr ? e.fr : e.name)}</b></a>` + (e.sub ? `<div class="meta" style="margin:1px 0 0;white-space:normal">${esc(e.sub[+(L === 'fr')])}${e.dl ? ' · ' + t('cal_tbcd') : ''}</div>` : '') : evA(e.hk, ['G', 'M', 'F'].includes(e.cat) ? '<b>' + tf(e.name) + '</b>' : e.iso ? flagH(e.iso) + t('tour', e.name) : tf(e.name))}${e.ctry && !e.iso ? ` <span class="meta" style="margin:0">${e.ctry}</span>` : ''}${dLink(e)}${fv}</td>
@@ -1578,7 +1578,8 @@ let TOUR = null;
 const DRAWS = D.draws || [], DCACHE = {};
 let DSL = null;                                              // tableau affiché (null = démo, quand aucun tableau n'est sorti)
 const dState = x => x.final ? 'done' : x.n_played ? 'live' : 'next';
-const dName = x => flagH(x.iso) + esc(t('tour', x.city)) + (x.cat === 'C' ? ' Challenger' : '') + ' ' + x.start.slice(0, 4);
+const dName = x => { const n = x.cat === 'C' && (String(x.name).match(/ (\d+) Challenger/) || [])[1];      // « Hersonissos 5 » : le numéro distingue deux semaines de suite
+  return flagH(x.iso) + esc(t('tour', x.city)) + (n ? ' ' + n : '') + (x.cat === 'C' ? ' Challenger' : '') + ' ' + x.start.slice(0, 4); };
 const dCat = c => `<span class="ct ${({'500': 'c5', '250': 'c2'})[c] || c}">${t('cat', c)}</span>`;
 const dDef = () => (DRAWS.find(x => !x.final) || DRAWS[0] || {}).slug || null;
 const dNorm = s => slug(String(s || '')).replace(/-(challenger|open)$/, '');

@@ -127,6 +127,7 @@ to turn that level into probabilities. Every number on the site is measured and 
 
 <h2>11. Version history</h2>
 <table class="ver">
+<tr><td>v0.46</td><td>Calendar favourite: now the best Seeded player among those really in the draw, announced as soon as the draw is out and then frozen (before, the same world n°1 could be announced everywhere in the same week) · Challengers with two events in a row at the same place keep their number (Hersonissos 4 / 5)</td></tr>
 <tr><td>v0.45</td><td>New Matches page: every upcoming match of the draws we follow, with the Seeded chances. On every probability bar of the site, the dark part is now always the favourite</td></tr>
 <tr><td>v0.44</td><td>Retirements now count for half in the ratings (model a little more accurate), small penalty in the first match after a retirement, and retirements shown in each player's recent matches</td></tr>
 <tr><td>v0.43</td><td>Davis Cup 2027: real dates of the Qualifiers in the Calendar, the 13 ties of the 1st round with our chances and the 7 ties of the 2nd round on the Davis Cup page (Spain exempt until September, Italy qualified as host)</td></tr>
@@ -286,6 +287,7 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 
 <h2>11. Historique des versions</h2>
 <table class="ver">
+<tr><td>v0.46</td><td>Favori du Calendrier : désormais le meilleur joueur Seeded parmi ceux vraiment dans le tableau, annoncé dès la sortie du tableau puis figé (avant, le même n°1 pouvait être annoncé partout la même semaine) · deux Challengers de suite au même endroit gardent leur numéro (Hersonissos 4 / 5)</td></tr>
 <tr><td>v0.45</td><td>Nouvelle page Matchs : tous les matchs à venir des tableaux suivis, avec les chances Seeded. Sur toutes les barres de probabilité du site, la partie foncée est maintenant toujours le favori</td></tr>
 <tr><td>v0.44</td><td>Les abandons comptent maintenant à moitié dans les notes (modèle un peu plus juste), petit malus au premier match après un abandon, et abandons affichés dans les derniers matchs de chaque joueur</td></tr>
 <tr><td>v0.43</td><td>Coupe Davis 2027 : vraies dates des qualifications dans le Calendrier, les 13 rencontres du 1er tour avec nos chances et les 7 affiches du 2e tour sur la page Coupe Davis (Espagne exemptée jusqu'en septembre, Italie qualifiée en tant que pays hôte)</td></tr>

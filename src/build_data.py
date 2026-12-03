@@ -621,24 +621,36 @@ nxt = next((t for t in CONFIG if t.get("next")), None)
 # SEEDED_TODAY=AAAA-MM-JJ : date simulée pour un aperçu (rien n'est alors enregistré).
 import os
 from datetime import datetime, timezone
-FAV_DAYS = 7                                       # tous les tournois du calendrier, Challengers compris (décision de Cyrus, 20/11 ;
-                                                   # sans liste d'inscrits pour l'instant : point 29)
+# 3/12 (décision de Cyrus) : le favori est annoncé DÈS LA SORTIE DU TABLEAU (relevé automatique, point 15) = le joueur du tableau
+# qui a la meilleure note Seeded sur la surface au début du tournoi ; seulement si aucun match du tableau n'est encore joué ;
+# Challengers compris. Avant : n°1 Seeded sur la surface 7 jours avant → le même joueur annoncé partout la même semaine.
 _sim_day = os.environ.get("SEEDED_TODAY")
 _real_today = date.fromisoformat(_sim_day) if _sim_day else date.today()
 _ff = STATE / f"cal_favs{SUF}.json"
 CF = json.loads(_ff.read_text()) if _ff.exists() else {}
 _SK = {"H": "hard", "IH": "indoor", "CL": "clay", "G": "grass"}
 _new = 0
+_DI = json.loads((OUT / "draws_index.json").read_text()) if (OUT / "draws_index.json").exists() else []
+def _draw_for(e):
+    b = _nrm(e["name"])
+    for x in _DI:
+        if x.get("circ") != TOUR or abs((date.fromisoformat(x["start"]) - date.fromisoformat(e["d"])).days) > 3:
+            continue
+        a = _nrm(re.sub(r"\b(challenger|\d{4})\b", " ", x["name"], flags=re.I))
+        if a and b and (a == b or a in b or b in a):
+            return x
 for e in CAL["events"] + CAL["ch"]:
     k = f"{e['d'][:4]}-{_nrm(e['name'])}"
-    if k not in CF and 0 <= (date.fromisoformat(e["d"]) - _real_today).days <= FAV_DAYS:
-        s_ = _SK.get(e["surf"], "hard")
-        act = df[~df.inactive].sort_values(s_, ascending=False)        # joueurs en activité seulement
-        if len(act):
-            r_ = act.iloc[0]
-            CF[k] = {"name": e["name"], "d": e["d"], "cat": e["cat"], "surf": s_, "fav": r_["name"], "note": float(r_[s_]),
-                     "at": datetime.now(timezone.utc).isoformat(timespec="minutes") if not _sim_day else _real_today.isoformat() + "T08:00+00:00"}
-            _new += 1
+    x = None if k in CF else _draw_for(e)
+    if x is None or x.get("n_played") or x.get("final"):
+        continue                                   # pas encore de tableau, ou tableau déjà commencé : pas de favori (règle d'équité)
+    f_ = OUT / "draws" / f"{x['slug']}_data.json"
+    pl = [p for p in (json.loads(f_.read_text())["players"] if f_.exists() else []) if not re.match(r"^Qualifier \d+$", p["name"])]
+    if pl:
+        best = max(pl, key=lambda p: p["note"])
+        CF[k] = {"name": e["name"], "d": e["d"], "cat": e["cat"], "surf": x["surface"].lower(), "fav": best["name"], "note": float(best["note"]),
+                 "draw": x["slug"], "at": datetime.now(timezone.utc).isoformat(timespec="minutes") if not _sim_day else _real_today.isoformat() + "T08:00+00:00"}
+        _new += 1
 if _new and not _sim_day:
     _ff.write_text(json.dumps(CF, ensure_ascii=False, indent=0))
 _seas = {(x["d"][:4], _nrm(x["name"])): x for x in season if "win" in x}
