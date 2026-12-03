@@ -95,7 +95,10 @@ def one(tour, eid, ev, today):
     cat = category(ev.get("tier"), tour)
     year = int(ev["d"][:4])
     city = short_name(ev["name"])
-    nom = f"{city} {year}" if cat != "C" else f"{city} Challenger {year}"
+    # 3/12 : « Hersonissos 4 » et « Hersonissos 5 » (deux semaines de suite) donnaient le même nom et la même adresse :
+    # le 2e écrasait le 1er. Le numéro de l'épreuve est gardé pour les Challengers.
+    num = re.search(r"\s(\d+)\s*(?:challenger\b.*)?$", str(ev["name"]).split(" - ")[-1].strip(), flags=re.I)
+    nom = f"{city} {year}" if cat != "C" else f"{city}{' ' + num.group(1) if num else ''} Challenger {year}"
     suf = "-wta" if tour == "wta" else ""
     sl = slug(nom) + suf
     d = OUT / "draws"
@@ -120,7 +123,7 @@ def one(tour, eid, ev, today):
         p = subprocess.run(args, cwd=Path(__file__).parent, capture_output=True, text=True, env=env)
         if p.returncode:
             print(f"  {nom} ({tour.upper()}) : échec du calcul\n{p.stdout[-600:]}{p.stderr[-900:]}"); return None
-        note = [l for l in p.stdout.splitlines() if l.startswith(("Tournoi dans nos fichiers", "⚠"))]
+        note = [l.strip() for l in p.stdout.splitlines() if l.startswith(("Tournoi dans nos fichiers", "⚠")) or " bat " in l]   # + le détail des résultats non reconnus
         data_f = OUT / f"{slug(nom)}{suf}_data.json"
         data = json.loads(data_f.read_text())
         (d / f"{sl}_data.json").write_text(data_f.read_text())
