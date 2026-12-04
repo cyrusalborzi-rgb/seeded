@@ -44,6 +44,16 @@ def _stale(rd, x, today, first_rd=None):
     return today > end
 
 
+def _today():
+    sim = os.environ.get("SEEDED_TODAY")
+    return date.fromisoformat(sim) if sim else datetime.now(ZoneInfo("Europe/Paris")).date()
+
+
+def _is_ret(sc):
+    s = str(sc or "").upper()
+    return any(k in s for k in ("RET", "W/O", "WO", "DEF", "ABD", "ABN"))
+
+
 def _first_rd(sd, slug):
     """1er tour du tableau d'après sa taille (32 places → R32)."""
     d = (sd.get("drawd") or {}).get(slug)
