@@ -107,6 +107,24 @@ def ms_raw(path, bracket, draw_names):
     return raw.dropna(subset=["winner_id", "loser_id"])
 
 
+def ms_days(path):
+    """Point 14 : jour de chaque match d'après les résultats du tableau Matchstat (tour, vainqueur, perdant, score, date)."""
+    try:
+        res = json.loads(Path(path).read_text())
+    except Exception:
+        return {}
+    return {(norm(w), norm(l)): str(d)[:10] for r, w, l, sc, d in res if d and len(str(d)) >= 10}
+
+
+def tml_day(v):
+    """Date AAAAMMJJ d'une ligne TennisMyLife → AAAA-MM-JJ (dans les fichiers « en cours », c'est le jour du match)."""
+    try:
+        s = str(int(float(v)))
+        return f"{s[:4]}-{s[4:6]}-{s[6:8]}" if len(s) == 8 else None
+    except (TypeError, ValueError):
+        return None
+
+
 def find_tourney_id(nom):
     """Cherche le tournoi en cours portant ce nom (sans l'année)."""
     f = DATA / ("wta_ongoing_tourneys.csv" if CIRCUIT == "wta" else "ongoing_tourneys.csv")
@@ -406,11 +424,14 @@ def main():
                for p in ids]
     played_js = []
     court = {}       # point 23 : temps passé sur le court dans ce tournoi (info brute, abandons compris)
+    msd = ms_days(a.resultats) if a.resultats and Path(a.resultats).exists() else {}
     if n_played:
         for r in raw.itertuples(index=False):
             if r.winner_id in idx and r.loser_id in idx:
                 mn = clean_minutes(getattr(r, "minutes", None), a.bo)
-                played_js.append([idx[r.winner_id], idx[r.loser_id], str(r.score), mn])
+                # point 14 : jour du match (date Matchstat du tableau, sinon date de la ligne TennisMyLife, sinon rien)
+                day = msd.get((norm(str(r.winner_name)), norm(str(r.loser_name)))) or tml_day(getattr(r, "tourney_date", None))
+                played_js.append([idx[r.winner_id], idx[r.loser_id], str(r.score), mn, day])
                 if mn:
                     for p_ in (r.winner_id, r.loser_id):
                         court[p_] = court.get(p_, 0) + mn
