@@ -6,7 +6,7 @@ Tous les chiffres viennent des sorties du calcul (source de vérité) : outputs/
 """
 from pathlib import Path
 from page_tournoi import CSS as T_CSS, JS as T_JS
-import methodo, logo, shutil
+import methodo, logo, shutil, legal
 
 import json
 from paths import OUT, SITE, TOURNAMENTS, ROOT
@@ -435,6 +435,7 @@ __TCSS__
 
 <!-- ================= METHODOLOGY ================= -->
 <div class="page" id="p-method"><div class="mt" data-mlang="en">__M_EN__</div><div class="mt" data-mlang="fr">__M_FR__</div></div>
+__LEGAL__
 
 <div class="foot" data-i="foot"></div>
 <div class="sh-ov" id="sh-ov" onclick="if(event.target===this)shClose()"><div class="sh-box">
@@ -574,7 +575,7 @@ const T = {
   pred_meta: 'Pick two players and a surface — powered by the Seeded Rating (real data)', bo3: 'Best of 3', bo5: 'Best of 5',
   rec_meta: 'Every number published before the tournament, checked after it. No hiding.',
   rec_t1: 'Grand Slams 2024–2026: our pre-tournament odds', rec_t2: () => `Calibration (${F.n_slams_calib} Grand Slams)`, rec_calib_note: 'When we say X%, it happens about X% of the time.',
-  foot: 'SEEDED · tennis by the numbers · About · <a href="#method">Methodology</a> · <a href="javascript:fbToggle(true)">Contact</a> (<a class="mailto"></a>) · <a class="mailto" data-s="Advertising on Seeded" data-keep="1">Advertise with us</a><br>Data: TennisMyLife (non-commercial use) · official rankings, player cards and draws: Matchstat. Seeded is an independent project, not affiliated with the ATP. Not betting advice.',
+  foot: 'SEEDED · tennis by the numbers · <a href="#about">About</a> · <a href="#method">Methodology</a> · <a href="javascript:fbToggle(true)">Contact</a> (<a class="mailto"></a>) · <a class="mailto" data-s="Advertising on Seeded" data-keep="1">Advertise with us</a> · <a href="#legal">Legal notice</a> · <a href="#privacy">Privacy</a><br>Data: TennisMyLife (non-commercial use) · official rankings, player cards and draws: Matchstat. Seeded is an independent project, not affiliated with the ATP. Not betting advice.',
   mock: 'MOCKUP — real data, layout to discuss',
   // tableaux
   fb_btn: '💬 Feedback · got an idea?', fb_title: 'Your feedback helps Seeded', fb_alt: u => `Form not showing? <a href="${u}" target="_blank" rel="noopener">Open it in a new tab</a>`,
@@ -753,7 +754,7 @@ const T = {
   pred_meta: 'Choisis deux joueurs et une surface — calculé avec le Seeded Rating (vraies données)', bo3: '2 sets gagnants', bo5: '3 sets gagnants',
   rec_meta: 'Chaque chiffre publié avant le tournoi, vérifié après. Sans rien cacher.',
   rec_t1: 'Grands Chelems 2024-2026 : nos probabilités avant le tournoi', rec_t2: () => `Calibration (${F.n_slams_calib} Grands Chelems)`, rec_calib_note: 'Quand on annonce X %, ça arrive environ X % du temps.',
-  foot: 'SEEDED · le tennis en chiffres · À propos · <a href="#method">Méthodologie</a> · <a href="javascript:fbToggle(true)">Contact</a> (<a class="mailto"></a>) · <a class="mailto" data-s="Publicité sur Seeded" data-keep="1">Annoncer chez nous</a><br>Données : TennisMyLife (usage non commercial) · classement officiel, fiches et tableaux : Matchstat. Seeded est un projet indépendant, sans lien avec l\'ATP. Pas un conseil de paris.',
+  foot: 'SEEDED · le tennis en chiffres · <a href="#about">À propos</a> · <a href="#method">Méthodologie</a> · <a href="javascript:fbToggle(true)">Contact</a> (<a class="mailto"></a>) · <a class="mailto" data-s="Publicité sur Seeded" data-keep="1">Annoncer chez nous</a> · <a href="#legal">Mentions légales</a> · <a href="#privacy">Confidentialité</a><br>Données : TennisMyLife (usage non commercial) · classement officiel, fiches et tableaux : Matchstat. Seeded est un projet indépendant, sans lien avec l\'ATP. Pas un conseil de paris.',
   mock: 'MAQUETTE — vraies données, mise en page à discuter',
   fb_btn: '💬 Ton avis · une idée ?', fb_title: 'Ton avis aide Seeded à progresser', fb_alt: u => `Le formulaire ne s'affiche pas ? <a href="${u}" target="_blank" rel="noopener">Ouvre-le dans un nouvel onglet</a>`,
   h_trend: 'Tendance (6 mois)', spark_tip: (a, b) => `Il y a 6 mois : ${a} → aujourd'hui : ${b}`,
@@ -2105,7 +2106,7 @@ def flag_css(d):
 
 def page(data_obj, facts, tour, circ="atp", files=True):
     h = (HTML.replace("__FAV__", logo.favicon_links(files, circ)).replace("__LOGO__", logo.icon(bg=None)).replace("__LOGO_SVG__", json.dumps(logo.icon(size=128))).replace("__SUPABASE__", SUPABASE_JS)
-             .replace("__FB__", FEEDBACK_FORM).replace("__M_CSS__", methodo.CSS).replace("__M_EN__", methodo.render("en", facts, circ))
+             .replace("__FB__", FEEDBACK_FORM).replace("__M_CSS__", methodo.CSS).replace("__LEGAL__", legal.pages()).replace("__M_EN__", methodo.render("en", facts, circ))
              .replace("__M_FR__", methodo.render("fr", facts, circ)).replace("__CIRCUIT__", circ)
              .replace("__TCSS__", T_CSS).replace("__TJS__", T_JS).replace("__FACTS__", json.dumps(facts))
              .replace("__TOUR__", tour).replace("__DATA__", json.dumps(data_obj))
@@ -2156,6 +2157,8 @@ for circ, html_name, pdir, h2h_name, alone in (("atp", "index.html", "p", "h2h.j
     # 2) version tout-en-un (fichier unique, pour l'ouvrir sans serveur)
     (OUT / alone).write_text(page(site_data, facts, tour, circ, files=False), encoding="utf-8")
 (SITE / ".nojekyll").write_text("")
+# point 4f : ads.txt prêt ; on y mettra la ligne AdSense (google.com, pub-…, DIRECT, f08c47fec0942fa0) le jour où la pub est activée
+(SITE / "ads.txt").write_text("# ads.txt - seeded-tennis.com\n# Aucune publicité pour l'instant : aucun vendeur autorisé.\n")
 for f in ("favicon-32.png", "apple-touch-icon.png", "favicon.svg", "favicon-32-wta.png", "apple-touch-icon-wta.png"):       # icônes d'onglet / d'écran d'accueil
     shutil.copy(ROOT / "assets" / f, SITE / f)
 print("Site écrit :", SITE / "index.html", "+", SITE / "wta.html", "| versions autonomes dans", OUT)
