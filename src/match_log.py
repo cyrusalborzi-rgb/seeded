@@ -21,16 +21,34 @@ from datetime import datetime, timezone, date, timedelta
 from zoneinfo import ZoneInfo
 
 SHOW_DAYS = 15        # jours de résultats envoyés au site
+ROUNDS = ["R128", "R64", "R32", "R16", "QF", "SF", "F"]
 
 
-def _today():
-    sim = os.environ.get("SEEDED_TODAY")
-    return date.fromisoformat(sim) if sim else datetime.now(ZoneInfo("Europe/Paris")).date()
+def _stale(rd, x, today, first_rd=None):
+    """Garde-fou (correctif du 4/12) : une affiche ne compte comme « à venir » que si le calendrier normal du tournoi le
+    permet encore. Sinon nos données ont du retard (le match est sans doute déjà joué) et on NE la fige PAS.
+    Fin attendue de chaque tour : tableau joué en 6 jours (Challengers, 250, 500) ou 13 jours (Grands Chelems,
+    Masters 1000), tours répartis régulièrement, + 1 jour de marge."""
+    try:
+        start = date.fromisoformat(str(x.get("start"))[:10])
+    except ValueError:
+        return False
+    if rd not in ROUNDS:
+        return False
+    f = ROUNDS.index(first_rd) if first_rd in ROUNDS else ROUNDS.index(rd)
+    nr, k = len(ROUNDS) - f, ROUNDS.index(rd) - f
+    if k < 0:
+        return False
+    L = 13 if x.get("cat") in ("G", "M") else 6
+    end = start + timedelta(days=-(-(k + 1) * L // nr) + 1)
+    return today > end
 
 
-def _is_ret(sc):
-    s = str(sc or "").upper()
-    return any(k in s for k in ("RET", "W/O", "WO", "DEF", "ABD", "ABN"))
+def _first_rd(sd, slug):
+    """1er tour du tableau d'après sa taille (32 places → R32)."""
+    d = (sd.get("drawd") or {}).get(slug)
+    n = len(d.get("bracket") or []) if d else 0
+    return f"R{n}" if n >= 16 else None
 
 
 def update(sd, path, today=None):
@@ -50,10 +68,21 @@ def update(sd, path, today=None):
         if not x or not m.get("rd"):
             continue                                   # seulement les matchs des tableaux suivis
         k = f'{x["slug"]}|{m["rd"]}|{m["a"][0]}|{m["b"][0]}'
-        if k in M:
+        if k in M or _stale(m["rd"], x, today, _first_rd(sd, x["slug"])):
             continue
         M[k] = {"x": {f: x.get(f) for f in ("slug", "name", "city", "cat", "iso", "start", "surface")},
                 "rd": m["rd"], "a": [m["a"][0], m["a"][1]], "b": [m["b"][0], m["b"][1]], "p": m["p"], "at": now}
+        changed = True
+
+    # 1b) correctif du 4/12 (une seule fois) : les 1ers tours / 8es figés le 4/12 étaient déjà joués (données en retard)
+    #     → marqués « late » (jamais affichés) ; les autres résultats rangés au plus tôt au jour où l'affiche a été vue
+    if not log.get("fix_20261204"):
+        for e in M.values():
+            if e["at"][:10] == "2026-12-04" and e["rd"] in ("R64", "R32", "R16"):
+                e["late"] = 1
+            if "d" in e and e["d"] < e["at"][:10]:
+                e["d"] = e["at"][:10]
+        log["fix_20261204"] = 1
         changed = True
 
     # 2) résultats (ajoutés une seule fois)
@@ -69,7 +98,10 @@ def update(sd, path, today=None):
                 if {w, l} == {e["a"][0], e["b"][0]}:
                     e["w"] = "a" if w == e["a"][0] else "b"
                     e["sc"] = sc
-                    e["d"] = (row[4] if len(row) > 4 and row[4] else None) or today.isoformat()
+                    src = row[4] if len(row) > 4 and row[4] else None
+                    if src and src != str(e["x"].get("start"))[:10] and src < e["at"][:10]:
+                        e["late"] = 1          # joué AVANT qu'on fige le % (données en retard) : gardé mais jamais affiché
+                    e["d"] = src if src and src != str(e["x"].get("start"))[:10] and src >= e["at"][:10] else max(today.isoformat(), e["at"][:10])
                     if _is_ret(sc):
                         e["ret"] = 1
                     changed = True
@@ -87,7 +119,7 @@ def update(sd, path, today=None):
     lim = (today - timedelta(days=SHOW_DAYS)).isoformat()
     items = [{"x": e["x"], "rd": e["rd"], "a": e["a"], "b": e["b"], "p": e["p"], "w": e["w"], "sc": e.get("sc", ""),
               "d": e["d"], **({"ret": 1} if e.get("ret") else {})}
-             for e in M.values() if "w" in e and e["d"] >= lim]
+             for e in M.values() if "w" in e and not e.get("late") and e["d"] >= lim]
     since = min((e["at"][:10] for e in M.values()), default=None)
     return {"since": since, "items": items}
 
