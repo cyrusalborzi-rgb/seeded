@@ -40,5 +40,26 @@
 "note": 42.7,
 "pre": false,
 "at": "2026-12-03T15:13+00:00"
+},
+"copenhagen-challenger-2026": {
+"fav": "Thomas Faurel",
+"iso": "fr",
+"note": 47.0,
+"pre": false,
+"at": "2026-12-06T03:25+00:00"
+},
+"monastir-3-challenger-2026": {
+"fav": "Filip Misolic",
+"iso": "at",
+"note": 50.1,
+"pre": false,
+"at": "2026-12-06T03:25+00:00"
+},
+"trnava-2-challenger-2026": {
+"fav": "Gabriel Debru",
+"iso": "fr",
+"note": 46.0,
+"pre": false,
+"at": "2026-12-06T03:25+00:00"
 }
 }
