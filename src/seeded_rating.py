@@ -45,6 +45,23 @@ BLEND = 0.30               # part de la note de domination dans la note finale
 RHYTHM_ELO = 6.25
 RHYTHM_DAYS = 14
 
+# point 9d (7/12/2026) : écart de score dans l'Elo. Une victoire nette fait bouger l'Elo plus qu'une victoire serrée :
+# K × (1 + 0,3 × z) (borné 0,3-2), z = part des points du vainqueur (row.dom) centrée-réduite avec la moyenne / l'écart-type
+# mesurés AVANT 2005 ; × frein façon FiveThirtyEight 2,2 / (0,001 × écart Elo + 2,2) : quand le favori écrase un joueur bien
+# plus faible, ça compte peu (on le savait déjà). Testé sur nos données (lab/mov_test.py, variante P30b) : log-loss
+# ATP −1,0 / −1,6 / −1,2 ‰, WTA −1,3 / −1,9 / −1,7 ‰ (2012-17 / 2018-22 / 2023-26). Pas pour les abandons (poids réduit seul).
+MOV_A = 0.30
+MOV_REF = {"atp": (0.5564, 0.0409), "wta": (0.5703, 0.0468)}
+
+
+def mov_factor(dom, d_elo, tour):
+    """Multiplicateur du K de l'Elo selon la netteté de la victoire (dom = part des points du vainqueur)."""
+    if dom != dom:
+        return 1.0
+    mu, sd = MOV_REF.get(tour, MOV_REF["atp"])
+    return float(np.clip(1 + MOV_A * (dom - mu) / sd, 0.3, 2.0) * 2.2 / (0.001 * d_elo + 2.2))
+
+
 # échelle /100 :  note = (niveau - OFFSET) / SCALE   (15 pts Elo = 1 point)
 OFFSET, SCALE = 1000.0, 15.0
 
@@ -52,7 +69,10 @@ OFFSET, SCALE = 1000.0, 15.0
 # point 12 (1/12/2026) : notes WTA décalées de +7 à l'affichage, pour que la n°1 et le haut du classement WTA
 # ressemblent à ceux de l'ATP (écart moyen des tops 10 / 20 / 50 : 7,0 / 6,4 / 6,7). Simple décalage : la pente ne change pas,
 # donc « 10 points d'écart ≈ 70 % » reste vrai et AUCUNE probabilité ne bouge (elles viennent des niveaux, pas des notes).
-NOTE_SHIFT = {"atp": 0.0, "wta": 7.0}
+# point 9d (7/12/2026) : l'écart de score dans l'Elo écarte un peu les notes (top 10 / 20 / 50 : ATP +1,1, WTA +0,5 en moyenne)
+# → décalage d'affichage ajusté pour garder la même échelle qu'avant (Sinner ~98,7 au lieu d'être bloqué à 100). Simple décalage :
+# aucune probabilité ne change, l'écart ATP-WTA du point 12 reste le même.
+NOTE_SHIFT = {"atp": -1.1, "wta": 6.5}
 
 
 def to_100(r):
@@ -162,7 +182,9 @@ class SeededRating:
         for pid in (row.winner_id, row.loser_id):
             self.recent.setdefault(pid, deque(maxlen=25)).append((day, row.tourney_id))
         self.back[row.winner_id], self.back[row.loser_id] = 0, int(ret)
-        self.elo.update(row.winner_id, row.loser_id, surf, rw_ * self.elo.multiplier(row), day, is_indoor(row))
+        mov = 1.0 if ret else mov_factor(dom, self.elo.overall.get(row.winner_id, self.elo.start)
+                                         - self.elo.overall.get(row.loser_id, self.elo.start), _sm.CURRENT_TOUR)   # point 9d
+        self.elo.update(row.winner_id, row.loser_id, surf, rw_ * mov * self.elo.multiplier(row), day, is_indoor(row))
 
 
 def fit_slope(matches, until=20190101, since=20100101):
