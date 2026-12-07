@@ -72,18 +72,19 @@ def read_raw(tourney_id):
 
 def find_by_players(names, start):
     """Point 17 : retrouve le tournoi dans nos fichiers de résultats à partir des joueurs du tableau (les noms de
-    tournoi diffèrent d'une source à l'autre). Tournoi commencé à ±10 jours de la date prévue, au moins 4 joueurs en commun."""
+    tournoi diffèrent d'une source à l'autre). Tournoi commencé à ±3 jours de la date prévue, au moins 4 joueurs en commun.
+    (7/12 : ±10 jours faisait prendre le tournoi de la SEMAINE D'AVANT, qui a souvent 4 joueurs en commun → résultats faux.)"""
     want = {norm(n) for n in names if n}
     best, best_n = None, 0
     d0 = pd.Timestamp(start)
-    for y in {d0.year, (d0 - pd.Timedelta(days=10)).year}:
+    for y in {d0.year, (d0 - pd.Timedelta(days=3)).year}:
         for f in raw_files(y):
             if not f.exists():
                 continue
             d = pd.read_csv(f, usecols=["tourney_id", "tourney_date", "round", "winner_name", "loser_name"], dtype=str)
             d = d[d["round"].isin(ROUNDS)]
             dt = pd.to_datetime(d.tourney_date, format="%Y%m%d", errors="coerce")
-            d = d[(dt - d0).abs() <= pd.Timedelta(days=10)]
+            d = d[(dt - d0).abs() <= pd.Timedelta(days=3)]
             for tid, g in d.groupby("tourney_id"):
                 n = len(want & ({norm(x) for x in g.winner_name} | {norm(x) for x in g.loser_name}))
                 if n > best_n:
