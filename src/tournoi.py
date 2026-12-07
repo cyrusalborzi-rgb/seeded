@@ -322,6 +322,22 @@ def main():
             day_now = max(day_now, r.day)
         if len(done):
             model = engine.view(day_now, tid)
+        # 7/12 : forfaits que TennisMyLife n'enregistre pas (ex. Jarry à Bogota, Vasilev à Hersonissos) : on les prend dans
+        # les résultats Matchstat du tableau (match sans score ou W/O) → le joueur n'apparaît plus « encore en lice ».
+        # Aucun effet sur les notes (elles viennent de load_matches, qui ignore les forfaits).
+        if a.resultats and Path(a.resultats).exists() and not a.tours_joues:
+            msr = ms_raw(a.resultats, bracket, list(draw.joueur))
+            have, lost = {frozenset(x) for x in played}, {l for _, l in played}
+            wo_ = msr[msr.apply(lambda r: frozenset((r.winner_id, r.loser_id)) not in have and r.loser_id not in lost
+                                and (not (r.score if isinstance(r.score, str) else "").strip()
+                                     or any(k in r.score.upper() for k in ("W/O", "WO", "WALK", "DEF"))), axis=1)] if len(msr) else msr
+            if len(wo_):
+                wo_ = wo_.assign(score="W/O", minutes=None)
+                raw = pd.concat([raw, wo_], ignore_index=True)
+                played += list(zip(wo_.winner_id, wo_.loser_id))
+                n_played = len(played)
+                last_round = max(raw["round"], key=ROUNDS.index)
+                print(f"Forfait(s) repris de Matchstat : {len(wo_)}")
     elif a.resultats and Path(a.resultats).exists():          # point 17 : résultats du tableau Matchstat
         raw = ms_raw(a.resultats, bracket, list(draw.joueur))
         played = list(zip(raw.winner_id, raw.loser_id))

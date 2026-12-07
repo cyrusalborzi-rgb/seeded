@@ -139,7 +139,8 @@ def one(tour, eid, ev, today):
     done_f = d / f"{sl}_done.txt"                             # tournoi fini et déjà calculé : rien ne bouge plus
     _complete = lambda dt: len([i for i in range(len(dt["players"])) if i not in _losers(dt, res)[0]]) == 1
     cached = json.loads((d / f"{sl}_data.json").read_text()) if (d / f"{sl}_data.json").exists() else None
-    if ev.get("final") and done_f.exists() and done_f.read_text() == ev.get("fetched", "") and cached and _complete(cached):
+    mark = ev.get("fetched", "") + "|wo1"          # 7/12 : « |wo1 » force un dernier recalcul des tableaux finis (forfaits)
+    if ev.get("final") and done_f.exists() and done_f.read_text() == mark and cached and _complete(cached):
         data, note = cached, ["déjà calculé"]
     else:                     # (3/12 : un tableau fini mais incomplet chez nous — nom mal reconnu — est recalculé)
         p = subprocess.run(args, cwd=Path(__file__).parent, capture_output=True, text=True, env=env)
@@ -152,7 +153,7 @@ def one(tour, eid, ev, today):
         for x in (data_f, OUT / f"{slug(nom)}{suf}.html", OUT / f"{slug(nom)}{suf}.csv"):
             x.unlink(missing_ok=True)                        # tout vit dans outputs/draws/
         if ev.get("final") and _complete(data):              # marqué « fini » seulement s'il reste un seul joueur en lice
-            done_f.write_text(ev.get("fetched", ""))
+            done_f.write_text(mark)
     pl = data["players"]
     lost, wo_ = _losers(data, res)
     alive = [i for i in range(len(pl)) if i not in lost]
