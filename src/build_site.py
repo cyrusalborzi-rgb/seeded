@@ -476,7 +476,7 @@ const T = {
   ao_mini_t: 'Australian Open 2026 — replay demo (after round 3)', ao_more: 'Full title odds &amp; draw →',
   n1_30: 'in 30 days', n1_off: tl => `Official ${tl} ranking:`, n1_lead: (g, p) => `${g} points ahead of ${p}`,
   ao_s_live: 'live title odds', ao_s_next: 'title odds before the first ball', ao_s_done: 'final odds',
-  dr_h: 'Draws', dr_live: 'In progress', dr_next: 'Draw out', dr_done: 'Just finished', dr_fav: (n, p) => `in the lead: ${n} ${p}`, dr_pick: n => `Our favourite: ${n}`,
+  dr_h: 'Draws', dr_live: 'In progress', dr_next: 'Draw out', dr_done: 'Just finished', dr_fav: (n, p) => `in the lead: ${n} ${p}`, dr_pick: n => `Our favourite: ${n}`, pick_out_wo: 'walkover — not counted', pick_out_ret: 'retired — not counted', pick_outs_wo: 'walkover', pick_outs_ret: 'retired',
   dr_pick_pre: d => `picked before the first match, on ${d}, then frozen`, dr_pick_late: d => `picked with the ratings from the start of the tournament, frozen on ${d}`,
   dr_champ: n => `champion: ${n}`, dr_start: d => `starts ${d}`, dr_load: 'Loading the draw…', dr_err: 'This draw could not be loaded. Try again in a moment.',
   dr_demo: () => `No draw is out right now. Every ${D.circuit === 'wta' ? 'WTA draw' : 'ATP draw (and the Challengers)'} appears here automatically as soon as it is made, with each player's chances updated after every match. Meanwhile, a replay demo: the Australian Open 2026 as if we were after round 3.`,
@@ -645,7 +645,7 @@ const T = {
   arc_stage: x => x === 'before' ? 'Before the 1st match' : `After ${x}`,
   h_stage: 'Step', h_wchances: w => `${w}'s chances`, h_saved: 'Saved', h_res: 'Result', arc_pend: 'pending',
   arc_win: (w, rk, p) => `Champion: <b>${w}</b>` + (rk ? ` — our #${rk} favourite before the 1st match (${p})` : ''),
-  arc_live: 'In progress', arc_leg: 'Seeded = the chances of our favourite (in bold). ✓ = our favourite won, ✗ = it lost.', af_all: 'All', af_pend: 'Waiting', af_done: 'Finished', arc_more: n => `Show ${n} more`, arc_none_t: 'No tournament archived yet.',
+  arc_live: 'In progress', arc_leg: 'Seeded = the chances of our favourite (in bold). ✓ = our favourite won, ✗ = it lost. A favourite out on a walkover or retirement is not counted.', af_all: 'All', af_pend: 'Waiting', af_done: 'Finished', arc_more: n => `Show ${n} more`, arc_none_t: 'No tournament archived yet.',
  },
  fr: {
   nav_home: 'Accueil', nav_draws: 'Tableaux', nav_matches: 'Matchs', nav_rating: 'Seeded Rating', nav_players: 'Joueurs', nav_predictor: 'Comparateur', nav_record: 'Bilan', nav_method: 'Méthodologie',
@@ -658,7 +658,7 @@ const T = {
   ao_mini_t: 'Open d\'Australie 2026 — démo rejouée (après le 3e tour)', ao_more: 'Toutes les probabilités et le tableau →',
   n1_30: 'en 30 jours', n1_off: tl => `Classement officiel ${tl} :`, n1_lead: (g, p) => `${g} points d'avance sur ${p}`,
   ao_s_live: 'chances de titre en direct', ao_s_next: 'chances de titre avant le premier match', ao_s_done: 'chances finales',
-  dr_h: 'Tableaux', dr_live: 'En cours', dr_next: 'Tirage fait', dr_done: 'Terminés', dr_fav: (n, p) => `en tête : ${n} ${p}`, dr_pick: n => `Notre favori : ${n}`,
+  dr_h: 'Tableaux', dr_live: 'En cours', dr_next: 'Tirage fait', dr_done: 'Terminés', dr_fav: (n, p) => `en tête : ${n} ${p}`, dr_pick: n => `Notre favori : ${n}`, pick_out_wo: 'forfait — non compté', pick_out_ret: 'abandon — non compté', pick_outs_wo: 'forfait', pick_outs_ret: 'abandon',
   dr_pick_pre: d => `choisi avant le 1er match, le ${d}, puis figé`, dr_pick_late: d => `choisi avec les notes du début du tournoi, figé le ${d}`,
   dr_champ: n => `vainqueur : ${n}`, dr_start: d => `début le ${d}`, dr_load: 'Chargement du tableau…', dr_err: 'Ce tableau n\'a pas pu être chargé. Réessaie dans un instant.',
   dr_demo: () => `Aucun tableau n'est sorti en ce moment. Chaque ${D.circuit === 'wta' ? 'tableau WTA' : 'tableau ATP (et les Challengers)'} s'affiche ici tout seul dès le tirage, avec les chances de chaque joueur mises à jour après chaque match. En attendant, une démo rejouée : l'Open d'Australie 2026 comme si on était après le 3e tour.`,
@@ -833,7 +833,7 @@ const T = {
   arc_stage: x => x === 'before' ? 'Avant le 1er match' : `Après les ${T.fr.round(x)}`,
   h_stage: 'Étape', h_wchances: w => `Chances de ${w}`, h_saved: 'Enregistré', h_res: 'Résultat', arc_pend: 'en attente',
   arc_win: (w, rk, p) => `Vainqueur : <b>${w}</b>` + (rk ? ` — notre favori n°${rk} avant le 1er match (${p})` : ''),
-  arc_live: 'En cours', arc_leg: 'Seeded = les chances de notre favori (en gras). ✓ = notre favori a gagné, ✗ = il a perdu.', af_all: 'Tous', af_pend: 'En attente', af_done: 'Terminés', arc_more: n => `Voir ${n} de plus`, arc_none_t: 'Aucun tournoi archivé pour l\'instant.',
+  arc_live: 'En cours', arc_leg: 'Seeded = les chances de notre favori (en gras). ✓ = notre favori a gagné, ✗ = il a perdu. Un favori sorti sur forfait ou abandon n\'est pas compté.', af_all: 'Tous', af_pend: 'En attente', af_done: 'Terminés', arc_more: n => `Voir ${n} de plus`, arc_none_t: 'Aucun tournoi archivé pour l\'instant.',
  }
 };
 let L = 'en';
@@ -1020,7 +1020,7 @@ function renderCalendar() {
       if (e.d.slice(0, 7) !== mo) { mo = e.d.slice(0, 7); h += `<tr class="mo"><td colspan="4">${monthName(e.d)}</td></tr>`; }
       // point 36b : favori annoncé dès la sortie du tableau (meilleur Seeded du tableau), puis figé jusqu'à la fin (✓ / ✗ une fois le vainqueur connu)
       const fv = e.fav ? `<div class="calfav">${t('cal_fav')} ${e.fav_i != null ? plink(e.fav_i, e.fav) : e.fav}` +
-        (e.win ? (e.win === e.fav ? ' <span class="ok">✓</span>' : ' <span class="ko">✗</span>') : '') + '</div>' : '';
+        (e.fav_out && e.win !== e.fav ? ` <span class="meta" style="margin:0">(${t('pick_out_' + e.fav_out)})</span>` : e.win ? (e.win === e.fav ? ' <span class="ok">✓</span>' : ' <span class="ko">✗</span>') : '') + '</div>' : '';
       h += `<tr class="${nx && e === nx ? 'nx' : ''}"><td class="${e.sure ? '' : 'tbc'}">${e.dl ? e.dl[+(L === 'fr')] : dfmt(e.d, e.sure)}</td><td>${e.team ? `<a class="ql" href="#nations"><b>${esc(L === 'fr' && e.fr ? e.fr : e.name)}</b></a>` + (e.sub ? `<div class="meta" style="margin:1px 0 0;white-space:normal">${esc(e.sub[+(L === 'fr')])}${e.dl ? ' · ' + t('cal_tbcd') : ''}</div>` : '') : evA(e.hk, ['G', 'M', 'F'].includes(e.cat) ? '<b>' + tf(e.name) + '</b>' : e.iso ? flagH(e.iso) + t('tour', e.name) : tf(e.name))}${e.ctry && !e.iso ? ` <span class="meta" style="margin:0">${e.ctry}</span>` : ''}${dLink(e)}${fv}</td>
         <td>${catChip(e.cat, e.lvl)}</td><td>${e.surf ? sfChip(e.surf) : '–'}</td></tr>`;
     });
@@ -1617,7 +1617,7 @@ function drawData(sl) {
 }
 function dSub(x) {
   const st = dState(x), fav = x.fav ? t('dr_fav', esc(x.fav[0]), pct(x.fav[2], 0)) : '';
-  const pk = x.pick ? `<span class="dpk">⭐ ${t('dr_pick', esc(x.pick[0]))}${st === 'done' && x.champ ? (x.champ[0] === x.pick[0] ? ' ✓' : ' ✗') : ''}</span>` : '';
+  const pk = x.pick ? `<span class="dpk">⭐ ${t('dr_pick', esc(x.pick[0]))}${x.pick[4] && !(x.champ && x.champ[0] === x.pick[0]) ? ` <span class="meta" style="margin:0">(${t('pick_outs_' + x.pick[4])})</span>` : st === 'done' && x.champ ? (x.champ[0] === x.pick[0] ? ' ✓' : ' ✗') : ''}</span>` : '';
   // 3/12 (Cyrus) : sur la carte, seulement « Notre favori », figé ; pas de « en tête » qui changerait après chaque match
   // (les chances de titre qui évoluent restent dans le tableau en dessous)
   if (st === 'done') return pk + (x.champ ? t('dr_champ', esc(x.champ[0])) : '');
@@ -1628,7 +1628,7 @@ function dPickBar(x) {                    // bandeau « Notre favori » au-dessu
   if (!x || !x.pick) return '';
   const p = x.pick, i = BYNAME[p[0]];
   return `<div class="dpkb">⭐ <b>${t('dr_pick', '')}</b>${i != null ? plink(i) : flagH(p[1]) + esc(p[0])}` +
-    `${x.champ ? (x.champ[0] === p[0] ? ' <span class="okm">✓</span>' : ' <span class="kom">✗</span>') : ''}` +
+    `${p[4] && !(x.champ && x.champ[0] === p[0]) ? ` <span class="meta" style="margin:0">(${t('pick_out_' + p[4])})</span>` : x.champ ? (x.champ[0] === p[0] ? ' <span class="okm">✓</span>' : ' <span class="kom">✗</span>') : ''}` +
     `<span class="meta" style="margin:0 0 0 6px">${t(p[3] ? 'dr_pick_pre' : 'dr_pick_late', dfmt(p[2].slice(0, 10)))}</span></div>`;
 }
 function renderDrawSel() {
@@ -1765,7 +1765,7 @@ function renderArchives() {
   const pn = (i, n) => i == null ? n : plink(i, n), CF = A.cal_favs || [];
   $('#arc-cf').innerHTML = CF.length ? `<table><tr><th>${t('h_tourn')}</th><th>${t('h_ourfav')}</th><th>${t('h_saved')}</th><th>${t('h_winner')}</th><th>${t('h_res')}</th></tr>` +
     CF.map(f => `<tr><td>${tf(f.name)} ${f.d.slice(0, 4)}</td><td><b>${pn(f.fav_i, f.fav)}</b></td><td>${dshort(f.fav_at)}</td><td>${f.win ? pn(f.win_i, f.win) : '–'}</td>` +
-      `<td style="text-align:center">${!f.win ? `<span class="meta" style="margin:0">${t('arc_pend')}</span>` : f.win === f.fav ? '<span class="ok">✓</span>' : '<span class="ko">✗</span>'}</td></tr>`).join('') + '</table>'
+      `<td style="text-align:center">${f.fav_out && f.win !== f.fav ? `<span class="meta" style="margin:0">${t('pick_out_' + f.fav_out)}</span>` : !f.win ? `<span class="meta" style="margin:0">${t('arc_pend')}</span>` : f.win === f.fav ? '<span class="ok">✓</span>' : '<span class="ko">✗</span>'}</td></tr>`).join('') + '</table>'
     : `<p class="meta" style="margin:0">${t('arc_cf_none')}</p>`;
   $('#arc-t').innerHTML = A.tours.length ? A.tours.map(x => {
     const nm = (L === 'fr' ? x.name_fr : x.name), b0 = x.snaps[0];

@@ -127,6 +127,7 @@ to turn that level into probabilities. Every number on the site is measured and 
 
 <h2>11. Version history</h2>
 <table class="ver">
+<tr><td>v0.51</td><td>"Our favourite" (draws and calendar): a favourite who withdraws or retires is not counted (neither ✓ nor ✗), as for single matches</td></tr>
 <tr><td>v0.50</td><td>Matches page: the last days' finished matches, with the Seeded chance saved before each match and a green / red box (did our favourite win?), plus the score of each day; public log in state/match_log.json</td></tr>
 <tr><td>v0.49</td><td>About, Legal notice and Privacy policy pages (links in the footer)</td></tr>
 <tr><td>v0.48</td><td>New address: <b>seeded-tennis.com</b> (seeded.fr also leads there) and a new contact address (footer); the old github.io links redirect automatically; shared images and “Copy link” use the new address</td></tr>
@@ -291,6 +292,7 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 
 <h2>11. Historique des versions</h2>
 <table class="ver">
+<tr><td>v0.51</td><td>« Notre favori » (tableaux et calendrier) : un favori qui déclare forfait ou abandonne n'est pas compté (ni ✓ ni ✗), comme pour les matchs</td></tr>
 <tr><td>v0.50</td><td>Page Matchs : les matchs terminés des derniers jours, avec les chances Seeded enregistrées avant chaque match et une case verte / rouge (notre favori a-t-il gagné ?), plus le bilan de chaque jour ; journal public dans state/match_log.json</td></tr>
 <tr><td>v0.49</td><td>Pages À propos, Mentions légales et Politique de confidentialité (liens dans le pied de page)</td></tr>
 <tr><td>v0.48</td><td>Nouvelle adresse : <b>seeded-tennis.com</b> (seeded.fr y mène aussi) et nouvelle adresse de contact (pied de page) ; les anciens liens github.io redirigent automatiquement ; visuels partagés et « Copier le lien » avec la nouvelle adresse</td></tr>

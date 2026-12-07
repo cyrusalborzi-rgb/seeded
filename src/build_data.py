@@ -661,9 +661,18 @@ for e in CAL["events"] + CAL["ch"]:
         continue
     f_ = CF[k]
     w_ = next((x for (y, n), x in _seas.items() if y == e["d"][:4] and (n in _nrm(e["name"]) or _nrm(e["name"]) in n)), None)
+    # 5/12 (Cyrus) : favori sorti sur forfait ou abandon (pas battu dans le jeu) → « non compté », ni ✓ ni ✗
+    fo_ = None
+    _fd = OUT / "draws" / f"{f_.get('draw', '')}_data.json"
+    if f_.get("draw") and _fd.exists():
+        _dd = json.loads(_fd.read_text())
+        for r_ in _dd["played"]:
+            if _dd["players"][r_[1]]["name"] == f_["fav"]:
+                s_ = str(r_[2] if len(r_) > 2 else "").upper()
+                fo_ = "wo" if any(k in s_ for k in ("W/O", "WO", "DEF", "ABN")) else "ret" if any(k in s_ for k in ("RET", "ABD")) else None
     e.update({"fav": f_["fav"], "fav_i": idx.get(by_norm.get(_nrm(f_["fav"]))), "fav_at": f_["at"],
-              "win": w_["win"] if w_ else None, "win_i": w_.get("win_i") if w_ else None})
-    cal_favs.append({k2: e[k2] for k2 in ("d", "name", "cat", "surf", "fav", "fav_i", "fav_at", "win", "win_i")})
+              "win": w_["win"] if w_ else None, "win_i": w_.get("win_i") if w_ else None, "fav_out": fo_})
+    cal_favs.append({k2: e[k2] for k2 in ("d", "name", "cat", "surf", "fav", "fav_i", "fav_at", "win", "win_i", "fav_out")})
 print("favoris du calendrier :", len(cal_favs), "(dont", _new, "nouveau(x))", "— date simulée " + _sim_day if _sim_day else "")
 
 # ---- point 18 : Coupe Davis / Billie Jean King Cup

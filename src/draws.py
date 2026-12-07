@@ -27,6 +27,26 @@ def slug(text):
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
+def _losers(dt, res):
+    """7/12 : joueurs éliminés = perdants de nos résultats + perdants des matchs que Matchstat connaît mais que nos
+    résultats n'ont pas, quand Matchstat les donne sans score ou avec W/O / abandon (forfait jamais joué : ex. Jarry
+    à Bogota, déclaré forfait en quarts). Renvoie (ensemble des perdants, [(perdant, vainqueur, 'wo'|'ret')])."""
+    P = dt["players"]
+    idx = {slug(p["name"]): i for i, p in enumerate(P)}
+    lost = {x[1] for x in dt["played"]}
+    have = {frozenset(x[:2]) for x in dt["played"]}
+    wo = []
+    for r in res or []:
+        iw, il = idx.get(slug(r[1])), idx.get(slug(r[2]))
+        if iw is None or il is None or frozenset((iw, il)) in have or il in lost:
+            continue
+        sc = str(r[3] or "").upper()
+        if not sc.strip() or any(k in sc for k in ("W/O", "WO", "WALK", "DEF", "RET", "ABD")):
+            wo.append((il, iw, "ret" if ("RET" in sc or "ABD" in sc) else "wo"))
+            lost.add(il)
+    return lost, wo
+
+
 def category(tier, tour):
     t = str(tier or "").lower()
     if "grand slam" in t:
@@ -117,7 +137,7 @@ def one(tour, eid, ev, today):
     if cat == "C":                       # Challengers : pas dans les archives publiques (circuit principal seulement)
         env["SEEDED_ARCHIVE_OFF"] = "1"
     done_f = d / f"{sl}_done.txt"                             # tournoi fini et déjà calculé : rien ne bouge plus
-    _complete = lambda dt: len([i for i in range(len(dt["players"])) if not any(i == x[1] for x in dt["played"])]) == 1
+    _complete = lambda dt: len([i for i in range(len(dt["players"])) if i not in _losers(dt, res)[0]]) == 1
     cached = json.loads((d / f"{sl}_data.json").read_text()) if (d / f"{sl}_data.json").exists() else None
     if ev.get("final") and done_f.exists() and done_f.read_text() == ev.get("fetched", "") and cached and _complete(cached):
         data, note = cached, ["déjà calculé"]
@@ -134,16 +154,28 @@ def one(tour, eid, ev, today):
         if ev.get("final") and _complete(data):              # marqué « fini » seulement s'il reste un seul joueur en lice
             done_f.write_text(ev.get("fetched", ""))
     pl = data["players"]
-    alive = [i for i in range(len(pl)) if not any(i == x[1] for x in data["played"])]
+    lost, wo_ = _losers(data, res)
+    alive = [i for i in range(len(pl)) if i not in lost]
     fav = max(alive or range(len(pl)), key=lambda i: pl[i]["reach"][-1])
     champ = alive[0] if len(alive) == 1 and data["meta"]["n_played"] else None
+    # 5/12 (Cyrus) : un joueur sorti sur FORFAIT ou ABANDON n'a pas été battu dans le jeu → « Notre favori » non compté
+    out = {}
+    for r_ in data["played"]:
+        s_ = str(r_[2] if len(r_) > 2 else "").upper()
+        if any(k in s_ for k in ("W/O", "WO", "DEF", "ABN")):
+            out[pl[r_[1]]["name"]] = "wo"
+        elif any(k in s_ for k in ("RET", "ABD")):
+            out[pl[r_[1]]["name"]] = "ret"
+    for il, iw, k in wo_:                                    # 7/12 : forfaits absents de nos résultats (cas Jarry à Bogota)
+        out.setdefault(pl[il]["name"], k)
     ends = max([r[6] for r in rows if r[6]] or [ev["d"]])
     print(f"  {nom} ({tour.upper()}, {surface}, {size} places) : {len(res)} résultat(s) Matchstat · " + " · ".join(note))
     return {"slug": sl, "circ": tour, "name": nom, "city": city, "cat": cat, "surface": surface, "size": size, "start": ev["d"],
             "last": ends, "final": bool(ev.get("final")) and champ is not None, "n_played": data["meta"]["n_played"],
             "fav": [pl[fav]["name"], pl[fav]["ioc"], round(pl[fav]["reach"][-1], 1)],
             "champ": [pl[champ]["name"], pl[champ]["ioc"]] if champ is not None else None, "ms": eid,
-            "cc": ev.get("cc") or "", "updated": data["meta"]["maj_iso"],
+            "cc": ev.get("cc") or "", "updated": data["meta"]["maj_iso"], "_out": out,
+            "wo": [[pl[il]["name"], pl[iw]["name"]] for il, iw, k in wo_],     # affiches jamais jouées (forfait), pour match_log
             # candidat « notre favori » : meilleure note du tableau AU DÉBUT du tournoi (note0, jamais les résultats)
             "_cand": max(([p["name"], p["ioc"], p.get("note0") if p.get("note0") is not None else p["note"]]
                           for p in pl if not str(p["name"]).startswith("Qualifier ")), key=lambda c: c[2], default=None)}
@@ -171,7 +203,7 @@ def main():
             except Exception as e:                           # jamais bloquant
                 print(f"  {ev.get('name')} : erreur {e}"); x = None
             if x:
-                c = x.pop("_cand", None)
+                c, out_ = x.pop("_cand", None), x.pop("_out", {})
                 if x["slug"] not in picks and not x["final"] and not ev.get("final") and c:
                     import flags
                     picks[x["slug"]] = {"fav": c[0], "iso": flags.iso_player(c[1] or "") or "", "note": round(float(c[2]), 1), "pre": not x["n_played"],
@@ -179,7 +211,7 @@ def main():
                     n_new += 1
                 if x["slug"] in picks:
                     p_ = picks[x["slug"]]
-                    x["pick"] = [p_["fav"], p_.get("iso", ""), p_["at"], p_["pre"]]
+                    x["pick"] = [p_["fav"], p_.get("iso", ""), p_["at"], p_["pre"], out_.get(p_["fav"])]
                 index.append(x)
     order = {"G": 0, "M": 1, "500": 2, "250": 3, "C": 4}
     index.sort(key=lambda x: (x["final"], order.get(x["cat"], 5), x["start"], x["name"]))

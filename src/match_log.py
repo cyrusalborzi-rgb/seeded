@@ -97,6 +97,19 @@ def update(sd, path, today=None):
 
     # 2) résultats (ajoutés une seule fois)
     for k, e in M.items():
+        if "w" in e and not e.get("late") and not e.get("ret"):
+            # 7/12 : la vraie date du match arrive souvent APRÈS le résultat (relevé Matchstat de la nuit) : on corrige le
+            # jour (jamais le %), seulement vers une date fiable postérieure ou égale au jour où l'affiche a été figée
+            d = (sd.get("drawd") or {}).get(e["x"]["slug"])
+            if d:
+                P = d["players"]
+                for row in d["played"]:
+                    if {P[row[0]]["name"], P[row[1]]["name"]} == {e["a"][0], e["b"][0]}:
+                        src = row[4] if len(row) > 4 and row[4] else None
+                        if src and src != str(e["x"].get("start"))[:10] and src >= e["at"][:10] and src != e["d"]:
+                            e["d"] = src
+                            changed = True
+                        break
         if "w" in e or e.get("void"):
             continue
         s = e["x"]["slug"]
@@ -114,6 +127,12 @@ def update(sd, path, today=None):
                     e["d"] = src if src and src != str(e["x"].get("start"))[:10] and src >= e["at"][:10] else max(today.isoformat(), e["at"][:10])
                     if _is_ret(sc):
                         e["ret"] = 1
+                    changed = True
+                    break
+        if "w" not in e:                               # 7/12 : forfait connu par Matchstat mais absent de nos résultats
+            for lo, wi in (draws.get(s) or {}).get("wo", []):
+                if {lo, wi} == {e["a"][0], e["b"][0]}:
+                    e.update({"w": "a" if wi == e["a"][0] else "b", "sc": "W/O", "ret": 1, "d": e["at"][:10]})
                     changed = True
                     break
         if "w" not in e:                               # affiche jamais jouée (tournoi fini ou disparu, ou trop vieille)
