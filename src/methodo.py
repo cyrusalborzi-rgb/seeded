@@ -129,6 +129,7 @@ to turn that level into probabilities. Every number on the site is measured and 
 
 <h2>11. Version history</h2>
 <table class="ver">
+<tr><td>v0.53</td><td>One address per language: seeded-tennis.com in English, seeded-tennis.com/fr in French (better found on Google in both languages); a browser set to French lands on the French version, and the EN | FR switch moves from one to the other</td></tr>
 <tr><td>v0.52</td><td>Score margin in the Elo: a clear win moves the rating more than a narrow one (model a little more accurate); ratings rescaled so the scale stays the same</td></tr>
 <tr><td>v0.51</td><td>"Our favourite" (draws and calendar): a favourite who withdraws or retires is not counted (neither ✓ nor ✗), as for single matches</td></tr>
 <tr><td>v0.50</td><td>Matches page: the last days' finished matches, with the Seeded chance saved before each match and a green / red box (did our favourite win?), plus the score of each day; public log in state/match_log.json</td></tr>
@@ -297,6 +298,7 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 
 <h2>11. Historique des versions</h2>
 <table class="ver">
+<tr><td>v0.53</td><td>Une adresse par langue : seeded-tennis.com en anglais, seeded-tennis.com/fr en français (le site se trouve mieux sur Google dans les deux langues) ; un navigateur réglé en français arrive sur la version française, et le bouton EN | FR passe de l'une à l'autre</td></tr>
 <tr><td>v0.52</td><td>Écart de score dans l'Elo : une victoire nette fait plus bouger la note qu'une victoire serrée (modèle un peu plus précis) ; notes recalées pour garder la même échelle</td></tr>
 <tr><td>v0.51</td><td>« Notre favori » (tableaux et calendrier) : un favori qui déclare forfait ou abandonne n'est pas compté (ni ✓ ni ✗), comme pour les matchs</td></tr>
 <tr><td>v0.50</td><td>Page Matchs : les matchs terminés des derniers jours, avec les chances Seeded enregistrées avant chaque match et une case verte / rouge (notre favori a-t-il gagné ?), plus le bilan de chaque jour ; journal public dans state/match_log.json</td></tr>

@@ -8,9 +8,11 @@ from pathlib import Path
 from page_tournoi import CSS as T_CSS, JS as T_JS
 import methodo, logo, shutil, legal, match_log
 
-import json
+import json, html
+from datetime import datetime, timezone
 from paths import OUT, SITE, TOURNAMENTS, ROOT, STATE
 
+SITE_URL = "seeded-tennis.com"   # point 12 : adresse du site (balises de référencement, plan du site)
 FEEDBACK_FORM = "o9RgDP"        # formulaire Tally « Seeded — Feedback » (réponses : tally.so)
 CONFIG = json.loads((TOURNAMENTS / "tournaments.json").read_text())
 DRAWS_IDX = json.loads((OUT / "draws_index.json").read_text()) if (OUT / "draws_index.json").exists() else []   # point 17
@@ -31,9 +33,10 @@ WTA_THEME = {"#1d3557": "#8a1c4a", "#1d4f91": "#b0285f", "#eef2f7": "#fbeef3", "
              "#c5ef93": "#fbd0e2", "#7fb34b": "#d9799f", "#7a8ea8": "#c993ab", "#c9d3df": "#efd0dc"}
 
 HTML = r"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="__HL__"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seeded — tennis by the numbers</title>
+<title>__TITLE__</title>
+__SEO__
 __FAV__
 <style>
 *{box-sizing:border-box}
@@ -840,6 +843,20 @@ let L = 'en';
 try { L = localStorage.getItem('seeded_lang') || (navigator.language || 'en').startsWith('fr') && 'fr' || 'en'; } catch (e) {}
 if (/[?&]lang=fr/.test(location.search)) L = 'fr';
 const CIRCUIT = '__CIRCUIT__', TL = CIRCUIT === 'wta' ? 'WTA' : 'ATP';
+// point 12 (référencement bilingue, 7/12/2026) : une adresse par langue (anglais = /, français = /fr/). La langue vient de l'adresse ;
+// 1re visite sur l'adresse anglaise avec un navigateur en français (ou choix FR gardé, ou ?lang=fr) → envoyé sur /fr/, même page.
+// PAGE_L vide = fichier autonome (aperçu) : langue choisie dans la page, comme avant.
+const PAGE_L = '__PAGEL__';
+if (PAGE_L) {
+  L = PAGE_L;
+  if (PAGE_L === 'en') {
+    let want = null; try { want = localStorage.getItem('seeded_lang'); } catch (e) {}
+    if (!want) want = (navigator.language || 'en').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+    if (/[?&]lang=fr/.test(location.search)) want = 'fr';
+    if (want === 'fr') location.replace('/fr/' + (CIRCUIT === 'wta' ? 'wta.html' : '') + location.hash);
+  }
+}
+const langUrl = l => (l === 'fr' ? '/fr/' : '/') + (CIRCUIT === 'wta' ? 'wta.html' : '');
 if (CIRCUIT === 'wta') {
   const W = {
     en: x => x.replace(/10 points ≈ 70% chance/g, '10 points ≈ 67% chance').replace(/Slams &amp; Masters( 1000)?/g, 'Slams &amp; WTA 1000').replace(/Masters 1000/g, 'WTA 1000').replace(/\bATP\b/g, 'WTA')
@@ -1887,7 +1904,7 @@ async function shOpen(kind) {
   $('#sh-dl').onclick = () => { const a = document.createElement('a'); a.href = SH.img; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); };
   $('#sh-cp').onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(SH.link()) : Promise.reject()).then(() => $('#sh-msg').textContent = t('sh_cpd'), () => $('#sh-msg').textContent = SH.link()); };
 }
-SH.link = () => `https://${SITE_URL}/${CIRCUIT === 'wta' ? 'wta.html' : ''}${SH.url}`;
+SH.link = () => `https://${SITE_URL}${langUrl(L)}${SH.url}`;          // point 12 : lien dans la langue affichée
 function shClose() { $('#sh-ov').classList.remove('on'); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-share]'); if (b && !b.closest('#tour-app')) shOpen(b.dataset.share); });
 window.SEEDED_SHARE = data => { window._tshare = data; shOpen('tour'); };
@@ -2067,7 +2084,9 @@ function renderAll() { renderFeedback(); renderStatic(); renderHome(); renderHom
 
 // ------------------------------------------------------------ interactions
 document.querySelectorAll('[data-lang]').forEach(a => a.onclick = () => {
-  L = a.dataset.lang; try { localStorage.setItem('seeded_lang', L); } catch (e) {} renderAll(); });
+  L = a.dataset.lang; try { localStorage.setItem('seeded_lang', L); } catch (e) {}
+  if (PAGE_L && L !== PAGE_L) { location.href = langUrl(L) + location.hash; return; }      // point 12 : l'autre langue = l'autre adresse
+  renderAll(); });
 document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { location.hash = rHash(rview, b.dataset.s); });
 document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { location.hash = rHash(b.dataset.v, surf); });
 $('#rq').oninput = renderRating;
@@ -2169,15 +2188,55 @@ def flag_css(d):
     used |= {c for tie in (d.get("tnext") or {}).get("ties", []) for c in tie}   # point 16 : Coupe Davis 2027
     return "\n".join(l for l in flags.css().split("\n") if not l.startswith(".fl-") or l[4:l.index("{")] in used)
 
-def page(data_obj, facts, tour, circ="atp", files=True):
-    h = (HTML.replace("__FAV__", logo.favicon_links(files, circ)).replace("__LOGO__", logo.icon(bg=None)).replace("__LOGO_SVG__", json.dumps(logo.icon(size=128))).replace("__SUPABASE__", SUPABASE_JS)
+SEO_TXT = {
+    "en": ("Seeded — tennis by the numbers | {T} ratings & predictions",
+           "Seeded rates every {T} player out of 100 from their real level and gives each player's chances in every match and draw: "
+           "rankings, player pages, calendar, match predictor, archives."),
+    "fr": ("Seeded — le tennis en chiffres | notes et pronostics {T}",
+           "Seeded note chaque {J} {T} sur 100 selon son vrai niveau et donne les chances de {C} pour chaque match et chaque tableau : "
+           "classements, fiches, calendrier, comparateur, archives."),
+}
+
+
+def seo_head(lang, circ):
+    """Point 12 : balises de référencement d'une page (titre, description, adresse canonique, hreflang, aperçu de partage)."""
+    T = "WTA" if circ == "wta" else "ATP"
+    title, desc = (x.format(T=T, J="joueuse" if circ == "wta" else "joueur", C="chacune" if circ == "wta" else "chacun") for x in SEO_TXT[lang])
+    if circ == "wta":
+        title = title.replace("Seeded —", "Seeded WTA —")
+    f = "wta.html" if circ == "wta" else ""
+    url = {"en": f"https://{SITE_URL}/{f}", "fr": f"https://{SITE_URL}/fr/{f}"}
+    img = f"https://{SITE_URL}/apple-touch-icon{'-wta' if circ == 'wta' else ''}.png"
+    e = html.escape
+    tags = [f'<meta name="description" content="{e(desc)}">', f'<link rel="canonical" href="{url[lang]}">',
+            f'<link rel="alternate" hreflang="en" href="{url["en"]}">', f'<link rel="alternate" hreflang="fr" href="{url["fr"]}">',
+            f'<link rel="alternate" hreflang="x-default" href="{url["en"]}">',
+            '<meta property="og:type" content="website">', '<meta property="og:site_name" content="Seeded">',
+            f'<meta property="og:title" content="{e(title)}">', f'<meta property="og:description" content="{e(desc)}">',
+            f'<meta property="og:url" content="{url[lang]}">', f'<meta property="og:image" content="{img}">',
+            f'<meta property="og:locale" content="{"fr_FR" if lang == "fr" else "en_GB"}">',
+            f'<meta property="og:locale:alternate" content="{"en_GB" if lang == "fr" else "fr_FR"}">',
+            '<meta name="twitter:card" content="summary">']
+    return title, "\n".join(tags)
+
+
+def page(data_obj, facts, tour, circ="atp", files=True, lang=None):
+    """lang=None : fichier autonome (langue choisie dans la page) ; 'en' / 'fr' : page publiée à son adresse (point 12)."""
+    title, seo = seo_head(lang or "en", circ)
+    h = (HTML.replace("__HL__", lang or "en").replace("__TITLE__", html.escape(title)).replace("__SEO__", seo if lang else "")
+             .replace("__PAGEL__", lang or "").replace("__FAV__", logo.favicon_links(files, circ)).replace("__LOGO__", logo.icon(bg=None)).replace("__LOGO_SVG__", json.dumps(logo.icon(size=128))).replace("__SUPABASE__", SUPABASE_JS)
              .replace("__FB__", FEEDBACK_FORM).replace("__M_CSS__", methodo.CSS).replace("__LEGAL__", legal.pages()).replace("__M_EN__", methodo.render("en", facts, circ))
              .replace("__M_FR__", methodo.render("fr", facts, circ)).replace("__CIRCUIT__", circ)
              .replace("__TCSS__", T_CSS).replace("__TJS__", T_JS).replace("__FACTS__", json.dumps(facts))
              .replace("__TOUR__", tour).replace("__DATA__", json.dumps(data_obj))
              .replace("__FLAGS_CSS__", flag_css(data_obj)))
+    if lang:              # point 12 : boutons ATP | WTA vers les adresses propres de la même langue
+        base = "/fr/" if lang == "fr" else "/"
+        h = h.replace('href="index.html" data-circ="atp"', f'href="{base}" data-circ="atp"').replace('href="wta.html" data-circ="wta"', f'href="{base}wta.html" data-circ="wta"')
+    if lang == "fr":      # point 12 : page dans /fr/ → fichiers du site cherchés à la racine
+        h = (h.replace("'data/", "'/data/").replace("`data/", "`/data/")
+              .replace('href="favicon', 'href="/favicon').replace('href="apple-touch', 'href="/apple-touch'))
     if circ == "wta":
-        h = h.replace("<title>Seeded — tennis by the numbers</title>", "<title>Seeded WTA — tennis by the numbers</title>")
         for a, b in WTA_THEME.items():
             h = h.replace(a, b).replace(a.upper(), b).replace(a.replace("#", "%23"), b.replace("#", "%23"))
     return h
@@ -2222,10 +2281,24 @@ for circ, html_name, pdir, h2h_name, alone in (("atp", "index.html", "p", "h2h.j
     want = {x[11] for p in site_data["players"][:10] for x in p.get("pal", []) if len(x) > 11}
     site_data["pdd"] = {i: json.loads((pdsrc / f"{i}.json").read_text()) for i in want if (pdsrc / f"{i}.json").exists()}
     light = {k: v for k, v in site_data.items() if k not in ("h2h", "players", "evh", "drawd", "pdd")}
-    (SITE / html_name).write_text(page(light, facts, tour, circ), encoding="utf-8")
+    (SITE / html_name).write_text(page(light, facts, tour, circ, lang="en"), encoding="utf-8")
+    (SITE / "fr").mkdir(exist_ok=True)          # point 12 : version française à sa propre adresse (/fr/, /fr/wta.html)
+    (SITE / "fr" / html_name).write_text(page(light, facts, tour, circ, lang="fr"), encoding="utf-8")
     # 2) version tout-en-un (fichier unique, pour l'ouvrir sans serveur)
     (OUT / alone).write_text(page(site_data, facts, tour, circ, files=False), encoding="utf-8")
 (SITE / ".nojekyll").write_text("")
+# point 12 : plan du site (4 adresses, chacune avec sa version dans l'autre langue) + robots.txt qui le signale
+_u = lambda l, f: f"https://{SITE_URL}/" + ("fr/" if l == "fr" else "") + f
+_sm = ['<?xml version="1.0" encoding="UTF-8"?>',
+       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+for _f in ("", "wta.html"):
+    for _l in ("en", "fr"):
+        _sm += [f"<url><loc>{_u(_l, _f)}</loc><lastmod>{datetime.now(timezone.utc).date().isoformat()}</lastmod>",
+                f'<xhtml:link rel="alternate" hreflang="en" href="{_u("en", _f)}"/>',
+                f'<xhtml:link rel="alternate" hreflang="fr" href="{_u("fr", _f)}"/>',
+                f'<xhtml:link rel="alternate" hreflang="x-default" href="{_u("en", _f)}"/></url>']
+(SITE / "sitemap.xml").write_text("\n".join(_sm + ["</urlset>"]) + "\n")
+(SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: https://{SITE_URL}/sitemap.xml\n")
 # point 4f : ads.txt prêt ; on y mettra la ligne AdSense (google.com, pub-…, DIRECT, f08c47fec0942fa0) le jour où la pub est activée
 (SITE / "ads.txt").write_text("# ads.txt - seeded-tennis.com\n# Aucune publicité pour l'instant : aucun vendeur autorisé.\n")
 for f in ("favicon-32.png", "apple-touch-icon.png", "favicon.svg", "favicon-32-wta.png", "apple-touch-icon-wta.png"):       # icônes d'onglet / d'écran d'accueil
