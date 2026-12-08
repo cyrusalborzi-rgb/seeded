@@ -19,12 +19,20 @@ DRAWS_IDX = json.loads((OUT / "draws_index.json").read_text()) if (OUT / "draws_
 facts_atp = json.loads((OUT / "facts.json").read_text())        # (point 16 : la Méthodologie WTA a désormais ses propres chiffres)
 
 
+def _with_isos(txt):
+    """8/12 : ajoute le drapeau (iso) de chaque joueur d'un tableau (démo comprise)."""
+    d = json.loads(txt)
+    for p in d.get("players", []):
+        p["iso"] = flags.iso_player(p.get("ioc") or "") or ""
+    return json.dumps(d, ensure_ascii=False)
+
+
 def load_circuit(circ):
     """Données du site pour un circuit : 'atp' -> index.html, 'wta' -> wta.html (point 19)."""
     suf = "_wta" if circ == "wta" else ""
     feat = next(t for t in CONFIG if t.get("featured") and t.get("circuit", "atp") == circ)
     return (json.loads((OUT / f"site_data{suf}.json").read_text()), json.loads((OUT / f"facts{suf}.json").read_text()),
-            (OUT / f"{feat['slug']}_data.json").read_text())        # écrit par tournoi.py
+            _with_isos((OUT / f"{feat['slug']}_data.json").read_text()))        # écrit par tournoi.py
 
 
 # Thème WTA « Framboise » (choix de Cyrus, 20/11) : chaque couleur du thème ATP a sa jumelle rose
@@ -481,7 +489,7 @@ const T = {
   ao_s_live: 'live title odds', ao_s_next: 'title odds before the first ball', ao_s_done: 'final odds',
   dr_h: 'Draws', dr_live: 'In progress', dr_next: 'Draw out', dr_done: 'Just finished', dr_fav: (n, p) => `in the lead: ${n} ${p}`, dr_pick: n => `Our favourite: ${n}`, pick_out_wo: 'walkover — not counted', pick_out_ret: 'retired — not counted', pick_outs_wo: 'walkover', pick_outs_ret: 'retired',
   dr_pick_pre: d => `picked before the first match, on ${d}, then frozen`, dr_pick_late: d => `picked with the ratings from the start of the tournament, frozen on ${d}`,
-  dr_pick_wait: 'Our favourite: coming soon', dr_pick_wait_l: 'Our favourite: named as soon as the draw is complete (qualifiers placed), at the latest when the tournament starts',
+  dr_pick_wait: 'Our favourite: coming soon', dr_size: n => `draw of ${n}`, dr_now: 'updated just now', dr_ago: h => `updated ${h} h ago`, dr_on: d => `updated on ${d}`, dr_pick_wait_l: 'Our favourite: named as soon as the draw is complete (qualifiers placed), at the latest when the tournament starts',
   dr_champ: n => `champion: ${n}`, dr_start: d => `starts ${d}`, dr_load: 'Loading the draw…', dr_err: 'This draw could not be loaded. Try again in a moment.',
   dr_demo: () => `No draw is out right now. Every ${D.circuit === 'wta' ? 'WTA draw' : 'ATP draw (and the Challengers)'} appears here automatically as soon as it is made, with each player's chances updated after every match. Meanwhile, a replay demo: the Australian Open 2026 as if we were after round 3.`,
   cal_draw: 'Draw →',
@@ -596,7 +604,7 @@ const T = {
   fb_btn: '💬 Feedback · got an idea?', fb_title: 'Your feedback helps Seeded', fb_alt: u => `Form not showing? <a href="${u}" target="_blank" rel="noopener">Open it in a new tab</a>`,
   h_trend: 'Trend (6 mo)', spark_tip: (a, b) => `6 months ago: ${a} → now: ${b}`,
   h_player: 'Player', h_ctry: 'Ctry', h_rating: 'Rating', h_gap: 'Gap', h_30: '30 days', h_30s: '30 d', h_rising: 'Rising', h_falling: 'Falling',
-  h_qf: 'QF', h_sf: 'SF', h_f: 'F', h_win: 'WIN', h_upset: 'Upset alert', h_date: 'Date', h_tourn: 'Tournament', h_rd: 'Rd', h_opp: 'Opponent',
+  h_qf: 'QF', h_sf: 'SF', h_f: 'Final', h_win: 'Title', h_upset: 'Upset alert', h_date: 'Date', h_tourn: 'Tournament', h_rd: 'Rd', h_opp: 'Opponent',
   h_opprt: 'Opp. rating', h_score: 'Score', h_pts: 'Points won', h_dur: 'Length',
   pl_dur: (a3, n3, a5, n5) => 'Average match length (completed matches, 12 months): ' + [a3 && `<b>${a3}</b> best of 3 (${n3} matches)`, a5 && `<b>${a5}</b> best of 5 (${n5} matches)`].filter(Boolean).join(' · '),
   cmp_dur: bo => `Avg match length (${bo === '5' ? 'best of 5' : 'best of 3'})`, h_champ: 'Champion', h_odds: 'Our odds', h_ourrk: 'Our rank', h_fav: 'Our #1 favourite',
@@ -664,7 +672,7 @@ const T = {
   ao_s_live: 'chances de titre en direct', ao_s_next: 'chances de titre avant le premier match', ao_s_done: 'chances finales',
   dr_h: 'Tableaux', dr_live: 'En cours', dr_next: 'Tirage fait', dr_done: 'Terminés', dr_fav: (n, p) => `en tête : ${n} ${p}`, dr_pick: n => `Notre favori : ${n}`, pick_out_wo: 'forfait — non compté', pick_out_ret: 'abandon — non compté', pick_outs_wo: 'forfait', pick_outs_ret: 'abandon',
   dr_pick_pre: d => `choisi avant le 1er match, le ${d}, puis figé`, dr_pick_late: d => `choisi avec les notes du début du tournoi, figé le ${d}`,
-  dr_pick_wait: 'Notre favori : à venir', dr_pick_wait_l: 'Notre favori : désigné dès que le tableau est complet (qualifiés placés), au plus tard au début du tournoi',
+  dr_pick_wait: 'Notre favori : à venir', dr_size: n => `tableau de ${n}`, dr_now: 'mis à jour à l\'instant', dr_ago: h => `mis à jour il y a ${h} h`, dr_on: d => `mis à jour le ${d}`, dr_pick_wait_l: 'Notre favori : désigné dès que le tableau est complet (qualifiés placés), au plus tard au début du tournoi',
   dr_champ: n => `vainqueur : ${n}`, dr_start: d => `début le ${d}`, dr_load: 'Chargement du tableau…', dr_err: 'Ce tableau n\'a pas pu être chargé. Réessaie dans un instant.',
   dr_demo: () => `Aucun tableau n'est sorti en ce moment. Chaque ${D.circuit === 'wta' ? 'tableau WTA' : 'tableau ATP (et les Challengers)'} s'affiche ici tout seul dès le tirage, avec les chances de chaque joueur mises à jour après chaque match. En attendant, une démo rejouée : l'Open d'Australie 2026 comme si on était après le 3e tour.`,
   cal_draw: 'Tableau →',
@@ -779,7 +787,7 @@ const T = {
   fb_btn: '💬 Ton avis · une idée ?', fb_title: 'Ton avis aide Seeded à progresser', fb_alt: u => `Le formulaire ne s'affiche pas ? <a href="${u}" target="_blank" rel="noopener">Ouvre-le dans un nouvel onglet</a>`,
   h_trend: 'Tendance (6 mois)', spark_tip: (a, b) => `Il y a 6 mois : ${a} → aujourd'hui : ${b}`,
   h_player: 'Joueur', h_ctry: 'Pays', h_rating: 'Note', h_gap: 'Écart', h_30: '30 jours', h_30s: '30 j', h_rising: 'En hausse', h_falling: 'En baisse',
-  h_qf: 'QF', h_sf: 'DF', h_f: 'F', h_win: 'TITRE', h_upset: 'Alerte surprise', h_date: 'Date', h_tourn: 'Tournoi', h_rd: 'Tour', h_opp: 'Adversaire',
+  h_qf: '1/4', h_sf: '1/2', h_f: 'Finale', h_win: 'Titre', h_upset: 'Alerte surprise', h_date: 'Date', h_tourn: 'Tournoi', h_rd: 'Tour', h_opp: 'Adversaire',
   h_opprt: 'Note adv.', h_score: 'Score', h_pts: 'Points gagnés', h_dur: 'Durée',
   pl_dur: (a3, n3, a5, n5) => 'Durée moyenne d\'un match (matchs terminés, 12 mois) : ' + [a3 && `<b>${a3}</b> en 2 sets gagnants (${n3} matchs)`, a5 && `<b>${a5}</b> en 3 sets gagnants (${n5} matchs)`].filter(Boolean).join(' · '),
   cmp_dur: bo => `Durée moyenne d'un match (${bo === '5' ? '3 sets gagnants' : '2 sets gagnants'})`, h_champ: 'Vainqueur', h_odds: 'Nos chances', h_ourrk: 'Notre rang', h_fav: 'Notre favori n°1',
@@ -798,7 +806,7 @@ const T = {
                'Shanghai Masters': 'Shanghai', 'Monte Carlo': 'Monte-Carlo', 'Bucharest': 'Bucarest', 'Geneva': 'Genève', 'Hamburg': 'Hambourg', 'Barcelona': 'Barcelone',
                'Vienna': 'Vienne', 'Brussels': 'Bruxelles', 'Basel': 'Bâle', 'Beijing': 'Pékin', 'Kitzbuhel': 'Kitzbühel', 'Bastad': 'Båstad',
                'Mallorca': 'Majorque', "'s-Hertogenbosch": 'Bois-le-Duc', 'Queen\'s Club': 'Queen\'s', 'Washington': 'Washington'})[x] || x,
-  round: x => ({R128: '64es', R64: '32es', R32: '16es', R16: '8es', QF: 'QF', SF: 'DF', F: 'F', RR: 'Poules', BR: '3e place'})[x] || x,
+  round: x => ({R128: '64es', R64: '32es', R32: '16es', R16: '8es', QF: '1/4', SF: '1/2', F: 'F', RR: 'Poules', BR: '3e place'})[x] || x,
   nav_contest: 'Concours', ct_h: 'Battez le modèle', ct_meta: "Trouve le vainqueur de chaque match. Moins Seeded croyait en ton joueur, plus ça rapporte.",
   ct_how: `<b>Comment jouer</b><ol style="margin:4px 0 0 18px;padding:0"><li>Clique sur le joueur que tu vois gagner (modifiable jusqu'au début du match).</li><li>Bon choix : tu gagnes les points affichés sur le bouton. Plus ton joueur était outsider pour Seeded, plus ça rapporte (favori à 80 % → 13 pts, outsider à 20 % → 50 pts).</li><li>Mauvais choix : 0 point. Seeded joue toujours son favori : finis devant lui !</li></ol>`,
   lg_h: 'Ligues privées', lg_all: 'Général', lg_intro: 'Joue contre tes potes : crée une ligue, envoie-leur le code, et vous avez votre classement rien qu\'à vous (mêmes points que le général).',
@@ -1659,9 +1667,24 @@ function renderDrawSel() {
     G[k].map(x => `<a class="dc ${x.slug === DSL ? 'on' : ''}" href="#tournament/${x.slug}"><b>${dName(x)}</b>${dCat(x.cat)}<small>${dSub(x)}</small></a>`).join('') + '</div></div>').join('');
   const on = el.querySelector('.dc.on'); if (on) on.scrollIntoView({block: 'nearest', inline: 'nearest'});
 }
+// 8/12 (page Tableaux plus claire) : l'en-tête du tournoi devient un encadré gris (nom, catégorie, surface, avancement,
+// mise à jour, Notre favori) affiché par le composant (window.SEEDED_HEAD) ; drapeau pour chaque joueur (window.SEEDED_FLAG)
+window.SEEDED_FLAG = flagH;
+function dAgo(iso) {
+  const h = (Date.now() - Date.parse(iso + (iso.length <= 16 ? ':00Z' : ''))) / 36e5;
+  return h < 1 ? t('dr_now') : h < 24 ? t('dr_ago', Math.round(h)) : t('dr_on', dfmt(iso.slice(0, 10)));
+}
+function dHead(x, st) {
+  const pk = dPickBar(x).replace(/^<div class="dpkb">/, '').replace(/<\/div>$/, '');
+  return `<div class="box"><h2>${dName(x)}</h2><div class="boxin">` +
+    `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:${pk ? 6 : 0}px">${catChip(x.cat)} ${sfChip(SFCODE[String(x.surface).toLowerCase()] || 'H')} ` +
+    `<span class="meta" style="margin:0">${t('dr_size', x.size)} · ${st} · ${dAgo(x.updated)}</span></div>${pk ? `<div>${pk}</div>` : ''}</div></div>`;
+}
 function showDraw(sl) {
   DSL = sl && DRAWS.some(x => x.slug === sl) ? sl : null; renderDrawSel();
-  $('#dpk').innerHTML = DSL ? dPickBar(DRAWS.find(x => x.slug === DSL)) : '';
+  $('#dpk').innerHTML = '';
+  const xd = DSL ? DRAWS.find(x => x.slug === DSL) : null;
+  window.SEEDED_HEAD = xd ? (d, st) => dHead(xd, st) : null;
   if (!DSL) { TOUR = SeededTournament($('#tour-app'), DT, L); return; }
   const want = DSL; TOUR = null;
   $('#tour-app').innerHTML = `<div class="meta" style="padding:20px 10px">${t('dr_load')}</div>`;
@@ -1767,7 +1790,7 @@ function renderHomeDraw() {                                  // encadré de l'ac
     const key = i => P[i].reach.slice().reverse(), cmp = (a, b) => { const A = key(a), B = key(b); for (let k = 0; k < A.length; k++) if (A[k] !== B[k]) return B[k] - A[k]; return 0; };
     const ids = P.map((p, i) => i), alive = ids.filter(i => !lost.has(i)), top = (x.final ? ids : alive).sort(cmp).slice(0, 5);
     $('#ao-mini').innerHTML = `<tr><th>${t('h_player')}</th><th>${t('h_qf')}</th><th>${t('h_sf')}</th><th>${t('h_f')}</th><th>${t('h_win')}</th></tr>` +
-      top.map(i => `<tr><td><b>${nlink(P[i].name)}</b></td><td class="n">${fmt(P[i].reach[NR - 3])}</td><td class="n">${fmt(P[i].reach[NR - 2])}</td><td class="n">${fmt(P[i].reach[NR - 1])}</td><td class="n b">${pct(P[i].reach[NR])}</td></tr>`).join('');
+      top.map(i => `<tr><td><b>${(nl => (/class="fl/.test(nl) ? '' : flagH(P[i].iso || '')) + nl)(nlink(P[i].name))}</b></td><td class="n">${fmt(P[i].reach[NR - 3])}</td><td class="n">${fmt(P[i].reach[NR - 2])}</td><td class="n">${fmt(P[i].reach[NR - 1])}</td><td class="n b">${pct(P[i].reach[NR])}</td></tr>`).join('');
   }).catch(() => {});
 }
 
@@ -2187,7 +2210,7 @@ def flag_css(d):
     """Point 1 : feuille de style des drapeaux, réduite aux pays présents dans les données de la page."""
     used = {r.get("iso") for r in d.get("ranking", [])} | set((d.get("tflags") or {}).values())
     used |= {e.get("iso") for e in (d.get("cal") or {}).get("ch", []) if isinstance(e, dict)}
-    used |= set(d.get("pal_isos") or []) | {x.get("iso") for x in d.get("draws") or []}
+    used |= set(d.get("pal_isos") or []) | {x.get("iso") for x in d.get("draws") or []} | set(d.get("draw_isos") or [])
     used |= {c for tie in (d.get("tnext") or {}).get("ties", []) for c in tie}   # point 16 : Coupe Davis 2027
     return "\n".join(l for l in flags.css().split("\n") if not l.startswith(".fl-") or l[4:l.index("{")] in used)
 
@@ -2265,11 +2288,17 @@ for circ, html_name, pdir, h2h_name, alone in (("atp", "index.html", "p", "h2h.j
     if circ == "atp":
         for f in ddir.glob("*.json"):
             f.unlink()
-    site_data["drawd"] = {}
+    site_data["drawd"], _disos = {}, set()
     for x in site_data["draws"]:
         src = OUT / "draws" / f"{x['slug']}_data.json"
-        (ddir / f"{x['slug']}.json").write_text(src.read_text())
-        site_data["drawd"][x["slug"]] = json.loads(src.read_text())
+        _dd = json.loads(src.read_text())
+        for _p in _dd.get("players", []):            # 8/12 : drapeau de CHAQUE joueur du tableau (avant : seulement le top 300)
+            _p["iso"] = flags.iso_player(_p.get("ioc") or "") or ""
+            _disos.add(_p["iso"])
+        (ddir / f"{x['slug']}.json").write_text(json.dumps(_dd, ensure_ascii=False))
+        site_data["drawd"][x["slug"]] = _dd
+    _disos |= {_p.get("iso") for _p in json.loads(tour).get("players", [])}      # démo AO 2026 comprise
+    site_data["draw_isos"] = sorted(i for i in _disos if i)
     site_data["upc"] = upcoming(site_data)          # point 9 (liste) : matchs à venir, page « Matchs » + encadré de l'accueil
     # point 14 : matchs passés (proba figée dès que l'affiche est connue, résultat ajouté ensuite) → state/match_log*.json
     site_data["past"] = match_log.update(site_data, STATE / ("match_log_wta.json" if circ == "wta" else "match_log.json"))

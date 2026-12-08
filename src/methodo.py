@@ -130,6 +130,7 @@ to turn that level into probabilities. Every number on the site is measured and 
 
 <h2>11. Version history</h2>
 <table class="ver">
+<tr><td>v0.55</td><td>Clearer Draws page: the tournament header in one box (category, surface, progress, our favourite), the title chance first then Final, SF, QF, a flag for every player, the explanation and knocked-out players folded away; shorter names in the draw view</td></tr>
 <tr><td>v0.54</td><td>“Our favourite”: named as soon as the draw is complete (qualifiers placed), at the latest when the tournament starts; replaced if he withdraws before playing; one single favourite per tournament everywhere on the site</td></tr>
 <tr><td>v0.53</td><td>One address per language: seeded-tennis.com in English, seeded-tennis.com/fr in French (better found on Google in both languages); a browser set to French lands on the French version, and the EN | FR switch moves from one to the other</td></tr>
 <tr><td>v0.52</td><td>Score margin in the Elo: a clear win moves the rating more than a narrow one (model a little more accurate); ratings rescaled so the scale stays the same</td></tr>
@@ -301,6 +302,7 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 
 <h2>11. Historique des versions</h2>
 <table class="ver">
+<tr><td>v0.55</td><td>Page Tableaux plus claire : l'en-tête du tournoi en un seul encadré (catégorie, surface, avancement, Notre favori), la chance de titre en premier puis Finale, 1/2, 1/4, un drapeau pour chaque joueur, l'explication et les éliminés repliés ; noms raccourcis dans le tableau en arbre</td></tr>
 <tr><td>v0.54</td><td>« Notre favori » : désigné dès que le tableau est complet (qualifiés placés), au plus tard au début du tournoi ; remplacé s'il déclare forfait avant d'avoir joué ; un seul favori par tournoi partout sur le site</td></tr>
 <tr><td>v0.53</td><td>Une adresse par langue : seeded-tennis.com en anglais, seeded-tennis.com/fr en français (le site se trouve mieux sur Google dans les deux langues) ; un navigateur réglé en français arrive sur la version française, et le bouton EN | FR passe de l'une à l'autre</td></tr>
 <tr><td>v0.52</td><td>Écart de score dans l'Elo : une victoire nette fait plus bouger la note qu'une victoire serrée (modèle un peu plus précis) ; notes recalées pour garder la même échelle</td></tr>

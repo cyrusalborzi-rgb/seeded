@@ -9,7 +9,7 @@ import json
 CSS = r"""
 .st-wrap h1{font-size:18px;margin:12px 0 2px}
 .st-meta{color:#555;margin-bottom:8px;font-size:12px}
-.st-share{font:inherit;font-size:12px;font-weight:bold;padding:5px 10px;margin:0 0 8px;border:1px solid #1d3557;background:#1d3557;color:#fff;cursor:pointer}
+.st-share{font:inherit;font-size:12px;font-weight:bold;padding:4px 10px;margin:0 0 8px;border:1px solid #1d3557;background:#fff;color:#1d3557;cursor:pointer}
 .st-note{background:#f4f4f4;border:1px solid #ddd;padding:6px 8px;margin:8px 0;font-size:12px;line-height:1.5}
 .st-wrap input.st-q{font:inherit;padding:3px 6px;border:1px solid #bbb;margin:4px 0 6px;width:220px}
 .st-wrap table{border-collapse:collapse;width:100%}
@@ -22,15 +22,20 @@ CSS = r"""
 .st-wrap tr.out td{color:#999;background:#f2f2f2!important;font-weight:normal} .st-wrap tr.out td.pl{text-decoration:line-through}
 .st-wrap tr.wout td{color:#b07a2a;background:#fff8ec!important;font-weight:normal} .st-wrap tr.wout td.pl{text-decoration:line-through}
 .st-wrap tr.pick td{background:#fff1d6!important}
-.st-tabs{display:flex;border-bottom:2px solid #1d3557;margin:10px 0 8px}
-.st-tab{font:inherit;font-weight:bold;padding:6px 16px;border:1px solid #ccc;border-bottom:none;background:#eee;cursor:pointer;margin-right:2px}
-.st-tab.on{background:#1d3557;color:#fff;border-color:#1d3557}
+.st-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
+.st-tab{font:inherit;font-size:13px;padding:5px 14px;border:1px solid #1d3557;border-radius:14px;background:#fff;color:#1d3557;cursor:pointer}
+.st-tab.on{background:#1d3557;color:#fff}
+.st-howl{font-size:12px;color:#1d4f91;cursor:pointer;margin-left:4px} .st-howl:hover{text-decoration:underline}
+.st-tabs .st-sp{flex:1} .st-tabs .st-share{margin:0}
+.st-wrap td.ti{font-weight:bold} .st-wrap .fl{margin-right:5px}
+.st-elim{margin:6px 0;font-size:12.5px} .st-elim a{cursor:pointer;color:#1d4f91}
+@media (max-width:760px){.st-wrap .hm{display:none}}
 .st-vbar{margin:4px 0 8px} .st-vb{font:inherit;font-size:12px;padding:3px 9px;border:1px solid #bbb;background:#f6f6f6;cursor:pointer;margin:0 3px 3px 0}
 .st-vb.on{background:#d9e4f1;border-color:#1d3557;font-weight:bold}
 .st-bwrap{overflow-x:auto;-webkit-overflow-scrolling:touch} .st-tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media (max-width:760px){.st-wrap input.st-q{width:100%} .st-tab{padding:6px 10px;font-size:12px} .st-wrap td,.st-wrap th{padding:3px 4px;font-size:12px}
-  .st-rd{width:200px} .st-sc{font-size:12px} .st-sc button{width:100%;margin-top:4px}} .st-bv{display:flex;gap:10px;min-width:max-content}
-.st-rd{display:flex;flex-direction:column;width:245px}
+  .st-rd{width:172px} .st-sc{font-size:12px} .st-sc button{width:100%;margin-top:4px}} .st-bv{display:flex;gap:10px;min-width:max-content}
+.st-rd{display:flex;flex-direction:column;width:230px}
 .st-rh{background:#e6e6e6;border:1px solid #ccc;text-align:center;font-weight:bold;padding:3px;margin-bottom:6px}
 .st-rb{display:flex;flex-direction:column;justify-content:space-around;flex:1;gap:6px}
 .st-m{border:1px solid #bbb;background:#fff;font-size:12px}
@@ -63,12 +68,13 @@ function SeededTournament(root, D, lang) {
       meta: (maj, st, sims) => `Updated ${maj} · ${st} · ${sims} simulated draws`,
       st0: 'before the first ball', stN: (n, r) => `${n} matches played (through ${r})`,
       tab0: 'Title odds', tab1: 'Draw · What if?',
-      note0: 'Rating = current Seeded Rating /100, updated after every match of the tournament; the small number = change since the start of the tournament (10 points ≈ 70% win chance). Each cell = chance (%) to <b>reach</b> that round. WIN = chance to win the title. +/- = change since the previous update. Court time = total time on court in this tournament. Click a column to sort.',
+      note0: '<b>Title</b> = chance to win the tournament. <b>Final</b>, <b>SF</b>, <b>QF</b> = chance to <b>reach</b> that round. Rating = current Seeded Rating /100 (10 points apart ≈ 70% chance to win). +/- = change since the previous update. Click a column to sort.',
+      howl: 'How to read?', elim: n => `Knocked out (${n})`, elimH: 'Hide knocked-out players',
       search: 'Search a player…', player: 'Player', ctry: 'Ctry', rating: 'Rating', delta: '+/-', change: 'Change', court: 'Court time', courtTip: 'Total time on court in this tournament (retirements included)', durTip: 'Match length',
-      col: {16: 'R16', 8: 'QF', 4: 'SF', 2: 'F', 1: 'WIN'},
+      col: {16: 'R16', 8: 'QF', 4: 'SF', 2: 'Final', 1: 'Title'},
       rnd: {2: 'Final', 4: 'Semis', 8: 'Quarters', 16: 'R16'}, rndN: k => `Round ${k}`, champ: 'Champion',
       vQF: 'Quarters → Final', vS: q => `Section ${q}`, vAll: 'Draw',
-      how: '<b>What if?</b> <span class="st-plus">Seeded+</span> &nbsp;Click a player to make him win his match — the whole tournament is replayed instantly. Click him again to cancel.',
+      how: '<b>What if?</b> Click a player to make him win his match: the whole tournament is replayed instantly. Click again to cancel.',
       how2: 'Played matches show the score and the match length · upcoming matches show each player\'s chance to win · undecided slots show the two most likely players (click a name to send him there).',
       scen: 'Your scenario:', reset: 'Back to reality', replayed: n => `${n} draws replayed`,
       reach: (k, left) => left === 1 ? 'wins the title' : left === 2 ? 'into the final' : left === 4 ? 'into the semis' : left === 8 ? 'into the quarters' : left === 16 ? 'into the last 16' : `into round ${k + 1}`,
@@ -80,12 +86,13 @@ function SeededTournament(root, D, lang) {
       meta: (maj, st, sims) => `Mis à jour le ${maj} · ${st} · ${sims} tableaux simulés`,
       st0: 'avant le premier match', stN: (n, r) => `${n} matchs joués (jusqu'au ${r})`,
       tab0: 'Chances de titre', tab1: 'Tableau · Et si ?',
-      note0: 'Note = Seeded Rating /100 actuel, mis à jour après chaque match du tournoi ; le petit chiffre = évolution depuis le début du tournoi (10 points d\'écart ≈ 70 % de chances de gagner). Chaque case = chance (%) d\'<b>atteindre</b> ce tour. TITRE = chance de gagner le tournoi. +/- = évolution depuis la dernière mise à jour. Temps de jeu = temps total passé sur le court dans ce tournoi. Clique sur une colonne pour trier.',
+      note0: '<b>Titre</b> = chance de gagner le tournoi. <b>Finale</b>, <b>1/2</b>, <b>1/4</b> = chance d\'<b>atteindre</b> ce tour. Note = Seeded Rating /100 actuel (10 points d\'écart ≈ 70 % de chances de gagner). +/- = évolution depuis la dernière mise à jour. Clique sur une colonne pour trier.',
+      howl: 'Comment lire ?', elim: n => `Éliminés (${n})`, elimH: 'Masquer les éliminés',
       search: 'Chercher un joueur…', player: 'Joueur', ctry: 'Pays', rating: 'Note', delta: '+/-', change: 'Écart', court: 'Temps de jeu', courtTip: 'Temps total passé sur le court dans ce tournoi (abandons compris)', durTip: 'Durée du match',
-      col: {16: '8es', 8: 'QF', 4: 'DF', 2: 'F', 1: 'TITRE'},
+      col: {16: '8es', 8: '1/4', 4: '1/2', 2: 'Finale', 1: 'Titre'},
       rnd: {2: 'Finale', 4: 'Demies', 8: 'Quarts', 16: '8es de finale'}, rndN: k => k === 1 ? '1er tour' : `${k}e tour`, champ: 'Vainqueur',
       vQF: 'Quarts → Finale', vS: q => `Partie ${q}`, vAll: 'Tableau',
-      how: '<b>Et si ?</b> <span class="st-plus">Seeded+</span> &nbsp;Clique sur un joueur pour le faire gagner son match — tout le tournoi est rejoué instantanément. Reclique dessus pour annuler.',
+      how: '<b>Et si ?</b> Clique sur un joueur pour le faire gagner son match : tout le tournoi est rejoué instantanément. Reclique pour annuler.',
       how2: 'Matchs joués : le score et la durée du match · matchs à venir : les chances de chaque joueur · cases pas encore connues : les deux joueurs les plus probables (clique sur un nom pour l\'y envoyer).',
       scen: 'Ton scénario :', reset: 'Revenir à la réalité', replayed: n => `${n} tableaux rejoués`,
       reach: (k, left) => left === 1 ? 'remporte le titre' : left === 2 ? 'en finale' : left === 4 ? 'en demies' : left === 8 ? 'en quarts' : left === 16 ? 'en 8es' : `au ${k + 1}e tour`,
@@ -100,6 +107,9 @@ function SeededTournament(root, D, lang) {
   const pc = (v, d = 0) => nf(v, d) + (L === 'fr' ? ' %' : '%');
   const N = D.players.length, B = D.bracket, SIZE = B.length, NR = Math.round(Math.log2(SIZE));
   const name = i => i < 0 ? 'BYE' : D.players[i].name;
+  const short = i => { if (i < 0) return 'BYE'; const w = D.players[i].name.split(' ');      // 8/12 : « N. Jarry » dans le tableau en arbre
+    return w.length > 1 && !/^Qualifier/.test(D.players[i].name) ? w[0][0] + '. ' + w.slice(1).join(' ') : D.players[i].name; };
+  const flag = i => i >= 0 && window.SEEDED_FLAG && D.players[i].iso ? window.SEEDED_FLAG(D.players[i].iso) : '';
   const tag = i => { const p = D.players[i]; const s = !p ? '' : p.seed ? `[${p.seed}]` : p.entry ? `(${p.entry})` : '';   // point 17 : tête de série / Q, WC…
     return s ? ` <small class="st-sd">${s}</small>` : ''; };
   const pos = new Int32Array(N); B.forEach((p, k) => { if (p >= 0) pos[p] = k; });
@@ -160,23 +170,29 @@ function SeededTournament(root, D, lang) {
 
   // ---------------------------------------------------------------- rendu
   root.innerHTML = `<div class="st-wrap">
-    <h1 data-r="title"></h1><div class="st-meta" data-r="meta"></div>
-    <button class="st-share" data-r="share" data-tshare="1" style="display:none"></button>
+    <div data-r="head"></div><h1 data-r="title"></h1><div class="st-meta" data-r="meta"></div>
     <div class="st-sc" data-r="sc"></div>
-    <div class="st-tabs"><button class="st-tab on" data-tab="0"></button><button class="st-tab" data-tab="1"></button></div>
-    <div data-r="p0"><div class="st-note" data-r="note0"></div><input class="st-q" data-r="q"><div class="st-tw"><table data-r="t"></table></div></div>
-    <div data-r="p1" style="display:none"><div class="st-how" data-r="how"></div><div class="st-meta" data-r="how2"></div>
+    <div class="st-tabs"><button class="st-tab on" data-tab="0"></button><button class="st-tab" data-tab="1"></button><a class="st-howl" data-r="howl" data-howl="1"></a>
+      <span class="st-sp"></span><button class="st-share" data-r="share" data-tshare="1" style="display:none"></button></div>
+    <div class="st-note" data-r="note0" style="display:none"></div>
+    <div data-r="p0"><input class="st-q" data-r="q"><div class="st-tw"><table data-r="t"></table></div><div class="st-elim" data-r="elim"></div></div>
+    <div data-r="p1" style="display:none"><div class="st-how" data-r="how"></div>
       <div class="st-vbar" data-r="vbar"></div><div class="st-bwrap" data-r="bwrap"></div></div></div>`;
   const R = k => root.querySelector(`[data-r="${k}"]`);
-  let tab = 0, view = 0, sortCol = NR, sortDir = -1;
+  let tab = 0, view = 0, sortCol = NR, sortDir = -1, help = false, showOut = false;
 
   function header() {
     R('title').textContent = t().title(D.meta.nom_l?.[L] || D.meta.nom);
     const st = D.meta.n_played ? t().stN(D.meta.n_played, colLabelForRound(D.meta.last_round)) : t().st0;
     const maj = new Date(D.meta.maj_iso).toLocaleString(L === 'fr' ? 'fr-FR' : 'en-GB', {day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'});
     R('meta').textContent = t().meta(maj, st, D.meta.sims.toLocaleString(L === 'fr' ? 'fr-FR' : 'en'));
+    // 8/12 : sur le site, l'en-tête du tournoi est un encadré (window.SEEDED_HEAD : nom, catégorie, surface, avancement, Notre favori)
+    const hd = window.SEEDED_HEAD ? window.SEEDED_HEAD(D, st, L) : '';
+    R('head').innerHTML = hd || ''; R('title').style.display = R('meta').style.display = hd ? 'none' : '';
     root.querySelectorAll('.st-tab').forEach((b, i) => { b.textContent = i ? t().tab1 : t().tab0; b.classList.toggle('on', i === tab); });
-    R('note0').innerHTML = t().note0; R('q').placeholder = t().search; R('how').innerHTML = t().how; R('how2').textContent = t().how2;
+    R('howl').textContent = (help ? '▾ ' : 'ⓘ ') + t().howl;
+    R('note0').innerHTML = tab ? t().how2 : t().note0; R('note0').style.display = help ? '' : 'none';
+    R('q').placeholder = t().search; R('q').style.display = N > 32 ? '' : 'none'; R('how').innerHTML = t().how;
     R('p0').style.display = tab ? 'none' : ''; R('p1').style.display = tab ? '' : 'none';
     if (window.SEEDED_SHARE) { R('share').style.display = ''; R('share').textContent = window.SEEDED_SHL ? window.SEEDED_SHL() : 'Share'; }
   }
@@ -204,26 +220,30 @@ function SeededTournament(root, D, lang) {
     const what = picks().length > 0, q = (R('q').value || '').toLowerCase();
     const rows = D.players.map((p, i) => ({i, p, r: CUR.map(x => x[i]), out: !!LOST[i], wout: what && !LOST[i] && isOutWhatIf(i)}));
     rows.sort((a, b) => (a.out - b.out) || (a.wout - b.wout) || sortDir * (a.r[sortCol] - b.r[sortCol]) || (b.p.level - a.p.level));
-    const cols = []; for (let k = 1; k <= NR; k++) if ((SIZE >> k) <= 64) cols.push(k);
+    const cols = []; for (let k = NR; k >= 1; k--) if ((SIZE >> k) <= 8) cols.push(k);      // 8/12 : Titre, Finale, 1/2, 1/4 (le titre en premier)
+    const cx = k => (k === NR ? ' ti' : '') + ((SIZE >> k) >= 8 ? ' hm' : '');
     const noteDelta = p => { if (p.note0 == null || p.note == null) return ''; const d = p.note - p.note0;
       return Math.abs(d) < 0.1 ? '' : `<span class="st-nd ${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${nf(d)}</span>`; };
-    const cell = v => v <= 0 ? '<td class="n z">–</td>' : v >= 99.95 ? '<td class="n" style="background:#cfe8b5">100</td>' :
-      `<td class="n" style="background:rgba(70,140,40,${(Math.pow(v / 100, .6) * .55).toFixed(3)})">${v >= .1 ? nf(v) : '&lt;' + nf(.1)}</td>`;
+    const cell = (v, x = '') => v <= 0 ? `<td class="n z${x}">–</td>` : v >= 99.95 ? `<td class="n${x}" style="background:#cfe8b5">100</td>` :
+      `<td class="n${x}" style="background:rgba(70,140,40,${(Math.pow(v / 100, .6) * .55).toFixed(3)})">${v >= .1 ? nf(v) : '&lt;' + nf(.1)}</td>`;
     const showCourt = D.players.some(p => p.court);
-    let h = `<tr><th>#</th><th>${t().player}</th><th>${t().ctry}</th><th>${window.SEEDED_TL || 'ATP'}</th><th>${t().rating}</th>` +
-      cols.map(k => `<th class="s" data-sort="${k}">${colLabel(k)}${sortCol === k ? (sortDir < 0 ? ' ▼' : ' ▲') : ''}</th>`).join('') +
-      `<th${what ? ` title="${t().changeTip}"` : ''}>${what ? t().change : t().delta}</th>` +
-      (showCourt ? `<th title="${t().courtTip}">${t().court}</th>` : '') + '</tr>';
+    let h = `<tr><th>#</th><th style="text-align:left">${t().player}</th>` +
+      cols.map(k => `<th class="s${cx(k).replace(' ti', '')}" data-sort="${k}">${colLabel(k)}${sortCol === k ? (sortDir < 0 ? ' ▼' : ' ▲') : ''}</th>`).join('') +
+      `<th class="hm">${t().rating}</th><th class="hm"${what ? ` title="${t().changeTip}"` : ''}>${what ? t().change : t().delta}</th>` +
+      (showCourt ? `<th class="hm" title="${t().courtTip}">${t().court}</th>` : '') + '</tr>';
     let n = 0;
-    h += rows.filter(o => o.p.name.toLowerCase().includes(q)).map(o => {
+    const nOut = rows.filter(o => o.out).length;
+    R('elim').innerHTML = nOut ? `<a data-elim="1">${showOut ? '▾ ' + t().elimH : '▸ ' + t().elim(nOut)}</a>` : '';
+    h += rows.filter(o => o.p.name.toLowerCase().includes(q) && (showOut || !o.out || q)).map(o => {
       n++; const d = what ? o.r[NR] - BASE[NR][o.i] : o.p.delta;
-      const dc = (d == null || o.out || Math.abs(d) < .1) ? `<td class="n z">${o.out || d == null ? '–' : '='}</td>` :
-        `<td class="n ${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${nf(d)}</td>`;
+      const dc = (d == null || o.out || Math.abs(d) < .1) ? `<td class="n z hm">${o.out || d == null ? '–' : '='}</td>` :
+        `<td class="n hm ${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${nf(d)}</td>`;
       const cls = o.out ? 'out' : o.wout ? 'wout' : FW[o.i] > RW[o.i] ? 'pick' : '';
-      return `<tr class="${cls}"><td class="n">${n}</td><td class="pl">${window.SEEDED_PLINK ? window.SEEDED_PLINK(o.p.name) : o.p.name}${tag(o.i)}${FW[o.i] > RW[o.i] ? ' 🔮' : ''}</td><td>${o.p.ioc || ''}</td>
-        <td class="n">${o.p.atp ?? ''}</td><td class="n">${nf(o.p.note ?? (o.p.level - 1000) / 15)}${noteDelta(o.p)}</td>` +
-        cols.map(k => o.out ? '<td class="n z">–</td>' : cell(o.r[k])).join('') + dc +
-        (showCourt ? `<td class="n st-ct">${dur(o.p.court) || '–'}</td>` : '') + '</tr>';
+      const pl = window.SEEDED_PLINK ? window.SEEDED_PLINK(o.p.name) : o.p.name;
+      return `<tr class="${cls}"><td class="n">${n}</td><td class="pl" style="white-space:normal">${/class="fl/.test(pl) ? '' : flag(o.i)}${pl}${tag(o.i)}${FW[o.i] > RW[o.i] ? ' 🔮' : ''}</td>` +
+        cols.map(k => o.out ? `<td class="n z${cx(k)}">–</td>` : cell(o.r[k], cx(k))).join('') +
+        `<td class="n hm">${nf(o.p.note ?? (o.p.level - 1000) / 15)}${noteDelta(o.p)}</td>` + dc +
+        (showCourt ? `<td class="n st-ct hm">${dur(o.p.court) || '–'}</td>` : '') + '</tr>';
     }).join('');
     R('t').innerHTML = h;
   }
@@ -236,7 +256,7 @@ function SeededTournament(root, D, lang) {
     return {t: 'open', c: ranked.slice(0, 2).filter(p => reach(p, k) >= .05)};
   }
   const ln = (i, right, cls, wins, tip) =>
-    `<div class="st-l ${cls}"${wins ? ` data-win="${i},${wins}" title="${tip}"` : ''}><span>${name(i)}${i >= 0 ? tag(i) : ''}</span><b>${right}</b></div>`;
+    `<div class="st-l ${cls}"${wins ? ` data-win="${i},${wins}" title="${tip}"` : ''}><span>${flag(i)}${short(i)}${i >= 0 ? tag(i) : ''}</span><b>${right}</b></div>`;
   function box(k, j) {
     const span = 2 ** (k + 1), lo = j * span;
     const sa = side(B.slice(lo, lo + span / 2), k), sb = side(B.slice(lo + span / 2, lo + span), k), out = [];
@@ -257,8 +277,8 @@ function SeededTournament(root, D, lang) {
         else if (s.t === 'bye') out.push('<div class="st-l lose"><span>BYE</span><b></b></div>');
         else if (!s.c.length) out.push('<div class="st-l tbd"><span>?</span><b></b></div>');
         else { const [c1, c2] = s.c;
-          out.push(`<div class="st-l tbd"><span><span class="st-c" data-win="${c1},${k}" title="${t().tipSend(name(c1))}">${name(c1)}</span> ${pc(reach(c1, k))}` +
-            (c2 !== undefined ? ` <i><span class="st-c" data-win="${c2},${k}" title="${t().tipSend(name(c2))}">${name(c2)}</span> ${pc(reach(c2, k))}</i>` : '') + '</span><b></b></div>'); }
+          out.push(`<div class="st-l tbd"><span><span class="st-c" data-win="${c1},${k}" title="${t().tipSend(name(c1))}">${short(c1)}</span> ${pc(reach(c1, k))}` +
+            (c2 !== undefined ? ` <i><span class="st-c" data-win="${c2},${k}" title="${t().tipSend(name(c2))}">${short(c2)}</span> ${pc(reach(c2, k))}</i>` : '') + '</span><b></b></div>'); }
       });
     }
     return `<div class="st-m">${out.join('')}</div>`;
@@ -286,9 +306,11 @@ function SeededTournament(root, D, lang) {
 
   // ------------------------------------------------------------ interactions
   root.addEventListener('click', e => {
-    const el = e.target.closest('[data-win],[data-undo],[data-reset],[data-tab],[data-view],[data-sort],[data-tshare]');
+    const el = e.target.closest('[data-win],[data-undo],[data-reset],[data-tab],[data-view],[data-sort],[data-tshare],[data-howl],[data-elim]');
     if (!el || !root.contains(el)) return;
     if (el.dataset.tshare) { window.SEEDED_SHARE(shareData()); return; }
+    if (el.dataset.howl) { help = !help; header(); return; }
+    if (el.dataset.elim) { showOut = !showOut; odds(); return; }
     if (el.dataset.win) { const [i, w] = el.dataset.win.split(',').map(Number); toggle(i, w); }
     else if (el.dataset.undo) setWins(+el.dataset.undo, 0);
     else if (el.dataset.reset) { FW = new Int8Array(N); CUR = BASE; render(); }
