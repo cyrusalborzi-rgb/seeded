@@ -130,6 +130,7 @@ to turn that level into probabilities. Every number on the site is measured and 
 
 <h2>11. Version history</h2>
 <table class="ver">
+<tr><td>v0.55.2</td><td>Year-end Finals: in the champion's path, every match is marked Win (green) or Loss (red), since a round-robin match can be lost along the way</td></tr>
 <tr><td>v0.55.1</td><td>Tournament histories fixed: when our source renames a tournament from one year to the next (Monte Carlo Masters → Monte Carlo, Shanghai Masters → Shanghai) or alternates cities (Montreal / Toronto), the editions are now joined by the tournament's identifier, so recent winners no longer go missing</td></tr>
 <tr><td>v0.55</td><td>Clearer Draws page: the tournament header in one box (category, surface, progress, our favourite), the title chance first then Final, SF, QF, a flag for every player, the explanation and knocked-out players folded away; shorter names in the draw view</td></tr>
 <tr><td>v0.54</td><td>“Our favourite”: named as soon as the draw is complete (qualifiers placed), at the latest when the tournament starts; replaced if he withdraws before playing; one single favourite per tournament everywhere on the site</td></tr>
@@ -303,6 +304,7 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 
 <h2>11. Historique des versions</h2>
 <table class="ver">
+<tr><td>v0.55.2</td><td>Finals de fin d'année : dans le parcours du vainqueur, chaque match est marqué Victoire (vert) ou Défaite (rouge), puisqu'on peut perdre un match de poule en route</td></tr>
 <tr><td>v0.55.1</td><td>Palmarès des tournois corrigés : quand notre source renomme un tournoi d'une année à l'autre (Monte Carlo Masters → Monte Carlo, Shanghai Masters → Shanghai) ou alterne les villes (Montréal / Toronto), les éditions sont maintenant reliées par l'identifiant du tournoi, et les derniers vainqueurs ne disparaissent plus</td></tr>
 <tr><td>v0.55</td><td>Page Tableaux plus claire : l'en-tête du tournoi en un seul encadré (catégorie, surface, avancement, Notre favori), la chance de titre en premier puis Finale, 1/2, 1/4, un drapeau pour chaque joueur, l'explication et les éliminés repliés ; noms raccourcis dans le tableau en arbre</td></tr>
 <tr><td>v0.54</td><td>« Notre favori » : désigné dès que le tableau est complet (qualifiés placés), au plus tard au début du tournoi ; remplacé s'il déclare forfait avant d'avoir joué ; un seul favori par tournoi partout sur le site</td></tr>

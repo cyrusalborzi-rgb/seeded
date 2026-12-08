@@ -187,7 +187,7 @@ a.pl{color:#1d3557}
 .pd-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
 #pd-app tr.pdq td{background:#e3f1d6} #pd-app .st-l.lose a{color:#8a99ad} #pd-app .st-vbar{margin:12px 0 8px} #pd-app .st-rd{width:275px}
 @media (max-width:760px){#pd-app .st-rd{width:225px}}
-.pd-path td{padding:3px 8px 3px 0}
+.pd-path td{padding:3px 8px 3px 0} .pd-path td:first-child,.pd-path td:has(.pd-res){width:1%;white-space:nowrap;padding-right:14px} .pd-res{display:inline-block;min-width:62px;text-align:center;padding:1px 8px;border-radius:3px;font-size:12px;font-weight:bold} .pd-res.v{color:#1a7f37;background:#e3f1e6} .pd-res.d{color:#c0392b;background:#f8e4e2}
 .ok{color:#1a7f37;font-weight:bold} .ko{color:#c0392b;font-weight:bold}
 .tag.dis{background:#fde2c4;color:#8a4b00;border-color:#f0c08a} .tag.demo{background:#c0392b;color:#fff;border-color:#c0392b}
 tr.click{cursor:pointer} tr.click:hover td{background:#eef4fb!important}
@@ -495,7 +495,7 @@ const T = {
   cal_draw: 'Draw →',
   id_fb: '💡 An idea, a bug, a remark? <b>Write to us here: we read everything and we reply.</b>',
   pd_hint: 'Click a year or a score to see the full draw.', pd_back: '← Back', pd_link: 'Full draw of this tournament', pd_err: 'This draw could not be loaded. Try again in a moment.', pd_alone: 'In this preview file, only the draws of the top 10 are included: the full site has all of them.',
-  pd_ko: 'Semis → Final', pd_group: g => `Group ${g}`, pd_wl: 'W-L', pd_sets: 'Sets', pd_games: 'Games', pd_q: 'In green: qualified for the semis.', pd_all: 'Draw', pd_qff: 'Quarters → Final', pd_part: q => `Section ${q}`, pd_bye: 'bye', pd_f: 'Final', pd_sf: 'Semis', pd_qf: 'Quarters', pd_r16: 'R16', pd_rn: () => '', pd_rr: 'Round robin', pd_champ: 'Champion:', pd_beat: 'beat',
+  pd_ko: 'Semis → Final', pd_group: g => `Group ${g}`, pd_wl: 'W-L', pd_sets: 'Sets', pd_games: 'Games', pd_q: 'In green: qualified for the semis.', pd_all: 'Draw', pd_qff: 'Quarters → Final', pd_part: q => `Section ${q}`, pd_bye: 'bye', pd_f: 'Final', pd_sf: 'Semis', pd_qf: 'Quarters', pd_r16: 'R16', pd_rn: () => '', pd_rr: 'Round robin', pd_win: 'Win', pd_loss: 'Loss', pd_champ: 'Champion:', pd_beat: 'beat',
   pd_meta: (d, n, rr) => rr ? `Week of ${d} · ${n} players: round robin, then semis` : `Week of ${d} · draw of ${n}`, pd_path: n => `${n}'s path to the title`,
   pd_note: 'From our match data (same source as the rest of the site): every round, score and seed [n]. Q = qualifier, WC = wild card, LL = lucky loser, PR = protected ranking, SE = special exempt. W/O = walkover, RET = retirement.',
   top10_t: 'Seeded Rating — top 10', rank_more: () => `Full ranking (${R.length} players) →`, movers_t: 'Biggest movers — last 30 days (Seeded top 100)',
@@ -678,7 +678,7 @@ const T = {
   cal_draw: 'Tableau →',
   id_fb: '💡 Une idée, un bug, une remarque ? <b>Écris-nous ici : on lit tout et on répond.</b>',
   pd_hint: 'Clique sur une année ou un score pour voir le tableau complet.', pd_back: '← Retour', pd_link: 'Tableau complet de ce tournoi', pd_err: 'Ce tableau n\'a pas pu être chargé. Réessaie dans un instant.', pd_alone: 'Dans ce fichier d\'aperçu, seuls les tableaux du top 10 sont inclus : le vrai site les a tous.',
-  pd_ko: 'Demies → Finale', pd_group: g => `Groupe ${g}`, pd_wl: 'V-D', pd_sets: 'Sets', pd_games: 'Jeux', pd_q: 'En vert : qualifiés pour les demies.', pd_all: 'Tableau', pd_qff: 'Quarts → Finale', pd_part: q => `Partie ${q}`, pd_bye: 'exempté', pd_f: 'Finale', pd_sf: 'Demies', pd_qf: 'Quarts', pd_r16: '8es', pd_rn: () => '', pd_rr: 'Poules', pd_champ: 'Vainqueur :', pd_beat: 'bat',
+  pd_ko: 'Demies → Finale', pd_group: g => `Groupe ${g}`, pd_wl: 'V-D', pd_sets: 'Sets', pd_games: 'Jeux', pd_q: 'En vert : qualifiés pour les demies.', pd_all: 'Tableau', pd_qff: 'Quarts → Finale', pd_part: q => `Partie ${q}`, pd_bye: 'exempté', pd_f: 'Finale', pd_sf: 'Demies', pd_qf: 'Quarts', pd_r16: '8es', pd_rn: () => '', pd_rr: 'Poules', pd_win: 'Victoire', pd_loss: 'Défaite', pd_champ: 'Vainqueur :', pd_beat: 'bat',
   pd_meta: (d, n, rr) => rr ? `Semaine du ${d} · ${n} joueurs : poules, puis demies` : `Semaine du ${d} · tableau de ${n}`, pd_path: n => `Le parcours de ${n}`,
   pd_note: 'D\'après nos données de matchs (la même source que le reste du site) : chaque tour, chaque score, et les têtes de série [n]. Q = qualifié, WC = invité (wild card), LL = repêché (lucky loser), PR = classement protégé, SE = exemption spéciale. W/O = forfait, RET = abandon.',
   top10_t: 'Seeded Rating — top 10', rank_more: () => `Classement complet (${R.length} joueurs) →`, movers_t: 'Plus fortes évolutions — 30 derniers jours (top 100 Seeded)',
@@ -1389,9 +1389,11 @@ function drawPD(d) {
   const cur = V[+PDR];
   const body = cur[1] ? `<div class="st-bwrap"><div class="st-bv">${cur[1]()}</div></div>` : pdGroups(d, who, ln, R);
   // parcours du vainqueur
-  const rrPath = champ < 0 ? [] : d.rr.filter(m => m[0] === champ || m[1] === champ).map(m => `<tr><td class="meta" style="margin:0">${t('pd_rr')}</td><td>${m[0] === champ ? '' : '✗ '}${who(m[0] === champ ? m[1] : m[0])}</td><td style="white-space:nowrap">${esc(m[3])}</td></tr>`);
+  // 8/12 (Cyrus) : aux Finals (poules), chaque match porte « Victoire » / « Défaite » en vert / rouge (le vainqueur peut perdre en poule)
+  const res = won => d.rr.length ? `<td><span class="pd-res ${won ? 'v' : 'd'}">${t(won ? 'pd_win' : 'pd_loss')}</span></td>` : '';
+  const rrPath = champ < 0 ? [] : d.rr.filter(m => m[0] === champ || m[1] === champ).map(m => `<tr><td class="meta" style="margin:0">${t('pd_rr')}</td>${res(m[0] === champ)}<td>${who(m[0] === champ ? m[1] : m[0])}</td><td style="white-space:nowrap">${esc(m[3])}</td></tr>`);
   const path = champ < 0 ? [] : rrPath.concat(R.map(([rd, ms_], k) => { const m = ms_.find(x => x[0] === champ || x[1] === champ); if (!m) return null;
-    const o = m[0] === champ ? m[1] : m[0]; return o < 0 ? null : `<tr><td class="meta" style="margin:0">${labels[k]}</td><td>${who(o)}</td><td style="white-space:nowrap">${esc(m[3])}</td></tr>`; }).filter(Boolean));
+    const o = m[0] === champ ? m[1] : m[0]; return o < 0 ? null : `<tr><td class="meta" style="margin:0">${labels[k]}</td>${res(m[0] === champ)}<td>${who(o)}</td><td style="white-space:nowrap">${esc(m[3])}</td></tr>`; }).filter(Boolean));
   $('#pd-app').innerHTML = `<div class="pd-h">${flagH(d.iso || tIso(d.n))}<h1>${esc(nmT)} ${y}</h1>${d.lv ? `<span class="ct ${PCLS[d.lv] || ''}">${catLbl(d.lv, d.n, 0)}</span>` : ''}${d.s && PD_SF[d.s] ? sfChip(PD_SF[d.s]) : ''}</div>
     <div class="meta">${t('pd_meta', dfmt(d.d), d.rr.length ? P.length : SIZE, d.rr.length > 0)}</div>
     ${fin ? `<div class="pd-ch">🏆 ${t('pd_champ')} <b>${who(champ)}</b> ${t('pd_beat')} ${who(runner)} <span style="white-space:nowrap">${esc(fin[3])}</span></div>` : ''}
