@@ -368,12 +368,41 @@ for e in CAL["ch"]:
     e["iso"] = flags.IOC.get(e.get("ctry"))          # point 1 : drapeau du pays du Challenger
     e["cat"] = "C"
 # point 10 bis : lien de chaque tournoi du calendrier vers son historique (gardé seulement si on a des finales passées)
+# 8/12 (signalé par Cyrus : pas de 2026 pour Monte-Carlo) : la source change parfois le NOM d'un tournoi d'une année à l'autre
+# (« Monte Carlo Masters » → « Monte Carlo », « Shanghai Masters » → « Shanghai » ; WTA : Montréal / Toronto en alternance).
+# On complète l'historique avec les finales qui ont le MÊME identifiant de tournoi (fin du tourney_id, ex. 410 = Monte-Carlo)
+# que ses éditions récentes, seulement pour des années pas déjà présentes et postérieures à sa 1re édition connue (une licence
+# reprise par une autre ville avant cette date n'est donc jamais mélangée).
+_ev_by_suf = {}
+for _k, _lst in evh.items():
+    for _x in _lst:
+        _ev_by_suf.setdefault((_k.startswith("C|"), str(_x[11]).split("-")[-1]), []).append(_x)
+def _merge_hist(k):
+    lst = evh.get(k, [])
+    if not lst:
+        return lst
+    ys = {x[0] for x in lst}
+    sufs = {str(x[11]).split("-")[-1] for x in lst if x[0] >= max(ys) - 5}
+    extra = [x for sf in sufs for x in _ev_by_suf.get((k.startswith("C|"), sf), []) if x[0] not in ys and x[0] >= min(ys)]
+    if not extra:
+        return lst
+    seen, out = set(), []
+    for x in sorted(lst + extra, key=lambda x: -x[0]):
+        if x[0] not in seen:
+            seen.add(x[0]); out.append(x)
+    return out
 EVH = {}
+_no26 = []
 for e in CAL["events"] + CAL["ch"]:
     k = ("C|" if e.get("cat") == "C" else "") + (("wta finals" if TOUR == "wta" else "atp finals") if e.get("cat") == "F" else EV_ALIAS.get(evkey(e["name"]), evkey(e["name"])))
     if k in evh:
         e["hk"] = k
-        EVH[k] = evh[k]
+        EVH[k] = _merge_hist(k)
+        if not any(x[0] == date.today().year for x in EVH[k]) and e.get("cat") != "T":
+            _no26.append(e["name"])
+    elif e.get("cat") != "T":
+        _no26.append(e["name"] + " (aucun historique)")
+print(f"historiques du calendrier : {len(EVH)} tournois ; sans édition {date.today().year} dans nos données : " + (", ".join(_no26) or "aucun"))
 # ---- point 9 : tableau complet de chaque tournoi passé (finales du palmarès des 300 + historique des tournois du calendrier)
 # Fichiers à part (outputs/pd[_wta]/<id>.json), chargés à la demande par la page #draw/<id>.
 PD_R = ["R128", "R64", "R32", "R16", "QF", "SF", "F"]
