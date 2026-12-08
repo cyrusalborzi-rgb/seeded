@@ -177,6 +177,13 @@ def one(tour, eid, ev, today):
             "champ": [pl[champ]["name"], pl[champ]["ioc"]] if champ is not None else None, "ms": eid,
             "cc": ev.get("cc") or "", "updated": data["meta"]["maj_iso"], "_out": out,
             "wo": [[pl[il]["name"], pl[iw]["name"]] for il, iw, k in wo_],     # affiches jamais jouées (forfait), pour match_log
+            "_names": {p["name"] for p in pl},
+            "_full": not any(str(p["name"]).startswith("Qualifier") for p in pl),   # 8/12 : tableau complet (qualifiés placés)              # 8/12 : pour repérer un favori figé qui a quitté le tableau (forfait avant son 1er match)
+            # 8/12 : joueurs qui ont VRAIMENT joué (un match avec un score, pas un forfait) et candidats d'un éventuel remplaçant
+            "_played": {pl[i]["name"] for r_ in data["played"] for i in r_[:2]
+                        if not any(k in str(r_[2] if len(r_) > 2 else "").upper() for k in ("W/O", "WO", "DEF", "ABN"))},
+            "_pool": [(p["name"], p["ioc"], p.get("note0") if p.get("note0") is not None else p["note"])
+                      for i, p in enumerate(pl) if i not in lost and not str(p["name"]).startswith("Qualifier ") and p["name"] != "BYE"],
             # candidat « notre favori » : meilleure note du tableau AU DÉBUT du tournoi (note0, jamais les résultats)
             "_cand": max(([p["name"], p["ioc"], p.get("note0") if p.get("note0") is not None else p["note"]]
                           for p in pl if not str(p["name"]).startswith("Qualifier ")), key=lambda c: c[2], default=None)}
@@ -204,22 +211,50 @@ def main():
             except Exception as e:                           # jamais bloquant
                 print(f"  {ev.get('name')} : erreur {e}"); x = None
             if x:
-                c, out_ = x.pop("_cand", None), x.pop("_out", {})
-                if x["slug"] not in picks and not x["final"] and not ev.get("final") and c:
+                c, out_, names_ = x.pop("_cand", None), x.pop("_out", {}), x.pop("_names", set())
+                played_, pool_, full_ = x.pop("_played", set()), x.pop("_pool", []), x.pop("_full", False)
+                # 8/12 (règle de Cyrus) : « Notre favori » est désigné dès que le tableau est COMPLET (qualifiés placés), et au plus
+                # tard au début du tournoi (jour d'ouverture, ou dès qu'un match est joué). Puis figé.
+                due = full_ or today >= date.fromisoformat(x["start"]) or x["n_played"]
+                if x["slug"] not in picks and not x["final"] and not ev.get("final") and c and due:
                     import flags
                     picks[x["slug"]] = {"fav": c[0], "iso": flags.iso_player(c[1] or "") or "", "note": round(float(c[2]), 1), "pre": not x["n_played"],
                                         "at": datetime.now(timezone.utc).isoformat(timespec="minutes")}
                     n_new += 1
                 if x["slug"] in picks:
                     p_ = picks[x["slug"]]
-                    x["pick"] = [p_["fav"], p_.get("iso", ""), p_["at"], p_["pre"], out_.get(p_["fav"])]
+                    gone = lambda n: bool(names_) and n not in names_
+                    act = p_.get("repl") or p_                       # favori actuel (le remplaçant s'il y en a un)
+                    o_ = out_.get(act["fav"]) or ("wo" if gone(act["fav"]) else None)
+                    # 8/12 (règle de Cyrus) : favori forfait AVANT d'avoir joué un seul match (retiré du tableau, ou W/O à son
+                    # 1er match) → remplacé par le meilleur joueur (notes du début du tournoi) parmi ceux qui n'ont pas encore
+                    # joué, puis figé (et ainsi de suite si le remplaçant fait pareil). Le site affiche simplement le remplaçant
+                    # (sans mention, choix de Cyrus) ; la trace reste dans state/draw_picks.json (public, champ « prev »).
+                    # Forfait / abandon APRÈS au moins un match joué : « non compté », pas de remplaçant (5/12).
+                    if o_ == "wo" and act["fav"] not in played_ and not x["final"]:
+                        tried = {p_["fav"], *[q["fav"] for q in p_.get("prev", [])], act["fav"]}
+                        cand = [q for q in pool_ if q[0] not in played_ and q[0] not in tried and q[2] is not None]
+                        if cand:
+                            import flags
+                            b_ = max(cand, key=lambda q: q[2])
+                            if "repl" in p_:
+                                p_.setdefault("prev", []).append(p_["repl"])
+                            p_["repl"] = {"fav": b_[0], "iso": flags.iso_player(b_[1] or "") or "", "note": round(float(b_[2]), 1),
+                                          "pre": not x["n_played"], "at": datetime.now(timezone.utc).isoformat(timespec="minutes")}
+                            n_new += 1
+                            act, o_ = p_["repl"], None
+                    if "repl" in p_:
+                        x["pick"] = [act["fav"], act.get("iso", ""), act["at"], act.get("pre", False), o_, p_["fav"]]
+                    else:
+                        x["pick"] = [p_["fav"], p_.get("iso", ""), p_["at"], p_["pre"], o_]
                 index.append(x)
     order = {"G": 0, "M": 1, "500": 2, "250": 3, "C": 4}
     index.sort(key=lambda x: (x["final"], order.get(x["cat"], 5), x["start"], x["name"]))
     (OUT / "draws_index.json").write_text(json.dumps(index, ensure_ascii=False))
     if n_new:
         pf.write_text(json.dumps(picks, ensure_ascii=False, indent=0))
-    print(f"Notre favori : {n_new} nouveau(x) figé(s) · {len(picks)} au total")
+    print(f"Notre favori : {n_new} nouveau(x) figé(s) ou remplaçant(s) · {len(picks)} au total"
+          + "".join(f" · {k} : {v['fav']} → {v['repl']['fav']} (forfait avant le tournoi)" for k, v in picks.items() if "repl" in v))
     print(f"Tableaux sur le site : {len(index)}" + (" — " + ", ".join(f"{x['name']} ({x['circ'].upper()})" for x in index) if index else ""))
 
 

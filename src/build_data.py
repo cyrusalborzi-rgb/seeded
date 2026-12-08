@@ -643,17 +643,22 @@ def _draw_for(e):
         a = _nrm(re.sub(r"\b(challenger|\d{4})\b", " ", x["name"], flags=re.I))
         if a and b and (a == b or a in b or b in a):
             return x
+# 8/12 (règle de Cyrus) : UN SEUL favori par tournoi sur tout le site = « Notre favori » de la page Tableaux (draws.py) : désigné dès
+# que le tableau est complet (au plus tard au début du tournoi), remplacé (sans mention) s'il déclare forfait avant d'avoir joué.
 for e in CAL["events"] + CAL["ch"]:
     k = f"{e['d'][:4]}-{_nrm(e['name'])}"
-    x = None if k in CF else _draw_for(e)
-    if x is None or x.get("n_played") or x.get("final"):
-        continue                                   # pas encore de tableau, ou tableau déjà commencé : pas de favori (règle d'équité)
-    f_ = OUT / "draws" / f"{x['slug']}_data.json"
-    pl = [p for p in (json.loads(f_.read_text())["players"] if f_.exists() else []) if not re.match(r"^Qualifier \d+$", p["name"])]
-    if pl:
-        best = max(pl, key=lambda p: p["note0"] if p.get("note0") is not None else p["note"])
-        CF[k] = {"name": e["name"], "d": e["d"], "cat": e["cat"], "surf": x["surface"].lower(), "fav": best["name"], "note": float(best["note"]),
-                 "draw": x["slug"], "at": datetime.now(timezone.utc).isoformat(timespec="minutes") if not _sim_day else _real_today.isoformat() + "T08:00+00:00"}
+    x = _draw_for(e)
+    pk = (x or {}).get("pick")
+    if not pk:
+        continue
+    if k not in CF:
+        CF[k] = {"name": e["name"], "d": e["d"], "cat": e["cat"], "surf": x["surface"].lower(), "fav": pk[0], "draw": x["slug"],
+                 "at": pk[2] if not _sim_day else _real_today.isoformat() + "T08:00+00:00"}
+        if len(pk) > 5:
+            CF[k]["repl_of"] = pk[5]
+        _new += 1
+    elif len(pk) > 5 and CF[k]["fav"] != pk[0]:
+        CF[k].update(fav=pk[0], repl_of=pk[5], at=pk[2])           # le favori annoncé a déclaré forfait avant de jouer
         _new += 1
 if _new and not _sim_day:
     _ff.write_text(json.dumps(CF, ensure_ascii=False, indent=0))
@@ -674,9 +679,14 @@ for e in CAL["events"] + CAL["ch"]:
             if _dd["players"][r_[1]]["name"] == f_["fav"]:
                 s_ = str(r_[2] if len(r_) > 2 else "").upper()
                 fo_ = "wo" if any(k in s_ for k in ("W/O", "WO", "DEF", "ABN")) else "ret" if any(k in s_ for k in ("RET", "ABD")) else None
-    e.update({"fav": f_["fav"], "fav_i": idx.get(by_norm.get(_nrm(f_["fav"]))), "fav_at": f_["at"],
+        if fo_ is None and f_["fav"] not in {p_["name"] for p_ in _dd["players"]}:
+            fo_ = "wo"          # 8/12 : favori retiré du tableau avant son 1er match (remplacé) = forfait, non compté
+    _x = next((x for x in _DI if x.get("slug") == f_.get("draw")), None)
+    if _x and _x.get("pick") and _x["pick"][0] == f_["fav"]:
+        fo_ = _x["pick"][4]                      # même règle que la page Tableaux (forfait / abandon non comptés)
+    e.update({"fav": f_["fav"], "fav_i": idx.get(by_norm.get(_nrm(f_["fav"]))), "fav_at": f_["at"], "repl_of": f_.get("repl_of"),
               "win": w_["win"] if w_ else None, "win_i": w_.get("win_i") if w_ else None, "fav_out": fo_})
-    cal_favs.append({k2: e[k2] for k2 in ("d", "name", "cat", "surf", "fav", "fav_i", "fav_at", "win", "win_i", "fav_out")})
+    cal_favs.append({k2: e[k2] for k2 in ("d", "name", "cat", "surf", "fav", "fav_i", "fav_at", "win", "win_i", "fav_out", "repl_of")})
 print("favoris du calendrier :", len(cal_favs), "(dont", _new, "nouveau(x))", "— date simulée " + _sim_day if _sim_day else "")
 
 # ---- point 18 : Coupe Davis / Billie Jean King Cup

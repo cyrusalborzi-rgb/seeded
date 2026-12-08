@@ -53,7 +53,8 @@ to turn that level into probabilities. Every number on the site is measured and 
 <li><b>Upcoming matches</b> (Matches page): every match of these draws whose two players are known and that has not been played yet, with the same probability. The start time and the bookmakers' figure are added when we have them (main tour only), for information. No time means the day is not confirmed yet.</li>
 <li>The whole draw is played <b>50,000 times</b>. A player's chance to reach a round is the share of simulations where he gets there.</li>
 <li>Matches already played are locked in, and the odds are updated as soon as a new result reaches our source (checked every 30 minutes).</li>
-<li><b>What if?</b> Your picks are locked in too, and 20,000 draws are replayed instantly in your browser.</li></ul>
+<li><b>What if?</b> Your picks are locked in too, and 20,000 draws are replayed instantly in your browser.</li>
+<li><b>“Our favourite”</b> (since v0.54), one per tournament, the same on the Draws page, in the Calendar and in the Archives: (1) the best Seeded player in the draw, named as soon as the draw is complete (qualifiers placed), and at the latest when the tournament starts, then frozen; (2) if he withdraws before playing a single match, he is replaced by the best player among those who have not played yet, with the ratings from the start of the tournament, then frozen too; (3) a favourite who withdraws or retires after playing at least one match is not counted (neither ✓ nor ✗). The title chances in the draw keep moving after every match.</li></ul>
 
 <h2>4. Match context: what we tested</h2>
 <p>Beyond level, we tested whether the context of a match improves predictions (tuned on 2019–2022, checked on 2023–2026):</p>
@@ -129,6 +130,7 @@ to turn that level into probabilities. Every number on the site is measured and 
 
 <h2>11. Version history</h2>
 <table class="ver">
+<tr><td>v0.54</td><td>“Our favourite”: named as soon as the draw is complete (qualifiers placed), at the latest when the tournament starts; replaced if he withdraws before playing; one single favourite per tournament everywhere on the site</td></tr>
 <tr><td>v0.53</td><td>One address per language: seeded-tennis.com in English, seeded-tennis.com/fr in French (better found on Google in both languages); a browser set to French lands on the French version, and the EN | FR switch moves from one to the other</td></tr>
 <tr><td>v0.52</td><td>Score margin in the Elo: a clear win moves the rating more than a narrow one (model a little more accurate); ratings rescaled so the scale stays the same</td></tr>
 <tr><td>v0.51</td><td>"Our favourite" (draws and calendar): a favourite who withdraws or retires is not counted (neither ✓ nor ✗), as for single matches</td></tr>
@@ -222,7 +224,8 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 <li><b>Matchs à venir</b> (page Matchs) : chaque match de ces tableaux dont les deux joueurs sont connus et qui n'est pas encore joué, avec la même probabilité. L'heure de début et le chiffre des bookmakers s'ajoutent quand on les a (circuit principal seulement), pour info. Sans heure, le jour n'est pas encore confirmé.</li>
 <li>Le tableau entier est joué <b>50 000 fois</b>. Les chances d'un joueur d'atteindre un tour = la part des simulations où il y arrive.</li>
 <li>Les matchs déjà joués sont figés, et les probabilités sont mises à jour dès qu'un nouveau résultat arrive dans notre source (vérifié toutes les 30 minutes).</li>
-<li><b>Et si ?</b> Tes choix sont figés eux aussi, et 20 000 tableaux sont rejoués instantanément dans ton navigateur.</li></ul>
+<li><b>Et si ?</b> Tes choix sont figés eux aussi, et 20 000 tableaux sont rejoués instantanément dans ton navigateur.</li>
+<li><b>« Notre favori »</b> (depuis la v0.54), un seul par tournoi, le même sur la page Tableaux, dans le Calendrier et dans les Archives : (1) le meilleur joueur Seeded du tableau, désigné dès que le tableau est complet (qualifiés placés), et au plus tard au début du tournoi, puis figé ; (2) s'il déclare forfait avant d'avoir joué un seul match, il est remplacé par le meilleur joueur parmi ceux qui n'ont pas encore joué, avec les notes du début du tournoi, puis figé lui aussi ; (3) un favori qui déclare forfait ou abandonne après avoir joué au moins un match n'est pas compté (ni ✓ ni ✗). Les chances de titre du tableau, elles, continuent d'évoluer après chaque match.</li></ul>
 
 <h2>4. Le contexte du match : ce qu'on a testé</h2>
 <p>Au-delà du niveau, on a testé si le contexte d'un match améliore les prédictions (réglage sur 2019-2022, vérification sur 2023-2026) :</p>
@@ -298,6 +301,7 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 
 <h2>11. Historique des versions</h2>
 <table class="ver">
+<tr><td>v0.54</td><td>« Notre favori » : désigné dès que le tableau est complet (qualifiés placés), au plus tard au début du tournoi ; remplacé s'il déclare forfait avant d'avoir joué ; un seul favori par tournoi partout sur le site</td></tr>
 <tr><td>v0.53</td><td>Une adresse par langue : seeded-tennis.com en anglais, seeded-tennis.com/fr en français (le site se trouve mieux sur Google dans les deux langues) ; un navigateur réglé en français arrive sur la version française, et le bouton EN | FR passe de l'une à l'autre</td></tr>
 <tr><td>v0.52</td><td>Écart de score dans l'Elo : une victoire nette fait plus bouger la note qu'une victoire serrée (modèle un peu plus précis) ; notes recalées pour garder la même échelle</td></tr>
 <tr><td>v0.51</td><td>« Notre favori » (tableaux et calendrier) : un favori qui déclare forfait ou abandonne n'est pas compté (ni ✓ ni ✗), comme pour les matchs</td></tr>

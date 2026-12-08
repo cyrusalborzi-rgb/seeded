@@ -481,6 +481,7 @@ const T = {
   ao_s_live: 'live title odds', ao_s_next: 'title odds before the first ball', ao_s_done: 'final odds',
   dr_h: 'Draws', dr_live: 'In progress', dr_next: 'Draw out', dr_done: 'Just finished', dr_fav: (n, p) => `in the lead: ${n} ${p}`, dr_pick: n => `Our favourite: ${n}`, pick_out_wo: 'walkover — not counted', pick_out_ret: 'retired — not counted', pick_outs_wo: 'walkover', pick_outs_ret: 'retired',
   dr_pick_pre: d => `picked before the first match, on ${d}, then frozen`, dr_pick_late: d => `picked with the ratings from the start of the tournament, frozen on ${d}`,
+  dr_pick_wait: 'Our favourite: coming soon', dr_pick_wait_l: 'Our favourite: named as soon as the draw is complete (qualifiers placed), at the latest when the tournament starts',
   dr_champ: n => `champion: ${n}`, dr_start: d => `starts ${d}`, dr_load: 'Loading the draw…', dr_err: 'This draw could not be loaded. Try again in a moment.',
   dr_demo: () => `No draw is out right now. Every ${D.circuit === 'wta' ? 'WTA draw' : 'ATP draw (and the Challengers)'} appears here automatically as soon as it is made, with each player's chances updated after every match. Meanwhile, a replay demo: the Australian Open 2026 as if we were after round 3.`,
   cal_draw: 'Draw →',
@@ -521,7 +522,7 @@ const T = {
   orec_note: 'Both probabilities are recorded at the same moment, before the match. Retirements and walkovers excluded. The model never uses odds.',
   pl_search: () => `Find a player (top ${R.length})…`,
   nav_cal: 'Calendar', cal_h: y => `ATP calendar ${y}`, cal_res_h: y => `ATP ${y} — results`, cal_next: y => `${y} season`, cal_past: y => `${y} results`,
-  cal_meta: 'Date = start of the tournament week (official ATP calendar, January 2026). Favourite: the best Seeded player in the draw, announced as soon as the draw is out (before the first match) and then frozen until the end (the live title chances are on the Draws page).',
+  cal_meta: 'Date = start of the tournament week (official ATP calendar, January 2026). Favourite: the best Seeded player in the draw, named as soon as the draw is complete (at the latest when the tournament starts) and then frozen until the end; replaced only if he withdraws before playing a match (the live title chances are on the Draws page).',
   cal_fav: 'Favourite:',
   cal_res_meta: 'Every tournament of the season: champion, final, and where the champion stood among our pre-tournament favourites (rating + 14-day rhythm, exactly as in our predictions).',
   cc_all: 'All', cc_big: 'Slams &amp; Masters', h_cat: 'Category', h_surf2: 'Surface', h_favs: 'Seeded favourite (surface)', h_final: 'Final',
@@ -639,7 +640,7 @@ const T = {
   nav_arch: 'Archives', rec_arch: 'See every prediction archived before the matches →',
   arc_meta: 'Every Seeded prediction is saved <b>before</b> the match or the tournament, with its date, and never changed afterwards. Only the result is added once it is known.',
   arc_proof: u => ` Proof: the archive files are public, and their <a href="${u}" target="_blank" rel="noopener">history on GitHub</a> shows when each entry was saved.`,
-  arc_rec_h: 'Live record', arc_cf_h: 'Seeded favourites announced in the Calendar', arc_cf_none: 'The first favourites will be announced as soon as the draws of the first 2027 tournaments are out, then frozen until the end of each tournament.', arc_t_h: 'Tournaments — title odds before each round', arc_m_h: 'Matches — our pre-match probability',
+  arc_rec_h: 'Live record', arc_cf_h: 'Seeded favourites announced in the Calendar', arc_cf_none: 'The first favourites will be named as soon as the draws of the first 2027 tournaments are complete, then frozen until the end of each tournament.', arc_t_h: 'Tournaments — title odds before each round', arc_m_h: 'Matches — our pre-match probability',
   arc_rec: (n, acc, pend, since) => `Since ${since}: <b>${n}</b> finished match${n > 1 ? 'es' : ''} archived, our favourite won <b>${acc}</b>.` + (pend ? ` ${pend} waiting for a result.` : ''),
   arc_rec_none: (pend, since) => `No finished match yet${since ? ' (archive started on ' + since + ')' : ''}.` + (pend ? ` <b>${pend}</b> prediction${pend > 1 ? 's' : ''} waiting for a result.` : '') + ' Full tournaments are archived from the 2027 Australian Open draw onwards.',
   arc_small: 'Still very few matches: this percentage will only mean something after a few hundred.',
@@ -648,7 +649,7 @@ const T = {
   arc_stage: x => x === 'before' ? 'Before the 1st match' : `After ${x}`,
   h_stage: 'Step', h_wchances: w => `${w}'s chances`, h_saved: 'Saved', h_res: 'Result', arc_pend: 'pending',
   arc_win: (w, rk, p) => `Champion: <b>${w}</b>` + (rk ? ` — our #${rk} favourite before the 1st match (${p})` : ''),
-  arc_live: 'In progress', arc_leg: 'Seeded = the chances of our favourite (in bold). ✓ = our favourite won, ✗ = it lost. A favourite out on a walkover or retirement is not counted.', af_all: 'All', af_pend: 'Waiting', af_done: 'Finished', arc_more: n => `Show ${n} more`, arc_none_t: 'No tournament archived yet.',
+  arc_live: 'In progress', arc_leg: 'Seeded = the chances of our favourite (in bold). ✓ = our favourite won, ✗ = it lost. A favourite out on a walkover or retirement after playing is not counted; one who withdraws before playing is replaced.', af_all: 'All', af_pend: 'Waiting', af_done: 'Finished', arc_more: n => `Show ${n} more`, arc_none_t: 'No tournament archived yet.',
  },
  fr: {
   nav_home: 'Accueil', nav_draws: 'Tableaux', nav_matches: 'Matchs', nav_rating: 'Seeded Rating', nav_players: 'Joueurs', nav_predictor: 'Comparateur', nav_record: 'Bilan', nav_method: 'Méthodologie',
@@ -663,6 +664,7 @@ const T = {
   ao_s_live: 'chances de titre en direct', ao_s_next: 'chances de titre avant le premier match', ao_s_done: 'chances finales',
   dr_h: 'Tableaux', dr_live: 'En cours', dr_next: 'Tirage fait', dr_done: 'Terminés', dr_fav: (n, p) => `en tête : ${n} ${p}`, dr_pick: n => `Notre favori : ${n}`, pick_out_wo: 'forfait — non compté', pick_out_ret: 'abandon — non compté', pick_outs_wo: 'forfait', pick_outs_ret: 'abandon',
   dr_pick_pre: d => `choisi avant le 1er match, le ${d}, puis figé`, dr_pick_late: d => `choisi avec les notes du début du tournoi, figé le ${d}`,
+  dr_pick_wait: 'Notre favori : à venir', dr_pick_wait_l: 'Notre favori : désigné dès que le tableau est complet (qualifiés placés), au plus tard au début du tournoi',
   dr_champ: n => `vainqueur : ${n}`, dr_start: d => `début le ${d}`, dr_load: 'Chargement du tableau…', dr_err: 'Ce tableau n\'a pas pu être chargé. Réessaie dans un instant.',
   dr_demo: () => `Aucun tableau n'est sorti en ce moment. Chaque ${D.circuit === 'wta' ? 'tableau WTA' : 'tableau ATP (et les Challengers)'} s'affiche ici tout seul dès le tirage, avec les chances de chaque joueur mises à jour après chaque match. En attendant, une démo rejouée : l'Open d'Australie 2026 comme si on était après le 3e tour.`,
   cal_draw: 'Tableau →',
@@ -703,7 +705,7 @@ const T = {
   orec_note: 'Les deux probabilités sont enregistrées au même moment, avant le match. Abandons et forfaits exclus. Le modèle n\'utilise jamais les cotes.',
   pl_search: () => `Chercher un joueur (top ${R.length})…`,
   nav_cal: 'Calendrier', cal_h: y => `Calendrier ATP ${y}`, cal_res_h: y => `ATP ${y} — résultats`, cal_next: y => `Saison ${y}`, cal_past: y => `Résultats ${y}`,
-  cal_meta: 'Date = début de la semaine du tournoi (calendrier officiel ATP, janvier 2026). Favori : le meilleur joueur Seeded du tableau, annoncé dès la sortie du tableau (avant le 1er match) puis figé jusqu\'à la fin (les chances qui évoluent sont sur la page Tableaux).',
+  cal_meta: 'Date = début de la semaine du tournoi (calendrier officiel ATP, janvier 2026). Favori : le meilleur joueur Seeded du tableau, désigné dès que le tableau est complet (au plus tard au début du tournoi) puis figé jusqu\'à la fin ; remplacé seulement s\'il déclare forfait avant d\'avoir joué un match (les chances qui évoluent sont sur la page Tableaux).',
   cal_fav: 'Favori :',
   cal_res_meta: 'Tous les tournois de la saison : vainqueur, finale, et la place du vainqueur parmi nos favoris d\'avant-tournoi (note + rythme sur 14 jours, exactement comme dans nos prédictions).',
   cc_all: 'Tous', cc_big: 'Grands Chelems et Masters', h_cat: 'Catégorie', h_surf2: 'Surface', h_favs: 'Favori Seeded (surface)', h_final: 'Finale',
@@ -827,7 +829,7 @@ const T = {
   nav_arch: 'Archives', rec_arch: 'Voir toutes les prédictions archivées avant les matchs →',
   arc_meta: 'Chaque prédiction Seeded est enregistrée <b>avant</b> le match ou le tournoi, avec sa date, et n\'est jamais modifiée ensuite. Seul le résultat vient s\'ajouter une fois connu.',
   arc_proof: u => ` La preuve : les fichiers d'archives sont publics, et leur <a href="${u}" target="_blank" rel="noopener">historique sur GitHub</a> montre la date de chaque enregistrement.`,
-  arc_rec_h: 'Bilan en direct', arc_cf_h: 'Favoris Seeded annoncés dans le Calendrier', arc_cf_none: 'Les premiers favoris seront annoncés dès la sortie des tableaux des premiers tournois 2027, puis figés jusqu\'à la fin de chaque tournoi.', arc_t_h: 'Tournois — chances de titre avant chaque tour', arc_m_h: 'Matchs — notre proba avant le match',
+  arc_rec_h: 'Bilan en direct', arc_cf_h: 'Favoris Seeded annoncés dans le Calendrier', arc_cf_none: 'Les premiers favoris seront désignés dès que les tableaux des premiers tournois 2027 seront complets, puis figés jusqu\'à la fin de chaque tournoi.', arc_t_h: 'Tournois — chances de titre avant chaque tour', arc_m_h: 'Matchs — notre proba avant le match',
   arc_rec: (n, acc, pend, since) => `Depuis le ${since} : <b>${n}</b> match${n > 1 ? 's' : ''} terminé${n > 1 ? 's' : ''} archivé${n > 1 ? 's' : ''}, notre favori a gagné <b>${acc}</b>.` + (pend ? ` ${pend} en attente du résultat.` : ''),
   arc_rec_none: (pend, since) => `Pas encore de match terminé${since ? ' (archives ouvertes le ' + since + ')' : ''}.` + (pend ? ` <b>${pend}</b> prédiction${pend > 1 ? 's' : ''} en attente du résultat.` : '') + ' Les tournois complets sont archivés à partir du tirage de l\'Open d\'Australie 2027.',
   arc_small: 'Encore très peu de matchs : ce pourcentage ne voudra vraiment dire quelque chose qu\'après quelques centaines.',
@@ -836,7 +838,7 @@ const T = {
   arc_stage: x => x === 'before' ? 'Avant le 1er match' : `Après les ${T.fr.round(x)}`,
   h_stage: 'Étape', h_wchances: w => `Chances de ${w}`, h_saved: 'Enregistré', h_res: 'Résultat', arc_pend: 'en attente',
   arc_win: (w, rk, p) => `Vainqueur : <b>${w}</b>` + (rk ? ` — notre favori n°${rk} avant le 1er match (${p})` : ''),
-  arc_live: 'En cours', arc_leg: 'Seeded = les chances de notre favori (en gras). ✓ = notre favori a gagné, ✗ = il a perdu. Un favori sorti sur forfait ou abandon n\'est pas compté.', af_all: 'Tous', af_pend: 'En attente', af_done: 'Terminés', arc_more: n => `Voir ${n} de plus`, arc_none_t: 'Aucun tournoi archivé pour l\'instant.',
+  arc_live: 'En cours', arc_leg: 'Seeded = les chances de notre favori (en gras). ✓ = notre favori a gagné, ✗ = il a perdu. Un favori sorti sur forfait ou abandon après avoir joué n\'est pas compté ; s\'il déclare forfait avant d\'avoir joué, il est remplacé.', af_all: 'Tous', af_pend: 'En attente', af_done: 'Terminés', arc_more: n => `Voir ${n} de plus`, arc_none_t: 'Aucun tournoi archivé pour l\'instant.',
  }
 };
 let L = 'en';
@@ -1035,7 +1037,7 @@ function renderCalendar() {
     const rows = calCat === 'C' ? CH : calCat === 'all' ? [...D.cal.events, ...CH].sort((a, b) => a.d.localeCompare(b.d) || (a.cat === 'C') - (b.cat === 'C')) : D.cal.events.filter(e => catOk(e.cat));
     rows.forEach(e => {
       if (e.d.slice(0, 7) !== mo) { mo = e.d.slice(0, 7); h += `<tr class="mo"><td colspan="4">${monthName(e.d)}</td></tr>`; }
-      // point 36b : favori annoncé dès la sortie du tableau (meilleur Seeded du tableau), puis figé jusqu'à la fin (✓ / ✗ une fois le vainqueur connu)
+      // point 36b / 8/12 : favori = « Notre favori » du tableau (désigné dès que le tableau est complet, figé, remplacé si forfait avant de jouer)
       const fv = e.fav ? `<div class="calfav">${t('cal_fav')} ${e.fav_i != null ? plink(e.fav_i, e.fav) : e.fav}` +
         (e.fav_out && e.win !== e.fav ? ` <span class="meta" style="margin:0">(${t('pick_out_' + e.fav_out)})</span>` : e.win ? (e.win === e.fav ? ' <span class="ok">✓</span>' : ' <span class="ko">✗</span>') : '') + '</div>' : '';
       h += `<tr class="${nx && e === nx ? 'nx' : ''}"><td class="${e.sure ? '' : 'tbc'}">${e.dl ? e.dl[+(L === 'fr')] : dfmt(e.d, e.sure)}</td><td>${e.team ? `<a class="ql" href="#nations"><b>${esc(L === 'fr' && e.fr ? e.fr : e.name)}</b></a>` + (e.sub ? `<div class="meta" style="margin:1px 0 0;white-space:normal">${esc(e.sub[+(L === 'fr')])}${e.dl ? ' · ' + t('cal_tbcd') : ''}</div>` : '') : evA(e.hk, ['G', 'M', 'F'].includes(e.cat) ? '<b>' + tf(e.name) + '</b>' : e.iso ? flagH(e.iso) + t('tour', e.name) : tf(e.name))}${e.ctry && !e.iso ? ` <span class="meta" style="margin:0">${e.ctry}</span>` : ''}${dLink(e)}${fv}</td>
@@ -1638,10 +1640,11 @@ function dSub(x) {
   // 3/12 (Cyrus) : sur la carte, seulement « Notre favori », figé ; pas de « en tête » qui changerait après chaque match
   // (les chances de titre qui évoluent restent dans le tableau en dessous)
   if (st === 'done') return pk + (x.champ ? t('dr_champ', esc(x.champ[0])) : '');
-  if (st === 'next') return pk + (x.start > today ? t('dr_start', dfmt(x.start)) : '');
+  if (st === 'next') return (pk || `<span class="dpk">⭐ ${t('dr_pick_wait')}</span>`) + (x.start > today ? t('dr_start', dfmt(x.start)) : '');
   return pk || fav;
 }
 function dPickBar(x) {                    // bandeau « Notre favori » au-dessus du tableau (figé)
+  if (x && !x.pick && dState(x) === 'next') return `<div class="dpkb">⭐ ${t('dr_pick_wait_l')}</div>`;      // 8/12 : désigné quand le tableau est complet
   if (!x || !x.pick) return '';
   const p = x.pick, i = BYNAME[p[0]];
   return `<div class="dpkb">⭐ <b>${t('dr_pick', '')}</b>${i != null ? plink(i) : flagH(p[1]) + esc(p[0])}` +
