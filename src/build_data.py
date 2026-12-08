@@ -611,6 +611,10 @@ if f_on.exists():
         _last = pd.to_datetime(g.tourney_date.astype(str), format="%Y%m%d", errors="coerce").max()
         if (g["round"] == "F").any() or (pd.notna(_last) and (date.today() - _last.date()).days > 16):
             continue
+        # 8/12 : les rencontres par équipes (Coupe Davis…) n'ont pas de « finale » par rencontre : elles restaient « En cours »
+        # 16 jours après la fin (bandeau du haut + avertissement jaune « source en retard » à tort) → jamais dans « En cours »
+        if re.search(r"davis cup|billie jean|bjk cup|fed cup|united cup|atp cup|laver cup|hopman", str(nm), re.I):
+            continue
         live.append(nm)
     live.sort()
 nxt = next((t for t in CONFIG if t.get("next")), None)
