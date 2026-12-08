@@ -22,9 +22,12 @@ m = load_matches(DATA, 1995, YEAR, tour=TOUR)
 # 8/12 (Cyrus) : pendant un tournoi, le fichier « en cours » de la source donne le nom brut ou sponsorisé (« KJOBENHAVN OPEN »,
 # « Dove Men+Care Challenger de Temuco ») au lieu du nom habituel (« Copenhagen », « Temuco ») qu'il prend une fois archivé.
 # On reprend le nom de ses éditions précédentes, retrouvées par l'identifiant du tournoi (fin du tourney_id, même circuit,
-# édition de moins de 4 ans). Tournoi nouveau, sans édition précédente : nom brut, juste sans les MAJUSCULES.
+# édition de moins de 4 ans). Sinon : la ville du tableau relevé (page Tableaux), sinon nom brut sans les MAJUSCULES.
 def _clean_names():
     on, prev = {}, {}
+    _dx = OUT / "draws_index.json"
+    city = {x["tid"]: x["city"] for x in (json.loads(_dx.read_text()) if _dx.exists() else [])
+            if x.get("tid") and x.get("city") and x.get("circ") == TOUR}
     for f in ONGOING:
         if f.exists():
             for r in pd.read_csv(f, usecols=["tourney_id", "tourney_name"], dtype=str).dropna().drop_duplicates("tourney_id").itertuples():
@@ -39,7 +42,7 @@ def _clean_names():
     out = {}
     for tid, (fam, raw) in on.items():
         p_ = prev.get((fam, tid.split("-")[-1]))
-        nm = p_[2] if p_ and p_[1] != tid else (raw.title() if raw.isupper() else raw)
+        nm = p_[2] if p_ and p_[1] != tid else city.get(tid) or (raw.title() if raw.isupper() else raw)
         if nm != raw:
             out[tid] = nm
     return out

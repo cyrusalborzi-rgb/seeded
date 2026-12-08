@@ -171,7 +171,7 @@ def one(tour, eid, ev, today):
         out.setdefault(pl[il]["name"], k)
     ends = max([r[6] for r in rows if r[6]] or [ev["d"]])
     print(f"  {nom} ({tour.upper()}, {surface}, {size} places) : {len(res)} résultat(s) Matchstat · " + " · ".join(note))
-    return {"slug": sl, "circ": tour, "name": nom, "city": city, "cat": cat, "surface": surface, "size": size, "start": ev["d"],
+    return {"slug": sl, "circ": tour, "name": nom, "city": city, "tid": data["meta"].get("tid"), "cat": cat, "surface": surface, "size": size, "start": ev["d"],
             "last": ends, "final": bool(ev.get("final")) and champ is not None, "n_played": data["meta"]["n_played"],
             "fav": [pl[fav]["name"], pl[fav]["ioc"], round(pl[fav]["reach"][-1], 1)],
             "champ": [pl[champ]["name"], pl[champ]["ioc"]] if champ is not None else None, "ms": eid,

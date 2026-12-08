@@ -394,7 +394,7 @@ def main():
         nom_fr = nom_fr.replace(en, fr)
     meta = {"nom": a.nom, "nom_l": {"en": a.nom, "fr": nom_fr}, "maj_iso": datetime.now().isoformat(timespec="minutes"),
             "maj": datetime.now().strftime("%d %b %Y, %H:%M"), "etat": etat, "n_played": n_played,
-            "last_round": last_round, "sims": a.sims}
+            "last_round": last_round, "sims": a.sims, "tid": str(tid) if tid else None}
 
     # ---- point 16 : archives publiques (vraies prédictions seulement ; jamais pour un tournoi rejoué en démo)
     arch_env, arch_path = os.environ.get("SEEDED_ARCHIVE"), None
