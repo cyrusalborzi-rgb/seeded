@@ -1393,7 +1393,7 @@ function drawPD(d) {
   const res = won => d.rr.length ? `<td><span class="pd-res ${won ? 'v' : 'd'}">${t(won ? 'pd_win' : 'pd_loss')}</span></td>` : '';
   const rrPath = champ < 0 ? [] : d.rr.filter(m => m[0] === champ || m[1] === champ).map(m => `<tr><td class="meta" style="margin:0">${t('pd_rr')}</td>${res(m[0] === champ)}<td>${who(m[0] === champ ? m[1] : m[0])}</td><td style="white-space:nowrap">${esc(m[3])}</td></tr>`);
   const path = champ < 0 ? [] : rrPath.concat(R.map(([rd, ms_], k) => { const m = ms_.find(x => x[0] === champ || x[1] === champ); if (!m) return null;
-    const o = m[0] === champ ? m[1] : m[0]; return o < 0 ? null : `<tr><td class="meta" style="margin:0">${labels[k]}</td>${res(m[0] === champ)}<td>${who(o)}</td><td style="white-space:nowrap">${esc(m[3])}</td></tr>`; }).filter(Boolean));
+    const o = m[0] === champ ? m[1] : m[0]; return o < 0 ? null : `<tr><td class="meta" style="margin:0">${labels[k]}</td>${res(m[m[2] ? 1 : 0] === champ)}<td>${who(o)}</td><td style="white-space:nowrap">${esc(m[3])}</td></tr>`; }).filter(Boolean));
   $('#pd-app').innerHTML = `<div class="pd-h">${flagH(d.iso || tIso(d.n))}<h1>${esc(nmT)} ${y}</h1>${d.lv ? `<span class="ct ${PCLS[d.lv] || ''}">${catLbl(d.lv, d.n, 0)}</span>` : ''}${d.s && PD_SF[d.s] ? sfChip(PD_SF[d.s]) : ''}</div>
     <div class="meta">${t('pd_meta', dfmt(d.d), d.rr.length ? P.length : SIZE, d.rr.length > 0)}</div>
     ${fin ? `<div class="pd-ch">🏆 ${t('pd_champ')} <b>${who(champ)}</b> ${t('pd_beat')} ${who(runner)} <span style="white-space:nowrap">${esc(fin[3])}</span></div>` : ''}
