@@ -19,6 +19,34 @@ RAW_FILES = (lambda y: [DATA / f"{y}_wta.csv"]) if TOUR == "wta" else \
 ONGOING = [DATA / "wta_ongoing_tourneys.csv"] if TOUR == "wta" else [DATA / "ongoing_tourneys.csv", DATA / "challenger_ongoing_tourneys.csv"]
 
 m = load_matches(DATA, 1995, YEAR, tour=TOUR)
+# 8/12 (Cyrus) : pendant un tournoi, le fichier « en cours » de la source donne le nom brut ou sponsorisé (« KJOBENHAVN OPEN »,
+# « Dove Men+Care Challenger de Temuco ») au lieu du nom habituel (« Copenhagen », « Temuco ») qu'il prend une fois archivé.
+# On reprend le nom de ses éditions précédentes, retrouvées par l'identifiant du tournoi (fin du tourney_id, même circuit,
+# édition de moins de 4 ans). Tournoi nouveau, sans édition précédente : nom brut, juste sans les MAJUSCULES.
+def _clean_names():
+    on, prev = {}, {}
+    for f in ONGOING:
+        if f.exists():
+            for r in pd.read_csv(f, usecols=["tourney_id", "tourney_name"], dtype=str).dropna().drop_duplicates("tourney_id").itertuples():
+                on[r.tourney_id] = ("ch" if "challenger" in f.name else "m", r.tourney_name)
+    for y in range(YEAR - 3, YEAR + 1):
+        for f in RAW_FILES(y):
+            if f.exists() and "quali" not in f.name:
+                for r in pd.read_csv(f, usecols=["tourney_id", "tourney_name", "tourney_date"], dtype=str).dropna().drop_duplicates("tourney_id").itertuples():
+                    k = ("ch" if "challenger" in f.name else "m", r.tourney_id.split("-")[-1])
+                    if k not in prev or r.tourney_date > prev[k][0]:
+                        prev[k] = (r.tourney_date, r.tourney_id, r.tourney_name)
+    out = {}
+    for tid, (fam, raw) in on.items():
+        p_ = prev.get((fam, tid.split("-")[-1]))
+        nm = p_[2] if p_ and p_[1] != tid else (raw.title() if raw.isupper() else raw)
+        if nm != raw:
+            out[tid] = nm
+    return out
+TNAME = _clean_names()
+if TNAME:
+    m["tourney_name"] = [TNAME.get(str(t), n) for t, n in zip(m.tourney_id, m.tourney_name)]
+    print("noms des tournois en cours : " + ", ".join(sorted(set(TNAME.values()))))
 # point 16 : date estimée de chaque match (affichage seulement ; le modèle garde la date de la source)
 import match_dates
 _recent = m[m.day >= m.day.max() - 400]
@@ -180,6 +208,8 @@ for f in ONGOING:
     if f.exists():
         frames.append(pd.read_csv(f, usecols=lambda c: c in RAWCOLS, dtype={"winner_id": str, "loser_id": str, "tourney_level": str}))
 allm = pd.concat(frames).drop_duplicates(["tourney_date", "tourney_name", "round", "winner_id", "loser_id"])
+if TNAME:
+    allm["tourney_name"] = [TNAME.get(str(t), n) for t, n in zip(allm.tourney_id, allm.tourney_name)]
 # point 26 : « Indoor » pour le dur en salle (face-à-face et forme : la page compte le dur ET la salle sur « Dur »)
 from seeded_model import WTA_INDOOR, WTA_INDOOR_YEARS
 _yr = pd.to_numeric(allm.tourney_date, errors="coerce") // 10000
