@@ -34,7 +34,9 @@ COLS = ["tourney_id", "tourney_name", "surface", "tourney_level",
         # stats de service (pour mesurer la domination au point près)
         "w_svpt", "w_1stWon", "w_2ndWon", "l_svpt", "l_1stWon", "l_2ndWon",
         # contexte du match (durée, salle)
-        "minutes", "indoor"]
+        "minutes", "indoor",
+        # point 8c : âge des joueurs au moment du match (prime de jeunesse dans les probabilités)
+        "winner_age", "loser_age"]
 
 
 # Point 26 : la source WTA ne dit pas si un tournoi se joue en salle → liste des tournois WTA en salle (dur).
@@ -55,6 +57,11 @@ RET_WEIGHT = 0.5
 # + petit malus (points Elo) pour le 1er match d'un joueur après SON abandon : il gagne moins que prévu
 # (ATP 52,4 % pour 55,6 % prévus ; WTA 53,3 % pour 59,5 %) ; en plus du 50 % : ATP −0,60 / −0,59 / −1,05 ‰, WTA −0,72 / −0,23 / −0,85 ‰.
 RET_BACK = {"atp": 15.0, "wta": 30.0}
+# Point 8c (v0.57, 9/12/2026) : jeunes et tendance récente, DANS LES PROBABILITÉS SEULEMENT (jamais dans les notes).
+# logit(p) += βA·(A_a − A_b) + βT·(T_a − T_b) ; A = max(0, 23 − âge)/5 (jeunesse), T = évolution de l'Elo général sur
+# ~180 jours /100 (tendance : β négatif, une forte hausse récente est un peu sur-cotée). β appris sur les 6 saisons
+# d'avant (2020-2025, lab/young_test.py) — à réapprendre chaque janvier. WTA : rien tant que le point 6 n'est pas fait.
+YOUNG = {"atp": (0.417, -0.063), "wta": (0.0, 0.0)}
 INDOOR_MIX = 0.5           # en salle : note surface = moitié dur, moitié salle (test 2012-26, cf. lab/indoor_test.py)
 
 

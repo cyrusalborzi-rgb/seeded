@@ -93,6 +93,8 @@ class SeededRating:
         self.hist = {}       # joueur -> deque de (jour, note_perf, poids, surface)
         self.recent = {}     # joueur -> deque de (jour, tournoi) pour le rythme
         self.back = {}       # point 14e : joueur -> 1 si son dernier match s'est fini par SON abandon
+        self.age = {}        # point 8c : joueur -> (jour, âge) au dernier match connu
+        self.otrend = {}     # point 8c : joueur -> deque de (jour, Elo général après le match)
         self.elo = EloModel()
 
     # --- note actuelle d'un joueur -----------------------------------------
@@ -128,7 +130,30 @@ class SeededRating:
     def level_match(self, pid, day, surface, tid=None):
         """Niveau utilisé pour prédire un match : niveau + bonus de rythme."""
         return (self.level(pid, day, surface) + RHYTHM_ELO * self.n_rhythm(pid, day, tid)
-                - _sm.RET_BACK.get(_sm.CURRENT_TOUR, 0.0) * self.back.get(pid, 0))      # point 14e : 1er match après un abandon
+                - _sm.RET_BACK.get(_sm.CURRENT_TOUR, 0.0) * self.back.get(pid, 0)       # point 14e : 1er match après un abandon
+                + self.young_bonus(pid, day))                                            # point 8c : jeunesse + tendance
+
+    def young_feats(self, pid, day):
+        """Point 8c : (A, T) = jeunesse max(0, 23 − âge)/5 et tendance de l'Elo général sur ~180 jours (/100)."""
+        a = self.age.get(pid)
+        A = max(0.0, 23 - (a[1] + (day - a[0]) / 365.25)) / 5 if a else 0.0
+        h, T = self.otrend.get(pid), 0.0
+        if h:
+            old = h[0]
+            for e in h:                       # dernière entrée à plus de 180 jours (sinon la plus ancienne)
+                if day - e[0] > 180:
+                    old = e
+            if day - old[0] >= 120:           # tendance seulement avec au moins 4 mois de recul
+                T = (self.elo.overall.get(pid, self.elo.start) - old[1]) / 100
+        return A, T
+
+    def young_bonus(self, pid, day):
+        """Point 8c : bonus (échelle Elo) qui donne exactement βA·A + βT·T en logit après la pente de calibration."""
+        bA, bT = _sm.YOUNG.get(_sm.CURRENT_TOUR, (0.0, 0.0))
+        if not (bA or bT):
+            return 0.0
+        A, T = self.young_feats(pid, day)
+        return (bA * A + bT * T) * 400 / np.log(10) / _sm.PROB_SLOPE.get(_sm.CURRENT_TOUR, 1.0)
 
     def note(self, pid, day, surface=None):
         """Le Seeded Rating sur 100."""
@@ -185,6 +210,10 @@ class SeededRating:
         mov = 1.0 if ret else mov_factor(dom, self.elo.overall.get(row.winner_id, self.elo.start)
                                          - self.elo.overall.get(row.loser_id, self.elo.start), _sm.CURRENT_TOUR)   # point 9d
         self.elo.update(row.winner_id, row.loser_id, surf, rw_ * mov * self.elo.multiplier(row), day, is_indoor(row))
+        for pid, age in ((row.winner_id, getattr(row, "winner_age", None)), (row.loser_id, getattr(row, "loser_age", None))):
+            if age is not None and age == age:                                   # point 8c
+                self.age[pid] = (day, float(age))
+            self.otrend.setdefault(pid, deque(maxlen=120)).append((day, self.elo.overall.get(pid, self.elo.start)))
 
 
 def fit_slope(matches, until=20190101, since=20100101):

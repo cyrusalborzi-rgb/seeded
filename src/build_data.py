@@ -171,6 +171,7 @@ for pid in sr.hist:
                  "inactive": bool(today - sr.last_day(pid) > 90),
                  "n14": sr.n_rhythm(pid, today),
                  "rb": int(sr.back.get(pid, 0)),     # point 14e : son dernier match s'est fini par son abandon
+                 "yb": round(sr.young_bonus(pid, today), 1),   # point 8c : prime jeunesse / tendance (Elo, probabilités seulement)
                  # point 23 : durée moyenne d'un match terminé (12 mois), séparément en 2 et 3 sets gagnants — info brute
                  **avg_min(pmatches.get(pid, [])),
                  "spark": [round(w[pid], 1) if pid in w else None for w in weekly] + [round(sr.note(pid, today), 1)]})
