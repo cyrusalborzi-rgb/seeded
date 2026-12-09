@@ -86,7 +86,7 @@ def psurf(row):
 import os as _os
 import json as _json
 import unicodedata as _ud
-WTA_EXTRA = int(_os.environ.get("SEEDED_WTA_EXTRA", "0"))     # 0 sur le site tant que Cyrus n'a pas validé l'aperçu
+WTA_EXTRA = int(_os.environ.get("SEEDED_WTA_EXTRA", "1"))     # v0.58 en ligne (« go » de Cyrus, 9/12 18h36) : tableaux principaux
 WTA_EXTRA_STATS = {}
 MS_ROUND = {(0, 4): "R32", (0, 5): "R16", (0, 9): "QF", (0, 10): "SF", (0, 12): "F", (1, 1): "Q1", (1, 3): "Q2",
             (0, 3): "R64", (1, 2): "Q2"}
