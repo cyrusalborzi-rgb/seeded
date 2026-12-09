@@ -7,13 +7,13 @@ on:
         description: "Script de tools/ à lancer (lecture seule)"
         default: wta_extra_count.py
         type: choice
-        options: [wta_extra_count.py, wta_extra_probe.py, wta_extra_test.py]
+        options: [wta_extra_count.py, wta_extra_probe.py, wta_extra_test.py, lab8_wta.py]
 permissions:
   contents: read
 jobs:
   count:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
