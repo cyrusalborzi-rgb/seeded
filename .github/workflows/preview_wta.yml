@@ -2,11 +2,24 @@ name: Aperçu WTA 125-ITF (point 6)
 # Lancement à la main. Construit le site AVEC les WTA 125/ITF à partir du cache privé (jamais publié, jamais sauvegardé),
 # prend des captures d'écran et ne pousse QUE ces images sur la branche « apercu » (dépôt temporaire séparé).
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "apercu = construire + captures ; supprimer = effacer la branche apercu"
+        default: apercu
+        type: choice
+        options: [apercu, supprimer]
 permissions:
   contents: write
 jobs:
+  cleanup:
+    if: ${{ inputs.action == 'supprimer' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git push origin --delete apercu || true
   preview:
+    if: ${{ inputs.action != 'supprimer' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
