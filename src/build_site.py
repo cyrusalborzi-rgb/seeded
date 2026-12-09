@@ -166,6 +166,7 @@ a.pl{color:#1d3557}
 .ct-bar .sd{position:absolute;top:-6px;bottom:-6px;width:3px;background:#9fd36b;margin-left:-1px}
 .ct-sc{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px} .ct-sc div{flex:1;min-width:110px;border:1px solid #d5dde8;padding:6px;text-align:center}
 .ct-sc b{display:block;font-size:22px;color:#1d3557} .ct-sc .me{background:#1d3557;color:#fff} .ct-sc .me b{color:#fff}
+.um-sec{font-size:16px;font-weight:bold;color:#1d3557;margin:16px 0 6px;padding:5px 8px;background:#eef1f5;border-bottom:2px solid #1d3557;max-width:884px} .um-sec span{font-weight:normal;font-size:12px;color:#666} .um-tabs{margin:0 0 6px}
 .ct-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px} .ct-tabs button{font:inherit;font-size:13px;border:1px solid #b7c4d6;background:#fff;color:#1d3557;padding:3px 9px;border-radius:12px;cursor:pointer} .ct-tabs button.on{background:#1d3557;color:#fff;border-color:#1d3557}
 .lg-row{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid #e3e8ef;padding:6px 0} .lg-row:last-of-type{border-bottom:0} .lg-code{font-family:monospace;font-size:14px;letter-spacing:1px;background:#eef2f7;padding:1px 6px;border-radius:3px}
 .lg-f{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px} .lg-f input[type=text]{font:inherit;padding:4px 6px;width:170px} .lg-inv{border:2px solid #1d3557;background:#eef2f7;padding:10px;margin-bottom:12px}
@@ -548,6 +549,8 @@ const T = {
   um_pmeta: since => `Every finished match in the draws we follow, with the Seeded chance <b>saved before the match</b> (frozen as soon as both players are known, never changed afterwards). ${umIc('ok')} our favourite won · ${umIc('ko')} our favourite lost · ${umIc('na')} retirement or walkover, not counted.` + (since ? ` Tracked since ${since}.` : ''),
   um_sum: (d, ok, n, r) => `<b>${d}</b>: <span class="okm">${ok} right pick${ok > 1 ? 's' : ''}</span> out of ${n} (${n ? Math.round(100 * ok / n) : 0} %)` + (r ? ` · ${r} retirement${r > 1 ? 's' : ''}/walkover${r > 1 ? 's' : ''} not counted` : ''),
   um_pnone: 'No finished match on that day in our draws.',
+  um_t_all: 'All', um_t_res: n => `Finished (${n})`, um_t_up: n => `To play (${n})`, um_h_res: n => `Finished today (${n})`, um_rnone: 'No finished match yet today.',
+  um_upnote: 'No order of play for the Challengers: some of these matches will be played tomorrow.',
   hm_t: 'Upcoming matches', hm_more: 'All upcoming matches →', home_next_t: 'Next tournaments',
   cal_sum_next: (n, b, nx) => `<b>${n}</b> tournaments, including <b>${b}</b> Grand Slams &amp; Masters 1000.` + (nx ? `<br>Next: <b>${nx}</b>.` : '') + '<br>Seeded title odds are published as soon as each draw is out.',
   cal_sum_past: (n, f, t3) => `<b>${n}</b> tournaments completed.<br>Our pre-tournament favourite won <b>${f}</b> of them; the champion was in our top 3 in <b>${t3}</b>.<br><span class="meta">A 250 or 500 favourite usually has only a 20–35% title chance: a few wins out of many is expected.</span>`,
@@ -731,6 +734,8 @@ const T = {
   um_pmeta: since => `Tous les matchs terminés des tableaux que nous suivons, avec les chances Seeded <b>enregistrées avant le match</b> (figées dès que les deux joueurs sont connus, jamais modifiées ensuite). ${umIc('ok')} notre favori a gagné · ${umIc('ko')} notre favori a perdu · ${umIc('na')} abandon ou forfait, non compté.` + (since ? ` Suivi depuis le ${since}.` : ''),
   um_sum: (d, ok, n, r) => `<b>${d}</b> : <span class="okm">${ok} bon${ok > 1 ? 's' : ''} pronostic${ok > 1 ? 's' : ''}</span> sur ${n} (${n ? Math.round(100 * ok / n) : 0} %)` + (r ? ` · ${r} abandon${r > 1 ? 's' : ''} ou forfait${r > 1 ? 's' : ''} non compté${r > 1 ? 's' : ''}` : ''),
   um_pnone: 'Aucun match terminé ce jour-là dans nos tableaux.',
+  um_t_all: 'Tout', um_t_res: n => `Terminés (${n})`, um_t_up: n => `À jouer (${n})`, um_h_res: n => `Terminés aujourd'hui (${n})`, um_rnone: 'Aucun match terminé pour l\'instant aujourd\'hui.',
+  um_upnote: 'Pas d\'ordre de jeu pour les Challengers : certains de ces matchs se joueront demain.',
   hm_t: 'Matchs à venir', hm_more: 'Tous les matchs à venir →', home_next_t: 'Prochains tournois',
   cal_sum_next: (n, b, nx) => `<b>${n}</b> tournois, dont <b>${b}</b> Grands Chelems et Masters 1000.` + (nx ? `<br>Prochain : <b>${nx}</b>.` : '') + '<br>Les chances de titre Seeded sont publiées dès la sortie de chaque tableau.',
   cal_sum_past: (n, f, t3) => `<b>${n}</b> tournois terminés.<br>Notre favori d\'avant-tournoi en a gagné <b>${f}</b> ; le vainqueur était dans notre top 3 pour <b>${t3}</b> d\'entre eux.<br><span class="meta">Le favori d\'un 250 ou d\'un 500 n\'a souvent que 20 à 35 % de chances de titre : quelques victoires sur beaucoup de tournois, c\'est normal.</span>`,
@@ -1729,35 +1734,61 @@ function umRowPast(m) {
     `<span class="um-pa${fa ? ' fav' : ''}">${pct(100 * m.p, 0)}</span><span class="um-b">${favBar(m.p)}</span><span class="um-pb${fa ? '' : ' fav'}">${pct(100 * (1 - m.p), 0)}</span>${nm('b')}` +
     `<span class="um-x">${t('um_won', esc(win))}${m.sc ? ' · ' + esc(L === 'fr' ? scT(m.sc) : m.sc) : ''}</span></div>`;
 }
-function renderMatches() {
-  const days = umDays();
-  if (UMD === null) UMD = UP.length || !days.length ? 'up' : days[days.length - 1];   // rien à venir → dernier jour joué
-  if (UMD !== 'up' && !days.includes(UMD)) UMD = 'up';
-  // version B (choix de Cyrus) : un seul jour à l'écran, ‹ recule d'un jour, › avance ; tout à droite « À venir »
-  const seq = days.concat('up'), i = seq.indexOf(UMD), prv = seq[i - 1], nxt = seq[i + 1];
-  const full = d => new Date(d + 'T12:00:00').toLocaleDateString(L === 'fr' ? 'fr-FR' : 'en-GB', {weekday: 'long', day: 'numeric', month: 'long'});
-  const lbl = UMD === 'up' ? `${t('um_up', UP.length)}<small>${t('um_up_s')}</small>` : (rel => rel ? `${rel}<small>${full(UMD)}</small>` : full(UMD).replace(/^./, c => c.toUpperCase()))(['um_today', 'um_yday', 'um_yday2'].map(k => t(k)).includes(umDayLbl(UMD)) ? umDayLbl(UMD) : '');
-  $('#um-d').innerHTML = PAST.length ? `<div class="um-nav"><button class="um-arr" ${prv ? `data-umd="${prv}" aria-label="${t('um_prev')}"` : 'disabled'}>‹</button>` +
-    `<span class="um-day">${lbl}</span><button class="um-arr" ${nxt ? `data-umd="${nxt}" aria-label="${t('um_next')}"` : 'disabled'}>›</button></div>` : '';
-  if (UMD !== 'up') return renderPast();
-  $('#um-sum').innerHTML = '';
-  $('#um-meta').innerHTML = t('um_meta');
-  const isCh = m => { const x = umDraw(m); return x ? x.cat === 'C' : false; };
-  const L_ = UP.filter(m => UMF === 'all' || (UMF === 'C') === isCh(m));
-  $('#um-f').innerHTML = UP.length ? ['all', 'main', 'C'].map(k => `<button class="btn${UMF === k ? ' on' : ''}" data-umf="${k}">${t(k === 'all' ? 'um_all' : k === 'C' ? 'um_ch' : 'um_main')}</button>`).join(' ') : '';
-  if (!L_.length) { $('#um-list').innerHTML = `<p>${t('um_none')}</p>`; return; }
-  const CATO = {G: 0, F: 1, M: 2, '500': 3, '250': 4, C: 6};
+// 9/12 (Cyrus) : « Aujourd'hui » et « À venir » faisaient deux pages pour le même jour → une seule page par jour ;
+// aujourd'hui = matchs à jouer + matchs terminés, avec des onglets Tout / Terminés / À jouer ; les jours d'avant = résultats.
+let UMT = 'all';
+const umToday = () => new Date().toLocaleDateString('sv-SE');
+const umCATO = {G: 0, F: 1, M: 2, '500': 3, '250': 4, C: 6}, umRO = ['F', 'SF', 'QF', 'R16', 'R32', 'R64', 'R128'];
+const umSec = (txt, sub) => `<div class="um-sec">${txt}${sub ? ` <span>${sub}</span>` : ''}</div>`;
+function umUpHtml(L_) {                                       // matchs à jouer, groupés par tournoi
+  if (!L_.length) return `<p>${t('um_none')}</p>`;
   const groups = {};
   L_.forEach(m => { const k = m.s || ('o:' + (m.t || '')); (groups[k] = groups[k] || []).push(m); });
   const keys = Object.keys(groups).sort((a, b) => { const A = umDraw(groups[a][0]), B = umDraw(groups[b][0]);
-    return ((A ? CATO[A.cat] ?? 5 : 5) - (B ? CATO[B.cat] ?? 5 : 5)) || ((A && A.city || a) < (B && B.city || b) ? -1 : 1); });
-  $('#um-list').innerHTML = keys.map(k => { const g = groups[k], x = umDraw(g[0]);
+    return ((A ? umCATO[A.cat] ?? 5 : 5) - (B ? umCATO[B.cat] ?? 5 : 5)) || ((A && A.city || a) < (B && B.city || b) ? -1 : 1); });
+  return keys.map(k => { const g = groups[k], x = umDraw(g[0]);
     const head = x ? `<b>${dName(x)}</b> ${dCat(x.cat)} <span class="um-gm">${t(x.surface.toLowerCase()) || x.surface} · ${t('um_n', g.length)}</span><a class="um-gl" href="#tournament/${x.slug}">${t('um_draw')}</a>` : `<b>${oTour(g[0].t)}</b>`;
     return `<div class="um-box"><div class="um-g">${head}</div>${g.map(umRow).join('')}</div>`; }).join('');
+}
+function umPastHtml(L_, day) {                                // matchs terminés d'un jour, avec ✓ / ✗ et le bilan
+  const demo = D.past && D.past.demo ? `<div class="wnote" style="max-width:900px"><b>APERÇU UNIQUEMENT</b> — ${L === 'fr' ? 'exemple fabriqué avec le tableau de l\'Open d\'Australie 2026 (dates inventées) ; jamais affiché sur le vrai site.' : 'example built from the 2026 Australian Open draw (made-up dates); never shown on the real site.'}</div>` : '';
+  if (!L_.length) return demo + `<p>${t('um_pnone')}</p>`;
+  const cnt = L_.filter(m => !m.ret), ok = cnt.filter(m => m.w === (m.p >= .5 ? 'a' : 'b')).length, groups = {};
+  L_.forEach(m => (groups[m.x.slug] = groups[m.x.slug] || []).push(m));
+  const keys = Object.keys(groups).sort((a, b) => ((umCATO[groups[a][0].x.cat] ?? 5) - (umCATO[groups[b][0].x.cat] ?? 5)) || (groups[a][0].x.city < groups[b][0].x.city ? -1 : 1));
+  return demo + `<div class="um-sum">${t('um_sum', umDayLbl(day), ok, cnt.length, L_.length - cnt.length)}</div>` + keys.map(k => {
+    const g = groups[k].sort((a, b) => umRO.indexOf(a.rd) - umRO.indexOf(b.rd)), x = g[0].x, live = DRAWS.some(y => y.slug === x.slug);
+    const head = `<b>${dName(x)}</b> ${dCat(x.cat)} <span class="um-gm">${t((x.surface || '').toLowerCase()) || x.surface || ''} · ${t('um_n', g.length)}</span>` + (live ? `<a class="um-gl" href="#tournament/${x.slug}">${t('um_draw')}</a>` : '');
+    return `<div class="um-box"><div class="um-g">${head}</div>${g.map(umRowPast).join('')}</div>`; }).join('');
+}
+function renderMatches() {
+  const TD = umToday(), days = [...new Set(PAST.map(m => m.d).concat(UP.length ? [TD] : []))].filter(d => d <= TD).sort();
+  if (UMD === null || !days.includes(UMD)) UMD = days.includes(TD) ? TD : days[days.length - 1] || TD;
+  const i = days.indexOf(UMD), prv = days[i - 1], nxt = days[i + 1];
+  const full = d => new Date(d + 'T12:00:00').toLocaleDateString(L === 'fr' ? 'fr-FR' : 'en-GB', {weekday: 'long', day: 'numeric', month: 'long'});
+  const rel = umDayLbl(UMD), lbl = ['um_today', 'um_yday', 'um_yday2'].map(k => t(k)).includes(rel) ? `${rel}<small>${full(UMD)}</small>` : full(UMD).replace(/^./, c => c.toUpperCase());
+  $('#um-d').innerHTML = days.length ? `<div class="um-nav"><button class="um-arr" ${prv ? `data-umd="${prv}" aria-label="${t('um_prev')}"` : 'disabled'}>‹</button>` +
+    `<span class="um-day">${lbl}</span><button class="um-arr" ${nxt ? `data-umd="${nxt}" aria-label="${t('um_next')}"` : 'disabled'}>›</button></div>` : '';
+  const since = D.past && D.past.since;
+  $('#um-meta').innerHTML = PAST.length || !UP.length ? t('um_pmeta', since ? new Date(since + 'T12:00:00').toLocaleDateString(L === 'fr' ? 'fr-FR' : 'en-GB', {day: 'numeric', month: 'long'}) : '') : t('um_meta');
+  const isCh = m => { const x = umDraw(m); return x ? x.cat === 'C' : false; };
+  const up = UMD === TD ? UP.filter(m => UMF === 'all' || (UMF === 'C') === isCh(m)) : [];
+  const past = PAST.filter(m => m.d === UMD && (UMF === 'all' || (UMF === 'C') === (m.x.cat === 'C')));
+  const isTd = UMD === TD && UP.length > 0;
+  if (!isTd) UMT = 'all';
+  const tabs = isTd ? `<div class="ct-tabs um-tabs">${[['all', t('um_t_all')], ['res', t('um_t_res', past.length)], ['up', t('um_t_up', up.length)]]
+    .map(([k, n]) => `<button class="${UMT === k ? 'on' : ''}" data-umt="${k}">${n}</button>`).join('')}</div>` : '';
+  $('#um-f').innerHTML = tabs + ['all', 'main', 'C'].map(k => `<button class="btn${UMF === k ? ' on' : ''}" data-umf="${k}">${t(k === 'all' ? 'um_all' : k === 'C' ? 'um_ch' : 'um_main')}</button>`).join(' ');
+  $('#um-sum').innerHTML = '';
+  if (!isTd) { $('#um-list').innerHTML = umPastHtml(past, UMD); return; }
+  const secUp = umSec(t('um_t_up', up.length), t('um_upnote')) + umUpHtml(up);
+  const secRes = umSec(t('um_h_res', past.length)) + (past.length ? umPastHtml(past, UMD) : `<p>${t('um_rnone')}</p>`);
+  $('#um-list').innerHTML = UMT === 'up' ? secUp : UMT === 'res' ? secRes : secUp + secRes;
 }
 document.addEventListener('click', ev => {
   const f = ev.target.closest('[data-umf]'); if (f) { UMF = f.dataset.umf; renderMatches(); return; }
   const ud = ev.target.closest('[data-umd]'); if (ud) { UMD = ud.dataset.umd; renderMatches(); return; }
+  const ut = ev.target.closest('[data-umt]'); if (ut) { UMT = ut.dataset.umt; renderMatches(); return; }
   const a = ev.target.closest('a[data-um]'); if (!a) return;
   const m = UP[+a.dataset.um], x = umDraw(m); if (!m) return;
   $('#pa').value = m.a[5]; $('#pb').value = m.b[5];
@@ -1765,24 +1796,6 @@ document.addEventListener('click', ev => {
   const dd = m.s && D.drawd && D.drawd[m.s]; if ($('#pbo')) $('#pbo').value = String((dd && dd.bo) || (x && x.cat === 'G' ? 5 : 3));
   renderPredictor();
 });
-
-function renderPast() {                                       // point 14 : un jour passé, avec ✓ / ✗ et le bilan du jour
-  const fr = L === 'fr', since = D.past && D.past.since;
-  const demo = D.past && D.past.demo ? `<div class="wnote" style="max-width:900px"><b>APERÇU UNIQUEMENT</b> — ${fr ? 'exemple fabriqué avec le tableau de l\'Open d\'Australie 2026 (dates inventées) ; jamais affiché sur le vrai site.' : 'example built from the 2026 Australian Open draw (made-up dates); never shown on the real site.'}</div>` : '';
-  $('#um-meta').innerHTML = t('um_pmeta', since ? new Date(since + 'T12:00:00').toLocaleDateString(fr ? 'fr-FR' : 'en-GB', {day: 'numeric', month: 'long'}) : '');
-  const all = PAST.filter(m => m.d === UMD), L_ = all.filter(m => UMF === 'all' || (UMF === 'C') === (m.x.cat === 'C'));
-  $('#um-f').innerHTML = ['all', 'main', 'C'].map(k => `<button class="btn${UMF === k ? ' on' : ''}" data-umf="${k}">${t(k === 'all' ? 'um_all' : k === 'C' ? 'um_ch' : 'um_main')}</button>`).join(' ');
-  const cnt = L_.filter(m => !m.ret), ok = cnt.filter(m => m.w === (m.p >= .5 ? 'a' : 'b')).length;
-  $('#um-sum').innerHTML = demo + (L_.length ? `<div class="um-sum">${t('um_sum', umDayLbl(UMD), ok, cnt.length, L_.length - cnt.length)}</div>` : '');
-  if (!L_.length) { $('#um-list').innerHTML = `<p>${t('um_pnone')}</p>`; return; }
-  const CATO = {G: 0, F: 1, M: 2, '500': 3, '250': 4, C: 6}, RO = ['F', 'SF', 'QF', 'R16', 'R32', 'R64', 'R128'], groups = {};
-  L_.forEach(m => (groups[m.x.slug] = groups[m.x.slug] || []).push(m));
-  const keys = Object.keys(groups).sort((a, b) => ((CATO[groups[a][0].x.cat] ?? 5) - (CATO[groups[b][0].x.cat] ?? 5)) || (groups[a][0].x.city < groups[b][0].x.city ? -1 : 1));
-  $('#um-list').innerHTML = keys.map(k => { const g = groups[k].sort((a, b) => RO.indexOf(a.rd) - RO.indexOf(b.rd)), x = g[0].x;
-    const live = DRAWS.some(y => y.slug === x.slug);
-    const head = `<b>${dName(x)}</b> ${dCat(x.cat)} <span class="um-gm">${t((x.surface || '').toLowerCase()) || x.surface || ''} · ${t('um_n', g.length)}</span>` + (live ? `<a class="um-gl" href="#tournament/${x.slug}">${t('um_draw')}</a>` : '');
-    return `<div class="um-box"><div class="um-g">${head}</div>${g.map(umRowPast).join('')}</div>`; }).join('');
-}
 
 function renderHomeDraw() {                                  // encadré de l'accueil : le tableau en cours le plus important
   const x = DRAWS.find(y => !y.final) || DRAWS[0]; if (!x) return;

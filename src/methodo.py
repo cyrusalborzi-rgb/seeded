@@ -50,7 +50,7 @@ to turn that level into probabilities. Every number on the site is measured and 
 <h2>3. The draw simulation</h2>
 <ul><li><b>Every draw, automatically:</b> each A_T_P and WTA draw (and the A_T_P Challengers) is picked up as soon as it is made, with seeds, qualifiers, wild cards and byes, then followed every night until the final. A qualifying spot not filled yet counts as a typical qualifier of that level of tournament.</li>
 <li>Each match probability comes from the two players' ratings on the tournament's surface, adjusted for best-of-5 at Grand Slams.</li>
-<li><b>Upcoming matches</b> (Matches page): every match of these draws whose two players are known and that has not been played yet, with the same probability. The start time and the bookmakers' figure are added when we have them (main tour only), for information. No time means the day is not confirmed yet.</li>
+<li><b>Matches to play</b> (Matches page, together with the day's finished matches on the "Today" page): every match of these draws whose two players are known and that has not been played yet, with the same probability. The start time and the bookmakers' figure are added when we have them (main tour only), for information. No time means the day is not confirmed yet.</li>
 <li>The whole draw is played <b>50,000 times</b>. A player's chance to reach a round is the share of simulations where he gets there.</li>
 <li>Matches already played are locked in, and the odds are updated as soon as a new result reaches our source (checked every 30 minutes).</li>
 <li><b>What if?</b> Your picks are locked in too, and 20,000 draws are replayed instantly in your browser.</li>
@@ -130,6 +130,7 @@ to turn that level into probabilities. Every number on the site is measured and 
 
 <h2>11. Version history</h2>
 <table class="ver">
+<tr><td>v0.56</td><td>Matches page: one page per day; "Today" shows the matches to play and the finished ones, with All / Finished / To play tabs</td></tr>
 <tr><td>v0.55.2</td><td>Year-end Finals: in the champion's path, every match is marked Win (green) or Loss (red), since a round-robin match can be lost along the way</td></tr>
 <tr><td>v0.55.1</td><td>Tournament histories fixed: when our source renames a tournament from one year to the next (Monte Carlo Masters → Monte Carlo, Shanghai Masters → Shanghai) or alternates cities (Montreal / Toronto), the editions are now joined by the tournament's identifier, so recent winners no longer go missing</td></tr>
 <tr><td>v0.55</td><td>Clearer Draws page: the tournament header in one box (category, surface, progress, our favourite), the title chance first then Final, SF, QF, a flag for every player, the explanation and knocked-out players folded away; shorter names in the draw view</td></tr>
@@ -224,7 +225,7 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 <h2>3. La simulation des tableaux</h2>
 <ul><li><b>Tous les tableaux, automatiquement :</b> chaque tableau A_T_P et WTA (et les Challengers A_T_P) est relevé dès le tirage, avec les têtes de série, les qualifiés, les invités (wild cards) et les exemptions, puis suivi chaque nuit jusqu'à la finale. Une place de qualifié pas encore connue compte comme un qualifié typique de ce niveau de tournoi.</li>
 <li>La probabilité de chaque match vient des notes des deux joueurs sur la surface du tournoi, ajustée pour les matchs en 3 sets gagnants des Grands Chelems.</li>
-<li><b>Matchs à venir</b> (page Matchs) : chaque match de ces tableaux dont les deux joueurs sont connus et qui n'est pas encore joué, avec la même probabilité. L'heure de début et le chiffre des bookmakers s'ajoutent quand on les a (circuit principal seulement), pour info. Sans heure, le jour n'est pas encore confirmé.</li>
+<li><b>Matchs à jouer</b> (page Matchs, avec les terminés du jour sur la page « Aujourd'hui ») : chaque match de ces tableaux dont les deux joueurs sont connus et qui n'est pas encore joué, avec la même probabilité. L'heure de début et le chiffre des bookmakers s'ajoutent quand on les a (circuit principal seulement), pour info. Sans heure, le jour n'est pas encore confirmé.</li>
 <li>Le tableau entier est joué <b>50 000 fois</b>. Les chances d'un joueur d'atteindre un tour = la part des simulations où il y arrive.</li>
 <li>Les matchs déjà joués sont figés, et les probabilités sont mises à jour dès qu'un nouveau résultat arrive dans notre source (vérifié toutes les 30 minutes).</li>
 <li><b>Et si ?</b> Tes choix sont figés eux aussi, et 20 000 tableaux sont rejoués instantanément dans ton navigateur.</li>
@@ -304,6 +305,7 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 
 <h2>11. Historique des versions</h2>
 <table class="ver">
+<tr><td>v0.56</td><td>Page Matchs : une seule page par jour ; « Aujourd'hui » regroupe les matchs à jouer et les terminés, avec des onglets Tout / Terminés / À jouer</td></tr>
 <tr><td>v0.55.2</td><td>Finals de fin d'année : dans le parcours du vainqueur, chaque match est marqué Victoire (vert) ou Défaite (rouge), puisqu'on peut perdre un match de poule en route</td></tr>
 <tr><td>v0.55.1</td><td>Palmarès des tournois corrigés : quand notre source renomme un tournoi d'une année à l'autre (Monte Carlo Masters → Monte Carlo, Shanghai Masters → Shanghai) ou alterne les villes (Montréal / Toronto), les éditions sont maintenant reliées par l'identifiant du tournoi, et les derniers vainqueurs ne disparaissent plus</td></tr>
 <tr><td>v0.55</td><td>Page Tableaux plus claire : l'en-tête du tournoi en un seul encadré (catégorie, surface, avancement, Notre favori), la chance de titre en premier puis Finale, 1/2, 1/4, un drapeau pour chaque joueur, l'explication et les éliminés repliés ; noms raccourcis dans le tableau en arbre</td></tr>
