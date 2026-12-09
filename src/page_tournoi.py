@@ -305,7 +305,11 @@ function SeededTournament(root, D, lang) {
   function render() { header(); scenario(); odds(); bracket(); }
 
   // ------------------------------------------------------------ interactions
-  root.addEventListener('click', e => {
+  // 9/12 (bug signalé par Cyrus : « Éliminés » sur Trnava ouvrait Copenhague) : le tableau est remonté dans le même cadre à
+  // chaque changement de tournoi ; l'écouteur du tableau précédent restait branché et répondait au clic avec SES données
+  // → un seul écouteur par cadre, celui du tableau affiché.
+  if (root._stClick) root.removeEventListener('click', root._stClick);
+  root.addEventListener('click', root._stClick = e => {
     const el = e.target.closest('[data-win],[data-undo],[data-reset],[data-tab],[data-view],[data-sort],[data-tshare],[data-howl],[data-elim]');
     if (!el || !root.contains(el)) return;
     if (el.dataset.tshare) { window.SEEDED_SHARE(shareData()); return; }
