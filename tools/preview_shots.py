@@ -7,8 +7,8 @@ d = json.load(open("outputs/site_data_wta.json"))
 R = d["ranking"]
 print("classement WTA :", len(R), "joueuses · top 10 :", ", ".join(r["name"] for r in R[:10]))
 new = [i for i, r in enumerate(R) if str(r.get("id", "")).startswith("MS")]
-print("joueuses venues seulement des WTA 125/ITF dans le top 300 :", len(new), "· page montrée : rang", pick + 1)
 pick = new[0] if new else min(250, len(R) - 1)
+print("joueuses venues seulement des WTA 125/ITF dans le top 300 :", len(new), "· page montrée : rang", pick + 1)
 young = max(range(min(80, len(R))), key=lambda i: R[i].get("yb", 0))
 older = next(i for i in range(len(R)) if i != young and abs(R[i]["hard"] - R[young]["hard"]) < 1.5 and R[i].get("yb", 0) < 5)
 
