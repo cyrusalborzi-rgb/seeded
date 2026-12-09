@@ -75,6 +75,93 @@ def psurf(row):
     return "Indoor" if is_indoor(row) else row.surface
 
 
+
+# --------------------------------------------------------------------------
+# Point 6 (9/12/2026) : résultats WTA 125 + ITF W100/W75 relevés chez Matchstat (data/ms_wta_extra.json, cache privé du
+# robot, JAMAIS commité). Convertis au format de nos fichiers et comptés comme les Challengers côté ATP : ils font bouger
+# les notes (poids « Challenger »), mais ne servent jamais à mesurer la précision du modèle (source ≠ "main").
+# WTA_EXTRA : 0 = pas utilisés, 1 = tableaux principaux, 2 = + qualifications (réglé par les tests ; env SEEDED_WTA_EXTRA).
+# --------------------------------------------------------------------------
+import os as _os
+import json as _json
+import unicodedata as _ud
+WTA_EXTRA = int(_os.environ.get("SEEDED_WTA_EXTRA", "0"))     # 0 sur le site tant que Cyrus n'a pas validé l'aperçu
+WTA_EXTRA_STATS = {}
+MS_ROUND = {(0, 4): "R32", (0, 5): "R16", (0, 9): "QF", (0, 10): "SF", (0, 12): "F", (1, 1): "Q1", (1, 3): "Q2",
+            (0, 3): "R64", (1, 2): "Q2"}
+_MS_SURF = {"Clay": ("Clay", "O"), "Hard": ("Hard", "O"), "I.hard": ("Hard", "I"), "Grass": ("Grass", "O"), "Carpet": ("Hard", "I")}
+
+
+def _nm(n):
+    n = _ud.normalize("NFKD", str(n)).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z ]", " ", n.replace("-", " ")).split()
+
+
+def _ms_score(sc, rtype):
+    sc, rt = str(sc or "").strip(), str(rtype or "").lower()
+    if rt == "walkover" or sc.lower() in ("w/o", "wo"):
+        return "W/O"
+    if rt == "default":
+        return "DEF"
+    sc = re.sub(r"\s*ret\.?$", " RET", sc, flags=re.I)
+    return sc + (" RET" if rt == "retired" and "RET" not in sc else "")
+
+
+def wta_extra_frame(path, known, level_mode=None):
+    """known : DataFrame de nos matchs WTA (noms + ids + pays) pour rapprocher les joueuses déjà connues.
+    Renvoie (DataFrame au format de nos fichiers, stats du rapprochement)."""
+    mode = WTA_EXTRA if level_mode is None else level_mode
+    if not mode or not Path(path).exists():
+        return None, {}
+    res = _json.loads(Path(path).read_text()).get("res", {})
+    full, short, first = {}, {}, {}
+    for col in ("winner", "loser"):
+        for n, i, c in zip(known[f"{col}_name"], known[f"{col}_id"], known.get(f"{col}_ioc", pd.Series(None, index=known.index))):
+            t = _nm(n)
+            if not t:
+                continue
+            full[" ".join(t)] = i
+            short.setdefault((t[-1], t[0][0]), set()).add(i)
+            first.setdefault(t[0], set()).add((i, tuple(t), c))
+    cache, st = {}, {"connues": 0, "nouvelles": 0}
+
+    def pid(name, msid, cc):
+        if msid in cache:
+            return cache[msid]
+        t = _nm(name)
+        i = full.get(" ".join(t))
+        if i is None and len(t) >= 2:
+            c = short.get((t[-1], t[0][0]), set())
+            if len(c) == 1:
+                i = next(iter(c))
+        if i is None and len(t) >= 2:            # « Prénom Nom1 Nom2 » chez Matchstat, « Prénom Nom1 » chez nous (et inversement)
+            c = {j for j, tt, cc_ in first.get(t[0], ()) if len(tt) >= 2 and (tt[-1] in t[1:] or t[-1] in tt[1:]) and (not cc or not cc_ or cc_ == cc)}
+            if len(c) == 1:
+                i = next(iter(c))
+        st["connues" if i is not None else "nouvelles"] += 1
+        cache[msid] = i if i is not None else f"MS{msid}"
+        return cache[msid]
+
+    rows = []
+    for eid, t in res.items():
+        surf, ind = _MS_SURF.get(t.get("court") or "Hard", ("Hard", "O"))
+        lvl = "C"
+        for r in t["m"]:
+            q = int(r[9] or 0)
+            if q and mode < 2:
+                continue
+            rd = MS_ROUND.get((q, r[1]))
+            if rd is None:
+                continue
+            rows.append({"tourney_id": f"MS-{eid}", "tourney_name": t.get("name") or "", "surface": surf, "indoor": ind,
+                         "tourney_level": lvl, "tourney_date": int(str(t["d"]).replace("-", "")), "match_num": 0,
+                         "winner_id": pid(r[2], r[10], r[4]), "winner_name": r[2], "winner_ioc": r[4],
+                         "loser_id": pid(r[3], r[11], r[5]), "loser_name": r[3], "loser_ioc": r[5],
+                         "score": _ms_score(r[6], r[7]), "best_of": int(r[8] or 3), "round": rd,
+                         "source": "quali" if q else "challenger", "ms_tier": t.get("tier") or ""})
+    return (pd.DataFrame(rows) if rows else None), st
+
+
 def load_matches(data_dir="data", start_year=1995, end_year=2026, tour="atp"):
     """Charge tous les matchs ATP (circuit principal + Challengers + qualifs),
     ou WTA avec tour="wta" (circuit principal seulement : la source n'a pas les WTA 125 / ITF)."""
@@ -108,6 +195,12 @@ def load_matches(data_dir="data", start_year=1995, end_year=2026, tour="atp"):
             frames.append(df)
 
     m = pd.concat(frames, ignore_index=True)
+    if wta:      # point 6 : WTA 125 / ITF (Matchstat), joueuses rapprochées de nos données par le nom
+        ex, st_ = wta_extra_frame(data_dir / "ms_wta_extra.json", m)
+        global WTA_EXTRA_STATS
+        WTA_EXTRA_STATS = st_
+        if ex is not None:
+            m = pd.concat([m, ex], ignore_index=True)
     if wta:      # WTA 1000 = même rang que les Masters 1000 (poids un peu plus fort, comme côté ATP)
         m["tourney_level"] = m["tourney_level"].astype(str).replace({"1000": "M", "PM": "M", "P5": "M", "T1": "M"})
     m = m.drop_duplicates(subset=["tourney_id", "round", "winner_id", "loser_id"])
