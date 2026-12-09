@@ -1,0 +1,27 @@
+name: Comptage WTA 125-ITF (point 6)
+# Lancement à la main seulement. Lit le cache privé du robot (jamais publié), affiche des totaux, ne modifie et ne sauvegarde rien.
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Reprendre le cache privé (lecture seule)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data
+            outputs
+          key: tml-nightly-none
+          restore-keys: tml-
+      - name: Compter les joueuses fiables
+        run: python tools/wta_extra_count.py
