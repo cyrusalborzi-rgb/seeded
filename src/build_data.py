@@ -121,6 +121,9 @@ for r in m.itertuples(index=False):
                 "res": "W" if won else "L", "score": r.score, "src": r.source, "dom": round(100 * (r.dom if won else 1 - r.dom), 1),
                 "bo": int(r.best_of), "min": None if r.ret else clean_minutes(r.minutes, r.best_of), **({"ret": 1} if r.ret else {}),   # point 14e : abandons affichés
                 **dict(zip(("dday", "est"), EST.get((r.tourney_id, r.round), (int(r.day), False))))})
+            _md = getattr(r, "mday", None)
+            if _md is not None and _md == _md:                  # point 6 : WTA 125/ITF → vraie date du match (Matchstat)
+                pmatches[me][-1].update(dday=int(_md), est=False)
             if pmatches[me][-1]["est"] and won:                 # une fois par match (côté vainqueur), puis recopié chez le perdant
                 _msd_try += 1
                 _real = match_dates.real_day(MSD, r.winner_name, r.loser_name, int(r.day), pmatches[me][-1]["dday"])

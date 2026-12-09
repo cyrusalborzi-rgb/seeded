@@ -159,7 +159,9 @@ def wta_extra_frame(path, known, level_mode=None):
                          "winner_id": pid(r[2], r[10], r[4]), "winner_name": r[2], "winner_ioc": r[4],
                          "loser_id": pid(r[3], r[11], r[5]), "loser_name": r[3], "loser_ioc": r[5],
                          "score": _ms_score(r[6], r[7]), "best_of": int(r[8] or 3), "round": rd,
-                         "source": "quali" if q else "challenger", "ms_tier": t.get("tier") or ""})
+                         "source": "quali" if q else "challenger", "ms_tier": t.get("tier") or "",
+                         # vraie date du match (Matchstat la donne) → affichée sans « ≈ »
+                         "mday": pd.Timestamp(r[0]).toordinal() if r[0] else None})
     try:                                   # drapeau de chaque tournoi WTA 125/ITF : pays donné par Matchstat
         import flags as _fl
         for t in res.values():
