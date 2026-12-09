@@ -595,7 +595,7 @@ const T = {
   pal_none: 'No title yet.', pal_none_l: 'No final lost.', pal_more: n => `Show all (${n})`, pal_less: 'Show less',
   h_year: 'Year', h_fin_w: 'Final against', h_fin_l: 'Lost to', carpet: 'Carpet',
   pal_sum: (n, l) => `<b>${n}</b> title${n === 1 ? '' : 's'} · ${l} final${l === 1 ? '' : 's'} lost`,
-  pal_note: wta => 'Since 1990 · main-tour finals (team events and exhibitions excluded) · titles won by retirement or walkover included.' + (wta ? ' WTA 125 and ITF events are not in our data.' : ''),
+  pal_note: wta => 'Since 1990 · main-tour finals (team events and exhibitions excluded) · titles won by retirement or walkover included.' + (wta ? (D.wx ? ' WTA 125 and ITF titles are not included.' : ' WTA 125 and ITF events are not in our data.') : ''),
   pcat: (c, n, k) => ({G: k > 1 ? 'Grand Slams' : 'Grand Slam', O: k ? 'Olympic gold' : 'Olympics', M: 'Masters 1000', C: 'Challenger', PM: 'Premier Mandatory', P5: 'Premier 5', P: 'Premier', I: 'International', T1: 'Tier I', T2: 'Tier II', T3: 'Tier III', T4: 'Tier IV', T5: 'Tier V', W: 'WTA'})[c],
   pl_plus_t: 'Seeded+ · player stats', pl_plus: '🔒 Serve &amp; return profile, clutch stats',
   pred_meta: 'Pick two players and a surface — powered by the Seeded Rating (real data)', bo3: 'Best of 3', bo5: 'Best of 5',
@@ -782,7 +782,7 @@ const T = {
   pal_none: 'Aucun titre pour l\'instant.', pal_none_l: 'Aucune finale perdue.', pal_more: n => `Tout afficher (${n})`, pal_less: 'Réduire',
   h_year: 'Année', h_fin_w: 'Finale contre', h_fin_l: 'Battu par', carpet: 'Moquette',
   pal_sum: (n, l) => `<b>${n}</b> titre${n > 1 ? 's' : ''} · ${l} finale${l > 1 ? 's' : ''} perdue${l > 1 ? 's' : ''}`,
-  pal_note: wta => 'Depuis 1990 · finales du circuit principal (hors épreuves par équipes et exhibitions) · titres gagnés sur abandon ou forfait compris.' + (wta ? ' Les WTA 125 et ITF ne sont pas dans nos données.' : ''),
+  pal_note: wta => 'Depuis 1990 · finales du circuit principal (hors épreuves par équipes et exhibitions) · titres gagnés sur abandon ou forfait compris.' + (wta ? (D.wx ? ' Les titres WTA 125 et ITF ne sont pas comptés.' : ' Les WTA 125 et ITF ne sont pas dans nos données.') : ''),
   pcat: (c, n, k) => ({G: k > 1 ? 'Grands Chelems' : 'Grand Chelem', O: k ? 'or olympique' : 'JO', M: 'Masters 1000', C: 'Challenger', PM: 'Premier Mandatory', P5: 'Premier 5', P: 'Premier', I: 'International', T1: 'Tier I', T2: 'Tier II', T3: 'Tier III', T4: 'Tier IV', T5: 'Tier V', W: 'WTA'})[c],
   pl_plus_t: 'Seeded+ · stats joueur', pl_plus: '🔒 Profil service / retour, stats sur les points importants',
   pred_meta: 'Choisis deux joueurs et une surface — calculé avec le Seeded Rating (vraies données)', bo3: '2 sets gagnants', bo5: '3 sets gagnants',
@@ -876,9 +876,9 @@ if (PAGE_L) {
 const langUrl = l => (l === 'fr' ? '/fr/' : '/') + (CIRCUIT === 'wta' ? 'wta.html' : '');
 if (CIRCUIT === 'wta') {
   const W = {
-    en: x => x.replace(/10 points ≈ 70% chance/g, '10 points ≈ 67% chance').replace(/Slams &amp; Masters( 1000)?/g, 'Slams &amp; WTA 1000').replace(/Masters 1000/g, 'WTA 1000').replace(/\bATP\b/g, 'WTA')
+    en: x => (typeof D !== 'undefined' && D.wx ? x.replace(/\bChallenger\b(?! ?20\d\d)(?!s)/g, 'WTA 125 / ITF') : x).replace(/10 points ≈ 70% chance/g, '10 points ≈ 67% chance').replace(/Slams &amp; Masters( 1000)?/g, 'Slams &amp; WTA 1000').replace(/Masters 1000/g, 'WTA 1000').replace(/\bATP\b/g, 'WTA')
               .replace(/\bhim\b/g, 'her').replace(/\bhis\b/g, 'her').replace(/\bhe\b/g, 'she').replace(/\bHe\b/g, 'She'),
-    fr: x => x.replace(/10 points d'écart ≈ 70 % de chances/g, '10 points d\'écart ≈ 67 % de chances').replace(/Grands Chelems et Masters( 1000)?/g, 'Grands Chelems et WTA 1000').replace(/Masters 1000/g, 'WTA 1000').replace(/\bATP\b/g, 'WTA')
+    fr: x => (typeof D !== 'undefined' && D.wx ? x.replace(/\bChallenger\b(?! ?20\d\d)(?!s)/g, 'WTA 125 / ITF') : x).replace(/10 points d'écart ≈ 70 % de chances/g, '10 points d\'écart ≈ 67 % de chances').replace(/Grands Chelems et Masters( 1000)?/g, 'Grands Chelems et WTA 1000').replace(/Masters 1000/g, 'WTA 1000').replace(/\bATP\b/g, 'WTA')
               .replace(/Le plus sous-coté/g, 'La plus sous-cotée').replace(/le plus sous-coté/g, 'la plus sous-cotée').replace(/le plus sur-coté/g, 'la plus sur-cotée').replace(/Ceux qui/g, 'Celles qui').replace(/le mieux classé\b/g, 'la mieux classée')
               .replace(/un autre joueur/g, 'une autre joueuse').replace(/le 1er joueur/g, 'la 1re joueuse').replace(/du joueur/g, 'de la joueuse')
               .replace(/\b([Tt])on joueur\b/g, (m, x) => x + 'a joueuse').replace(/\b([Ss])on favori\b/g, (m, x) => x + 'a favorite').replace(/au joueur/g, 'à la joueuse').replace(/\b([Ll])e joueur\b/g, (m, l) => (l === 'L' ? 'L' : 'l') + 'a joueuse')

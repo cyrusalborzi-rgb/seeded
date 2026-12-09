@@ -150,6 +150,8 @@ class SeededRating:
     def young_bonus(self, pid, day):
         """Point 8c : bonus (échelle Elo) qui donne exactement βA·A + βT·T en logit après la pente de calibration."""
         bA, bT = _sm.YOUNG.get(_sm.CURRENT_TOUR, (0.0, 0.0))
+        if _sm.CURRENT_TOUR == "wta" and not _sm.WTA_EXTRA:      # v0.58 : 8c WTA seulement avec les WTA 125/ITF
+            return 0.0
         if not (bA or bT):
             return 0.0
         A, T = self.young_feats(pid, day)

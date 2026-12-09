@@ -61,7 +61,8 @@ RET_BACK = {"atp": 15.0, "wta": 30.0}
 # logit(p) += βA·(A_a − A_b) + βT·(T_a − T_b) ; A = max(0, 23 − âge)/5 (jeunesse), T = évolution de l'Elo général sur
 # ~180 jours /100 (tendance : β négatif, une forte hausse récente est un peu sur-cotée). β appris sur les 6 saisons
 # d'avant (2020-2025, lab/young_test.py) — à réapprendre chaque janvier. WTA : rien tant que le point 6 n'est pas fait.
-YOUNG = {"atp": (0.417, -0.063), "wta": (0.0, 0.0)}
+# WTA (v0.58, avec les WTA 125/ITF) : β appris sur 2019-2024 (dernière valeur du labo) — à réapprendre en janvier.
+YOUNG = {"atp": (0.417, -0.063), "wta": (0.24, -0.035)}
 INDOOR_MIX = 0.5           # en salle : note surface = moitié dur, moitié salle (test 2012-26, cf. lab/indoor_test.py)
 
 
@@ -159,6 +160,14 @@ def wta_extra_frame(path, known, level_mode=None):
                          "loser_id": pid(r[3], r[11], r[5]), "loser_name": r[3], "loser_ioc": r[5],
                          "score": _ms_score(r[6], r[7]), "best_of": int(r[8] or 3), "round": rd,
                          "source": "quali" if q else "challenger", "ms_tier": t.get("tier") or ""})
+    try:                                   # drapeau de chaque tournoi WTA 125/ITF : pays donné par Matchstat
+        import flags as _fl
+        for t in res.values():
+            k, iso = _fl._key(t.get("name") or ""), _fl.iso_player(t.get("cc"))
+            if k and iso and k not in _fl.TOURNEYS:
+                _fl.TOURNEYS[k] = iso
+    except ImportError:
+        pass
     return (pd.DataFrame(rows) if rows else None), st
 
 

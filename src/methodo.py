@@ -417,6 +417,34 @@ WTA_PATCH = {
         ("un joueur qui sort d'un marathon gagne", "une joueuse qui sort d'un marathon gagne"),
         ],
 }
+
+# Point 6 + 8c WTA (v0.58) : textes qui ne s'affichent QUE quand les WTA 125/ITF sont dans le modèle (seeded_model.WTA_EXTRA),
+# pour que rien ne change sur le site tant que Cyrus n'a pas validé l'aperçu.
+EXTRA_ALL = {
+ "en": [("<tr><td>❌ Head-to-head</td><td>Rejected (see below).</td></tr>",
+         "<tr><td>✅ WTA 125 and ITF results (WTA)</td><td><b>Kept (v0.58).</b> Our main source has no WTA 125 or ITF events. Since December 2025 we add the main draws of the WTA 125 and ITF W100/W75 events (results from Matchstat, last 12 months): they move the ratings like the Challengers for the men, but are never used to measure accuracy. On WTA main-tour matches since December 2025: 67.3% → 67.8% correct favourites, log-loss 0.6024 → 0.5941 (−8.3 ‰; −14.7 ‰ since June 2026). Adding the qualifying rounds too: smaller gain (−6.4 ‰), not kept. Reliable players (15+ matches in 12 months): 117 → 342.</td></tr>\n<tr><td>❌ Head-to-head</td><td>Rejected (see below).</td></tr>"),
+        ("<b>Kept (v0.57, A_T_P only for now).</b>", "<b>Kept (A_T_P v0.57, WTA v0.58).</b>"),
+        ("WTA: to be retested once the WTA 125 / ITF results are in the model.", "WTA, retested with the WTA 125 / ITF results: −0.1 / −0.3 / −1.3 ‰, and −1.0 ‰ in 2026 → kept too (v0.58)."),
+        ("<tr><td>v0.57</td><td>", "<tr><td>v0.58</td><td>WTA: WTA 125 and ITF W100/W75 results added (main draws, last 12 months) → 300 players in the WTA ranking and pages, model clearly more accurate; young players and recent trend for the WTA too</td></tr>\n<tr><td>v0.57</td><td>")],
+ "fr": [("<tr><td>❌ Face-à-face</td><td>Rejeté (voir plus bas).</td></tr>",
+         "<tr><td>✅ Résultats WTA 125 et ITF (WTA)</td><td><b>Retenu (v0.58).</b> Notre source principale n'a pas les tournois WTA 125 et ITF. Depuis décembre 2025, on ajoute les tableaux principaux des WTA 125 et des ITF W100/W75 (résultats Matchstat, 12 derniers mois) : ils font bouger les notes comme les Challengers chez les hommes, mais ne servent jamais à mesurer la précision. Sur les matchs du circuit principal WTA depuis décembre 2025 : 67,3 % → 67,8 % de bons favoris, log-loss 0,6024 → 0,5941 (−8,3 ‰ ; −14,7 ‰ depuis juin 2026). Avec les qualifications en plus : gain plus petit (−6,4 ‰), non retenu. Joueuses fiables (15 matchs ou plus sur 12 mois) : 117 → 342.</td></tr>\n<tr><td>❌ Face-à-face</td><td>Rejeté (voir plus bas).</td></tr>"),
+        ("<b>Retenu (v0.57, A_T_P seulement pour l'instant).</b>", "<b>Retenu (A_T_P v0.57, WTA v0.58).</b>"),
+        ("WTA : à retester quand les résultats WTA 125 / ITF seront dans le modèle.", "WTA, retesté avec les résultats WTA 125 / ITF : −0,1 / −0,3 / −1,3 ‰, et −1,0 ‰ en 2026 → retenu aussi (v0.58)."),
+        ("<tr><td>v0.57</td><td>", "<tr><td>v0.58</td><td>WTA : résultats WTA 125 et ITF W100/W75 ajoutés (tableaux principaux, 12 derniers mois) → 300 joueuses dans le classement et les pages WTA, modèle nettement plus précis ; jeunes et tendance récente aussi pour la WTA</td></tr>\n<tr><td>v0.57</td><td>")],
+}
+EXTRA_WTA = {
+ "en": [("Our source does not include WTA 125 and ITF events, which is why the ranking covers fewer players than the A_T_P one.",
+         "Since December 2025, the main draws of the WTA 125 and ITF W100/W75 events too (results from Matchstat): they move the ratings like the Challengers for the men, but are never used to measure accuracy."),
+        ("(15+ matches in the last 12 months, about 115 today)", "(the top 300 of the Seeded ranking, 15+ matches in the last 12 months)"),
+        ("The WTA ranking covers about 115 players, because our source does not include WTA 125 and ITF events: fewer players reach the 15 matches needed.",
+         "Since v0.58 the WTA 125 and ITF W100/W75 results (main draws, last 12 months) are included, so the WTA ranking covers 300 players, like the men's.")],
+ "fr": [("Notre source n'a pas les tournois WTA 125 et ITF : c'est pourquoi le classement compte moins de joueuses que celui de l'A_T_P.",
+         "Depuis décembre 2025, aussi les tableaux principaux des WTA 125 et des ITF W100/W75 (résultats Matchstat) : ils font bouger les notes comme les Challengers chez les hommes, mais ne servent jamais à mesurer la précision."),
+        ("(15 matchs ou plus sur 12 mois, environ 115 aujourd'hui)", "(le top 300 du classement Seeded, 15 matchs ou plus sur 12 mois)"),
+        ("Le classement WTA compte environ 115 joueuses, car notre source n'inclut pas les tournois WTA 125 et ITF : moins de joueuses atteignent les 15 matchs nécessaires.",
+         "Depuis la v0.58, les résultats WTA 125 et ITF W100/W75 (tableaux principaux, 12 derniers mois) sont inclus : le classement WTA compte 300 joueuses, comme chez les hommes.")],
+}
+
 # 3) passage au féminin, comme le site (règles de build_site.py), plus les pronoms de la Méthodologie
 _FEM_EN = [(r"Slams &amp; Masters( 1000)?", "Slams &amp; WTA 1000"), (r"Masters 1000", "WTA 1000"), (r"\bATP\b", "WTA"),
            (r"\bhim\b", "her"), (r"\bhis\b", "her"), (r"\bhe\b", "she"), (r"\bHe\b", "She"), (r"\bhimself\b", "herself")]
@@ -482,5 +510,10 @@ def render(lang, f, tour="atp"):
         for a, b in WTA_PATCH[lang]:
             assert a in text, ("phrase WTA introuvable", lang, a[:60])
             text = text.replace(a, b)
+    import seeded_model as _sm
+    if _sm.WTA_EXTRA:                               # v0.58 : seulement quand les WTA 125/ITF sont dans le modèle
+        for a, b in EXTRA_ALL[lang] + (EXTRA_WTA[lang] if wta else []):
+            assert a in text, ("phrase v0.58 introuvable", lang, a[:60])
+            text = text.replace(a, b, 1)
     text = text.format(**vals)
     return _fem(text, lang) if wta else text.replace("A_T_P", "ATP")

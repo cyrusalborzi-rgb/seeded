@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from seeded_model import load_matches, clean_minutes, psurf, is_indoor
+import seeded_model as sm
 from seeded_rating import SeededRating, to_100, RELIABLE_MIN, PROVISIONAL_MIN
 
 from paths import STATE, DATA, OUT, YEAR, TOURNAMENTS
@@ -114,7 +115,7 @@ for r in m.itertuples(index=False):
         for me, opp, won, opp_name, opp_rank in ((r.winner_id, r.loser_id, True, r.loser_name, r.loser_rank),
                                                   (r.loser_id, r.winner_id, False, r.winner_name, r.winner_rank)):
             pmatches.setdefault(me, []).append({
-                "day": int(r.day), "t": r.tourney_name, "tid": str(r.tourney_id), "lvl": r.tourney_level, "rd": r.round, "surf": r.surface, "in": is_indoor(r),
+                "day": int(r.day), "t": r.tourney_name, "tid": None if str(r.tourney_id).startswith("MS-") else str(r.tourney_id), "lvl": r.tourney_level, "rd": r.round, "surf": r.surface, "in": is_indoor(r),
                 "opp_id": opp, "opp": opp_name, "opp_note": round(float(to_100(sr.level(opp, r.day))), 1),
                 "opp_atp": None if pd.isna(opp_rank) else int(opp_rank),
                 "res": "W" if won else "L", "score": r.score, "src": r.source, "dom": round(100 * (r.dom if won else 1 - r.dom), 1),
@@ -872,7 +873,7 @@ out = {"date": date.fromordinal(today).strftime("%d %b %Y"), "live": live, "fres
        "built": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(timespec="minutes"),
        "next": {"en": nxt["next"]["en"], "fr": nxt["next"]["fr"]} if nxt else None,
        "ranking": [{**r_, "ioc": flags.fix_ioc(r_["name"], r_.get("ioc")), "sk": _skrow(r_["id"]), "iso": flags.iso_player(flags.fix_ioc(r_["name"], r_.get("ioc")))} for r_ in json.loads(top.to_json(orient="records"))],
-       "tflags": flags.TOURNEYS, "pal_isos": sorted(i for i in pal_isos | {i for v in EVH.values() for x in v for i in (x[3], x[6], x[10])} if i),
+       "tflags": flags.TOURNEYS, "wx": int(TOUR == "wta" and sm.WTA_EXTRA > 0), "pal_isos": sorted(i for i in pal_isos | {i for v in EVH.values() for x in v for i in (x[3], x[6], x[10])} if i),
        "evh": EVH, "evk": {k: 1 for k in EVH}, "pslope": __import__("seeded_model").PROB_SLOPE.get(TOUR, 1.0), "retback": __import__("seeded_model").RET_BACK.get(TOUR, 0.0), "ties": ties, "tnext": TNEXT,   # point 10 : drapeaux des tournois du palmarès              # point 1 : nom de tournoi → pays (drapeaux)
        "circuit": TOUR, "players": players, "season": season, "season_year": YEAR, "cal": CAL, "odds": odds_out, "odds_record": odds_record, "archive": archive_out,
        "ao": json.loads(ao.to_json(orient="records")),
