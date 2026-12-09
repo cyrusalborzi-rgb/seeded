@@ -723,7 +723,7 @@ def _draw_for(e):
         if a and b and (a == b or a in b or b in a):
             return x
 # 8/12 (règle de Cyrus) : UN SEUL favori par tournoi sur tout le site = « Notre favori » de la page Tableaux (draws.py) : désigné dès
-# que le tableau est complet (au plus tard au début du tournoi), remplacé (sans mention) s'il déclare forfait avant d'avoir joué.
+# que le tableau est complet (au plus tard au début du tournoi), remplacé (sans mention) s'il déclare forfait avant le début du tournoi (9/12).
 for e in CAL["events"] + CAL["ch"]:
     k = f"{e['d'][:4]}-{_nrm(e['name'])}"
     x = _draw_for(e)

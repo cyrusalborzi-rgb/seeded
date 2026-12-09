@@ -231,7 +231,11 @@ def main():
                     # joué, puis figé (et ainsi de suite si le remplaçant fait pareil). Le site affiche simplement le remplaçant
                     # (sans mention, choix de Cyrus) ; la trace reste dans state/draw_picks.json (public, champ « prev »).
                     # Forfait / abandon APRÈS au moins un match joué : « non compté », pas de remplaçant (5/12).
-                    if o_ == "wo" and act["fav"] not in played_ and not x["final"]:
+                    # 9/12 (règle revue par Cyrus, cas Jarry à La Paz, forfait le 3e jour) : on ne remplace QUE si le forfait
+                    # tombe AVANT LE DÉBUT DU TOURNOI (aucun match du tableau joué, ou on est encore au plus tard le jour du
+                    # début). Tournoi commencé → « forfait — non compté », comme un abandon, sans remplaçant.
+                    avant = not x["n_played"] or today <= date.fromisoformat(x["start"])
+                    if o_ == "wo" and act["fav"] not in played_ and not x["final"] and avant:
                         tried = {p_["fav"], *[q["fav"] for q in p_.get("prev", [])], act["fav"]}
                         cand = [q for q in pool_ if q[0] not in played_ and q[0] not in tried and q[2] is not None]
                         if cand:

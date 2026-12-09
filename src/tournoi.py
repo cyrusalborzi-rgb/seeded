@@ -280,13 +280,21 @@ def main():
                 print(f"Joueur reconnu d'après les résultats : {dn[best]} = {rname}")
                 bracket[best] = rid; model.names[rid] = rname
         inb = set(bracket)
-        for w, l, wn, ln_ in zip(r0.winner_id, r0.loser_id, r0.winner_name, r0.loser_name):
+        r1 = f"R{len(bracket)}"                                # 1er tour du tableau (R32 pour 32 places…)
+        for w, l, wn, ln_, rd in zip(r0.winner_id, r0.loser_id, r0.winner_name, r0.loser_name, r0["round"]):
             for me, other, oname in ((w, l, ln_), (l, w, wn)):
                 if me in inb and other not in inb:
                     j = bracket.index(me) ^ 1                  # son adversaire du 1er tour
                     if j < len(bracket) and isinstance(bracket[j], str) and bracket[j].startswith("QUALIF-"):
                         bracket[j] = other; model.names[other] = oname; inb.add(other)
                         print(f"Qualifié placé d'après les résultats : {oname}")
+                    # 9/12 (cas La Paz : « Felipe De Dios bat Nicolas Jarry ») : un repêché (LL) a pris la place d'un joueur
+                    # retiré après notre relevé du tableau → au 1er tour, l'inconnu prend la place de l'adversaire prévu,
+                    # si celui-ci n'a aucun résultat dans le tournoi.
+                    elif rd == r1 and j < len(bracket) and bracket[j] and bracket[j] not in rn and bracket[j] != "BYE":
+                        old = model.names.get(bracket[j], bracket[j])
+                        bracket[j] = other; model.names[other] = oname; inb.add(other)
+                        print(f"Remplaçant placé d'après les résultats : {oname} (à la place de {old})")
 
     q_rating = qualifier_rating(model, matches, a.surface, a.niveau)
     override = {p: q_rating for p in bracket if p and p.startswith("QUALIF-")}

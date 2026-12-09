@@ -531,7 +531,7 @@ const T = {
   orec_note: 'Both probabilities are recorded at the same moment, before the match. Retirements and walkovers excluded. The model never uses odds.',
   pl_search: () => `Find a player (top ${R.length})…`,
   nav_cal: 'Calendar', cal_h: y => `ATP calendar ${y}`, cal_res_h: y => `ATP ${y} — results`, cal_next: y => `${y} season`, cal_past: y => `${y} results`,
-  cal_meta: 'Date = start of the tournament week (official ATP calendar, January 2026). Favourite: the best Seeded player in the draw, named as soon as the draw is complete (at the latest when the tournament starts) and then frozen until the end; replaced only if he withdraws before playing a match (the live title chances are on the Draws page).',
+  cal_meta: 'Date = start of the tournament week (official ATP calendar, January 2026). Favourite: the best Seeded player in the draw, named as soon as the draw is complete (at the latest when the tournament starts) and then frozen until the end; replaced only if he withdraws before the tournament starts (the live title chances are on the Draws page).',
   cal_fav: 'Favourite:',
   cal_res_meta: 'Every tournament of the season: champion, final, and where the champion stood among our pre-tournament favourites (rating + 14-day rhythm, exactly as in our predictions).',
   cc_all: 'All', cc_big: 'Slams &amp; Masters', h_cat: 'Category', h_surf2: 'Surface', h_favs: 'Seeded favourite (surface)', h_final: 'Final',
@@ -660,7 +660,7 @@ const T = {
   arc_stage: x => x === 'before' ? 'Before the 1st match' : `After ${x}`,
   h_stage: 'Step', h_wchances: w => `${w}'s chances`, h_saved: 'Saved', h_res: 'Result', arc_pend: 'pending',
   arc_win: (w, rk, p) => `Champion: <b>${w}</b>` + (rk ? ` — our #${rk} favourite before the 1st match (${p})` : ''),
-  arc_live: 'In progress', arc_leg: 'Seeded = the chances of our favourite (in bold). ✓ = our favourite won, ✗ = it lost. A favourite out on a walkover or retirement after playing is not counted; one who withdraws before playing is replaced.', af_all: 'All', af_pend: 'Waiting', af_done: 'Finished', arc_more: n => `Show ${n} more`, arc_none_t: 'No tournament archived yet.',
+  arc_live: 'In progress', arc_leg: 'Seeded = the chances of our favourite (in bold). ✓ = our favourite won, ✗ = it lost. A favourite out on a walkover or retirement once the tournament has started is not counted; one who withdraws before the tournament starts is replaced.', af_all: 'All', af_pend: 'Waiting', af_done: 'Finished', arc_more: n => `Show ${n} more`, arc_none_t: 'No tournament archived yet.',
  },
  fr: {
   nav_home: 'Accueil', nav_draws: 'Tableaux', nav_matches: 'Matchs', nav_rating: 'Seeded Rating', nav_players: 'Joueurs', nav_predictor: 'Comparateur', nav_record: 'Bilan', nav_method: 'Méthodologie',
@@ -716,7 +716,7 @@ const T = {
   orec_note: 'Les deux probabilités sont enregistrées au même moment, avant le match. Abandons et forfaits exclus. Le modèle n\'utilise jamais les cotes.',
   pl_search: () => `Chercher un joueur (top ${R.length})…`,
   nav_cal: 'Calendrier', cal_h: y => `Calendrier ATP ${y}`, cal_res_h: y => `ATP ${y} — résultats`, cal_next: y => `Saison ${y}`, cal_past: y => `Résultats ${y}`,
-  cal_meta: 'Date = début de la semaine du tournoi (calendrier officiel ATP, janvier 2026). Favori : le meilleur joueur Seeded du tableau, désigné dès que le tableau est complet (au plus tard au début du tournoi) puis figé jusqu\'à la fin ; remplacé seulement s\'il déclare forfait avant d\'avoir joué un match (les chances qui évoluent sont sur la page Tableaux).',
+  cal_meta: 'Date = début de la semaine du tournoi (calendrier officiel ATP, janvier 2026). Favori : le meilleur joueur Seeded du tableau, désigné dès que le tableau est complet (au plus tard au début du tournoi) puis figé jusqu\'à la fin ; remplacé seulement s\'il déclare forfait avant le début du tournoi (les chances qui évoluent sont sur la page Tableaux).',
   cal_fav: 'Favori :',
   cal_res_meta: 'Tous les tournois de la saison : vainqueur, finale, et la place du vainqueur parmi nos favoris d\'avant-tournoi (note + rythme sur 14 jours, exactement comme dans nos prédictions).',
   cc_all: 'Tous', cc_big: 'Grands Chelems et Masters', h_cat: 'Catégorie', h_surf2: 'Surface', h_favs: 'Favori Seeded (surface)', h_final: 'Finale',
@@ -851,7 +851,7 @@ const T = {
   arc_stage: x => x === 'before' ? 'Avant le 1er match' : `Après les ${T.fr.round(x)}`,
   h_stage: 'Étape', h_wchances: w => `Chances de ${w}`, h_saved: 'Enregistré', h_res: 'Résultat', arc_pend: 'en attente',
   arc_win: (w, rk, p) => `Vainqueur : <b>${w}</b>` + (rk ? ` — notre favori n°${rk} avant le 1er match (${p})` : ''),
-  arc_live: 'En cours', arc_leg: 'Seeded = les chances de notre favori (en gras). ✓ = notre favori a gagné, ✗ = il a perdu. Un favori sorti sur forfait ou abandon après avoir joué n\'est pas compté ; s\'il déclare forfait avant d\'avoir joué, il est remplacé.', af_all: 'Tous', af_pend: 'En attente', af_done: 'Terminés', arc_more: n => `Voir ${n} de plus`, arc_none_t: 'Aucun tournoi archivé pour l\'instant.',
+  arc_live: 'En cours', arc_leg: 'Seeded = les chances de notre favori (en gras). ✓ = notre favori a gagné, ✗ = il a perdu. Un favori sorti sur forfait ou abandon une fois le tournoi commencé n\'est pas compté ; s\'il déclare forfait avant le début du tournoi, il est remplacé.', af_all: 'Tous', af_pend: 'En attente', af_done: 'Terminés', arc_more: n => `Voir ${n} de plus`, arc_none_t: 'Aucun tournoi archivé pour l\'instant.',
  }
 };
 let L = 'en';
