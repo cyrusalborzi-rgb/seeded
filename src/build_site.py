@@ -79,7 +79,7 @@ h1{font-size:19px;margin:10px 0 2px} h2{font-size:14px;margin:0;padding:5px 8px;
 .grid{display:grid;grid-template-columns:1fr 300px;gap:14px}
 .box{margin-bottom:14px} .boxin{border:1px solid #ccc;padding:8px}
 .dpk{display:block;color:#1d3557;font-weight:bold} .dpkb{border:1px solid #c9d3df;background:#f4f7fb;padding:7px 10px;margin:0 0 10px;font-size:14px;max-width:900px}
-.dpkb .okm{color:#2e7d32;font-weight:bold} .dpkb .kom{color:#c62828;font-weight:bold}
+.dpkb .okm,.dc .okm{color:#2e7d32;font-weight:bold} .dpkb .kom,.dc .kom{color:#c62828;font-weight:bold}
 .um-box{border:1px solid #ccc;margin:0 0 14px;background:#fff;max-width:900px}
 .um-g{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#eef2f7;border-bottom:1px solid #ccc;padding:7px 10px;font-size:14px}
 .um-g b{color:#1d3557} .um-gm{color:#666;font-size:12px} .um-gl{margin-left:auto;font-size:12.5px}
@@ -1052,7 +1052,7 @@ function renderCalendar() {
       if (e.d.slice(0, 7) !== mo) { mo = e.d.slice(0, 7); h += `<tr class="mo"><td colspan="4">${monthName(e.d)}</td></tr>`; }
       // point 36b / 8/12 : favori = « Notre favori » du tableau (désigné dès que le tableau est complet, figé, remplacé si forfait avant de jouer)
       const fv = e.fav ? `<div class="calfav">${t('cal_fav')} ${e.fav_i != null ? plink(e.fav_i, e.fav) : e.fav}` +
-        (e.fav_out && e.win !== e.fav ? ` <span class="meta" style="margin:0">(${t('pick_out_' + e.fav_out)})</span>` : e.win ? (e.win === e.fav ? ' <span class="ok">✓</span>' : ' <span class="ko">✗</span>') : '') + '</div>' : '';
+        (e.fav_out && e.win !== e.fav ? ` <span class="meta" style="margin:0">(${t('pick_out_' + e.fav_out)})</span>` : e.win ? (e.win === e.fav ? ' <span class="ok">✓</span>' : ' <span class="ko">✗</span>') : e.fav_ko ? ' <span class="ko">✗</span>' : '') + '</div>' : '';
       h += `<tr class="${nx && e === nx ? 'nx' : ''}"><td class="${e.sure ? '' : 'tbc'}">${e.dl ? e.dl[+(L === 'fr')] : dfmt(e.d, e.sure)}</td><td>${e.team ? `<a class="ql" href="#nations"><b>${esc(L === 'fr' && e.fr ? e.fr : e.name)}</b></a>` + (e.sub ? `<div class="meta" style="margin:1px 0 0;white-space:normal">${esc(e.sub[+(L === 'fr')])}${e.dl ? ' · ' + t('cal_tbcd') : ''}</div>` : '') : evA(e.hk, ['G', 'M', 'F'].includes(e.cat) ? '<b>' + tf(e.name) + '</b>' : e.iso ? flagH(e.iso) + t('tour', e.name) : tf(e.name))}${e.ctry && !e.iso ? ` <span class="meta" style="margin:0">${e.ctry}</span>` : ''}${dLink(e)}${fv}</td>
         <td>${catChip(e.cat, e.lvl)}</td><td>${e.surf ? sfChip(e.surf) : '–'}</td></tr>`;
     });
@@ -1651,7 +1651,7 @@ function drawData(sl) {
 }
 function dSub(x) {
   const st = dState(x), fav = x.fav ? t('dr_fav', esc(x.fav[0]), pct(x.fav[2], 0)) : '';
-  const pk = x.pick ? `<span class="dpk">⭐ ${t('dr_pick', esc(x.pick[0]))}${x.pick[4] && !(x.champ && x.champ[0] === x.pick[0]) ? ` <span class="meta" style="margin:0">(${t('pick_outs_' + x.pick[4])})</span>` : st === 'done' && x.champ ? (x.champ[0] === x.pick[0] ? ' ✓' : ' ✗') : ''}</span>` : '';
+  const pk = x.pick ? `<span class="dpk">⭐ ${t('dr_pick', esc(x.pick[0]))}${x.pick[4] && !(x.champ && x.champ[0] === x.pick[0]) ? ` <span class="meta" style="margin:0">(${t('pick_outs_' + x.pick[4])})</span>` : st === 'done' && x.champ ? (x.champ[0] === x.pick[0] ? ' <span class="okm">✓</span>' : ' <span class="kom">✗</span>') : x.pick_ko ? ' <span class="kom">✗</span>' : ''}</span>` : '';
   // 3/12 (Cyrus) : sur la carte, seulement « Notre favori », figé ; pas de « en tête » qui changerait après chaque match
   // (les chances de titre qui évoluent restent dans le tableau en dessous)
   if (st === 'done') return pk + (x.champ ? t('dr_champ', esc(x.champ[0])) : '');
@@ -1663,7 +1663,7 @@ function dPickBar(x) {                    // bandeau « Notre favori » au-dessu
   if (!x || !x.pick) return '';
   const p = x.pick, i = BYNAME[p[0]];
   return `<div class="dpkb">⭐ <b>${t('dr_pick', '')}</b>${i != null ? plink(i) : flagH(p[1]) + esc(p[0])}` +
-    `${p[4] && !(x.champ && x.champ[0] === p[0]) ? ` <span class="meta" style="margin:0">(${t('pick_out_' + p[4])})</span>` : x.champ ? (x.champ[0] === p[0] ? ' <span class="okm">✓</span>' : ' <span class="kom">✗</span>') : ''}` +
+    `${p[4] && !(x.champ && x.champ[0] === p[0]) ? ` <span class="meta" style="margin:0">(${t('pick_out_' + p[4])})</span>` : x.champ ? (x.champ[0] === p[0] ? ' <span class="okm">✓</span>' : ' <span class="kom">✗</span>') : x.pick_ko ? ' <span class="kom">✗</span>' : ''}` +
     `<span class="meta" style="margin:0 0 0 6px">${t(p[3] ? 'dr_pick_pre' : 'dr_pick_late', dfmt(p[2].slice(0, 10)))}</span></div>`;
 }
 function renderDrawSel() {
@@ -1823,7 +1823,7 @@ function renderArchives() {
   const pn = (i, n) => i == null ? n : plink(i, n), CF = A.cal_favs || [];
   $('#arc-cf').innerHTML = CF.length ? `<table><tr><th>${t('h_tourn')}</th><th>${t('h_ourfav')}</th><th>${t('h_saved')}</th><th>${t('h_winner')}</th><th>${t('h_res')}</th></tr>` +
     CF.map(f => `<tr><td>${tf(f.name)} ${f.d.slice(0, 4)}</td><td><b>${pn(f.fav_i, f.fav)}</b></td><td>${dshort(f.fav_at)}</td><td>${f.win ? pn(f.win_i, f.win) : '–'}</td>` +
-      `<td style="text-align:center">${f.fav_out && f.win !== f.fav ? `<span class="meta" style="margin:0">${t('pick_out_' + f.fav_out)}</span>` : !f.win ? `<span class="meta" style="margin:0">${t('arc_pend')}</span>` : f.win === f.fav ? '<span class="ok">✓</span>' : '<span class="ko">✗</span>'}</td></tr>`).join('') + '</table>'
+      `<td style="text-align:center">${f.fav_out && f.win !== f.fav ? `<span class="meta" style="margin:0">${t('pick_out_' + f.fav_out)}</span>` : !f.win && f.fav_ko ? '<span class="ko">✗</span>' : !f.win ? `<span class="meta" style="margin:0">${t('arc_pend')}</span>` : f.win === f.fav ? '<span class="ok">✓</span>' : '<span class="ko">✗</span>'}</td></tr>`).join('') + '</table>'
     : `<p class="meta" style="margin:0">${t('arc_cf_none')}</p>`;
   $('#arc-t').innerHTML = A.tours.length ? A.tours.map(x => {
     const nm = (L === 'fr' ? x.name_fr : x.name), b0 = x.snaps[0];

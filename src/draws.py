@@ -176,6 +176,7 @@ def one(tour, eid, ev, today):
             "fav": [pl[fav]["name"], pl[fav]["ioc"], round(pl[fav]["reach"][-1], 1)],
             "champ": [pl[champ]["name"], pl[champ]["ioc"]] if champ is not None else None, "ms": eid,
             "cc": ev.get("cc") or "", "updated": data["meta"]["maj_iso"], "_out": out,
+            "_lostn": {pl[i]["name"] for i in lost},                 # 9/12 : joueurs déjà éliminés (pour ✗ en direct)
             "wo": [[pl[il]["name"], pl[iw]["name"]] for il, iw, k in wo_],     # affiches jamais jouées (forfait), pour match_log
             "_names": {p["name"] for p in pl},
             "_full": not any(str(p["name"]).startswith("Qualifier") for p in pl),   # 8/12 : tableau complet (qualifiés placés)              # 8/12 : pour repérer un favori figé qui a quitté le tableau (forfait avant son 1er match)
@@ -212,6 +213,7 @@ def main():
                 print(f"  {ev.get('name')} : erreur {e}"); x = None
             if x:
                 c, out_, names_ = x.pop("_cand", None), x.pop("_out", {}), x.pop("_names", set())
+                lostn_ = x.pop("_lostn", set())
                 played_, pool_, full_ = x.pop("_played", set()), x.pop("_pool", []), x.pop("_full", False)
                 # 8/12 (règle de Cyrus) : « Notre favori » est désigné dès que le tableau est COMPLET (qualifiés placés), et au plus
                 # tard au début du tournoi (jour d'ouverture, ou dès qu'un match est joué). Puis figé.
@@ -247,6 +249,8 @@ def main():
                                           "pre": not x["n_played"], "at": datetime.now(timezone.utc).isoformat(timespec="minutes")}
                             n_new += 1
                             act, o_ = p_["repl"], None
+                    # 9/12 (Cyrus) : favori battu sur le court → ✗ tout de suite, sans attendre la fin du tournoi
+                    x["pick_ko"] = 1 if act["fav"] in lostn_ and not o_ else 0
                     if "repl" in p_:
                         x["pick"] = [act["fav"], act.get("iso", ""), act["at"], act.get("pre", False), o_, p_["fav"]]
                     else:

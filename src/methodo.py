@@ -54,7 +54,7 @@ to turn that level into probabilities. Every number on the site is measured and 
 <li>The whole draw is played <b>50,000 times</b>. A player's chance to reach a round is the share of simulations where he gets there.</li>
 <li>Matches already played are locked in, and the odds are updated as soon as a new result reaches our source (checked every 30 minutes).</li>
 <li><b>What if?</b> Your picks are locked in too, and 20,000 draws are replayed instantly in your browser.</li>
-<li><b>“Our favourite”</b> (since v0.54), one per tournament, the same on the Draws page, in the Calendar and in the Archives: (1) the best Seeded player in the draw, named as soon as the draw is complete (qualifiers placed), and at the latest when the tournament starts, then frozen; (2) if he withdraws before the tournament starts, he is replaced by the best player among those who have not played yet, with the ratings from the start of the tournament, then frozen too; (3) a favourite who withdraws or retires once the tournament has started (even before his own first match) is not counted (neither ✓ nor ✗). The title chances in the draw keep moving after every match.</li></ul>
+<li><b>“Our favourite”</b> (since v0.54), one per tournament, the same on the Draws page, in the Calendar and in the Archives: (1) the best Seeded player in the draw, named as soon as the draw is complete (qualifiers placed), and at the latest when the tournament starts, then frozen; (2) if he withdraws before the tournament starts, he is replaced by the best player among those who have not played yet, with the ratings from the start of the tournament, then frozen too; (3) a favourite who withdraws or retires once the tournament has started (even before his own first match) is not counted (neither ✓ nor ✗). The ✗ shows as soon as our favourite is beaten, without waiting for the final. The title chances in the draw keep moving after every match.</li></ul>
 
 <h2>4. Match context: what we tested</h2>
 <p>Beyond level, we tested whether the context of a match improves predictions (tuned on 2019–2022, checked on 2023–2026):</p>
@@ -130,6 +130,7 @@ to turn that level into probabilities. Every number on the site is measured and 
 
 <h2>11. Version history</h2>
 <table class="ver">
+<tr><td>v0.56.2</td><td>“Our favourite”: ✗ shown as soon as he is beaten (Draws page, Calendar, Archives), without waiting for the end of the tournament</td></tr>
 <tr><td>v0.56.1</td><td>“Our favourite”: replaced only if he withdraws before the tournament starts; a withdrawal once the tournament has started (even before his first match) is not counted. Fix: a lucky loser who replaced a player after we read the draw now takes his place in the draw</td></tr>
 <tr><td>v0.56</td><td>Matches page: one page per day; "Today" shows the matches to play and the finished ones, with All / Finished / To play tabs</td></tr>
 <tr><td>v0.55.2</td><td>Year-end Finals: in the champion's path, every match is marked Win (green) or Loss (red), since a round-robin match can be lost along the way</td></tr>
@@ -230,7 +231,7 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 <li>Le tableau entier est joué <b>50 000 fois</b>. Les chances d'un joueur d'atteindre un tour = la part des simulations où il y arrive.</li>
 <li>Les matchs déjà joués sont figés, et les probabilités sont mises à jour dès qu'un nouveau résultat arrive dans notre source (vérifié toutes les 30 minutes).</li>
 <li><b>Et si ?</b> Tes choix sont figés eux aussi, et 20 000 tableaux sont rejoués instantanément dans ton navigateur.</li>
-<li><b>« Notre favori »</b> (depuis la v0.54), un seul par tournoi, le même sur la page Tableaux, dans le Calendrier et dans les Archives : (1) le meilleur joueur Seeded du tableau, désigné dès que le tableau est complet (qualifiés placés), et au plus tard au début du tournoi, puis figé ; (2) s'il déclare forfait avant le début du tournoi, il est remplacé par le meilleur joueur parmi ceux qui n'ont pas encore joué, avec les notes du début du tournoi, puis figé lui aussi ; (3) un favori qui déclare forfait ou abandonne une fois le tournoi commencé (même avant son propre 1er match) n'est pas compté (ni ✓ ni ✗). Les chances de titre du tableau, elles, continuent d'évoluer après chaque match.</li></ul>
+<li><b>« Notre favori »</b> (depuis la v0.54), un seul par tournoi, le même sur la page Tableaux, dans le Calendrier et dans les Archives : (1) le meilleur joueur Seeded du tableau, désigné dès que le tableau est complet (qualifiés placés), et au plus tard au début du tournoi, puis figé ; (2) s'il déclare forfait avant le début du tournoi, il est remplacé par le meilleur joueur parmi ceux qui n'ont pas encore joué, avec les notes du début du tournoi, puis figé lui aussi ; (3) un favori qui déclare forfait ou abandonne une fois le tournoi commencé (même avant son propre 1er match) n'est pas compté (ni ✓ ni ✗). Le ✗ s'affiche dès que notre favori est battu, sans attendre la finale. Les chances de titre du tableau, elles, continuent d'évoluer après chaque match.</li></ul>
 
 <h2>4. Le contexte du match : ce qu'on a testé</h2>
 <p>Au-delà du niveau, on a testé si le contexte d'un match améliore les prédictions (réglage sur 2019-2022, vérification sur 2023-2026) :</p>
@@ -306,6 +307,7 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 
 <h2>11. Historique des versions</h2>
 <table class="ver">
+<tr><td>v0.56.2</td><td>« Notre favori » : ✗ affiché dès qu'il est battu (page Tableaux, Calendrier, Archives), sans attendre la fin du tournoi</td></tr>
 <tr><td>v0.56.1</td><td>« Notre favori » : remplacé seulement s'il déclare forfait avant le début du tournoi ; un forfait une fois le tournoi commencé (même avant son 1er match) n'est pas compté. Correctif : un repêché qui a remplacé un joueur après notre relevé du tableau prend maintenant sa place dans le tableau</td></tr>
 <tr><td>v0.56</td><td>Page Matchs : une seule page par jour ; « Aujourd'hui » regroupe les matchs à jouer et les terminés, avec des onglets Tout / Terminés / À jouer</td></tr>
 <tr><td>v0.55.2</td><td>Finals de fin d'année : dans le parcours du vainqueur, chaque match est marqué Victoire (vert) ou Défaite (rouge), puisqu'on peut perdre un match de poule en route</td></tr>

@@ -763,9 +763,10 @@ for e in CAL["events"] + CAL["ch"]:
     _x = next((x for x in _DI if x.get("slug") == f_.get("draw")), None)
     if _x and _x.get("pick") and _x["pick"][0] == f_["fav"]:
         fo_ = _x["pick"][4]                      # même règle que la page Tableaux (forfait / abandon non comptés)
+    fko_ = 1 if _x and _x.get("pick") and _x["pick"][0] == f_["fav"] and _x.get("pick_ko") else 0   # 9/12 : ✗ dès qu'il est battu
     e.update({"fav": f_["fav"], "fav_i": idx.get(by_norm.get(_nrm(f_["fav"]))), "fav_at": f_["at"], "repl_of": f_.get("repl_of"),
-              "win": w_["win"] if w_ else None, "win_i": w_.get("win_i") if w_ else None, "fav_out": fo_})
-    cal_favs.append({k2: e[k2] for k2 in ("d", "name", "cat", "surf", "fav", "fav_i", "fav_at", "win", "win_i", "fav_out", "repl_of")})
+              "win": w_["win"] if w_ else None, "win_i": w_.get("win_i") if w_ else None, "fav_out": fo_, "fav_ko": fko_})
+    cal_favs.append({k2: e[k2] for k2 in ("d", "name", "cat", "surf", "fav", "fav_i", "fav_at", "win", "win_i", "fav_out", "fav_ko", "repl_of")})
 print("favoris du calendrier :", len(cal_favs), "(dont", _new, "nouveau(x))", "— date simulée " + _sim_day if _sim_day else "")
 
 # ---- point 18 : Coupe Davis / Billie Jean King Cup
