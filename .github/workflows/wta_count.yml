@@ -1,7 +1,13 @@
 name: Comptage WTA 125-ITF (point 6)
 # Lancement à la main seulement. Lit le cache privé du robot (jamais publié), affiche des totaux, ne modifie et ne sauvegarde rien.
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "Script de tools/ à lancer (lecture seule)"
+        default: wta_extra_count.py
+        type: choice
+        options: [wta_extra_count.py, wta_extra_probe.py]
 permissions:
   contents: read
 jobs:
@@ -24,4 +30,4 @@ jobs:
           key: tml-nightly-none
           restore-keys: tml-
       - name: Compter les joueuses fiables
-        run: python tools/wta_extra_count.py
+        run: python tools/${{ inputs.script || 'wta_extra_count.py' }}
