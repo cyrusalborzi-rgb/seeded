@@ -19,15 +19,14 @@ RAW_FILES = (lambda y: [DATA / f"{y}_wta.csv"]) if TOUR == "wta" else \
 ONGOING = [DATA / "wta_ongoing_tourneys.csv"] if TOUR == "wta" else [DATA / "ongoing_tourneys.csv", DATA / "challenger_ongoing_tourneys.csv"]
 
 m = load_matches(DATA, 1995, YEAR, tour=TOUR)
-# 8/12 (Cyrus) : pendant un tournoi, le fichier « en cours » de la source donne le nom brut ou sponsorisé (« KJOBENHAVN OPEN »,
-# « Dove Men+Care Challenger de Temuco ») au lieu du nom habituel (« Copenhagen », « Temuco ») qu'il prend une fois archivé.
-# On reprend le nom de ses éditions précédentes, retrouvées par l'identifiant du tournoi (fin du tourney_id, même circuit,
-# édition de moins de 4 ans). Sinon : la ville du tableau relevé (page Tableaux), sinon nom brut sans les MAJUSCULES.
+# 8/12 (Cyrus) : pendant un tournoi (et parfois quelques jours après), la source donne le nom brut ou sponsorisé
+# (« KJOBENHAVN OPEN », « Satul German Open », « Dove Men+Care Challenger de Temuco ») au lieu du nom habituel.
+# 1) tournoi en cours qui a déjà eu lieu : nom de ses éditions précédentes (même fin de tourney_id, même circuit, < 4 ans) ;
+# 2) sinon (tournoi nouveau, en cours ou fini depuis moins de 45 jours) : la ville du tableau relevé pour la page Tableaux,
+#    reconnu par la date de début (± 3 jours) et les joueurs (au moins la moitié en commun) ;
+# 3) sinon : nom brut, juste sans les MAJUSCULES.
 def _clean_names():
-    on, prev = {}, {}
-    _dx = OUT / "draws_index.json"
-    city = {x["tid"]: x["city"] for x in (json.loads(_dx.read_text()) if _dx.exists() else [])
-            if x.get("tid") and x.get("city") and x.get("circ") == TOUR}
+    on, prev, out = {}, {}, {}
     for f in ONGOING:
         if f.exists():
             for r in pd.read_csv(f, usecols=["tourney_id", "tourney_name"], dtype=str).dropna().drop_duplicates("tourney_id").itertuples():
@@ -37,19 +36,35 @@ def _clean_names():
             if f.exists() and "quali" not in f.name:
                 for r in pd.read_csv(f, usecols=["tourney_id", "tourney_name", "tourney_date"], dtype=str).dropna().drop_duplicates("tourney_id").itertuples():
                     k = ("ch" if "challenger" in f.name else "m", r.tourney_id.split("-")[-1])
-                    if k not in prev or r.tourney_date > prev[k][0]:
-                        prev[k] = (r.tourney_date, r.tourney_id, r.tourney_name)
-    out = {}
-    for tid, (fam, raw) in on.items():
-        p_ = prev.get((fam, tid.split("-")[-1]))
-        nm = p_[2] if p_ and p_[1] != tid else city.get(tid) or (raw.title() if raw.isupper() else raw)
+                    prev.setdefault(k, []).append((r.tourney_date, r.tourney_id, r.tourney_name))
+    draws = []
+    _dx = OUT / "draws_index.json"
+    for x in (json.loads(_dx.read_text()) if _dx.exists() else []):
+        _f = OUT / "draws" / f"{x.get('slug')}_data.json"
+        if x.get("circ") == TOUR and x.get("city") and _f.exists():
+            pl = {p["name"] for p in json.loads(_f.read_text()).get("players", []) if not str(p["name"]).startswith("Qualifier")}
+            draws.append((date.fromisoformat(x["start"]).toordinal(), pl, x["city"]))
+    rec = m[m.day >= m.day.max() - 45]
+    for tid, g in rec.groupby("tourney_id"):
+        tid = str(tid)
+        fam = "ch" if g.source.iloc[0] == "challenger" else "m"
+        raw = str(g.tourney_name.iloc[0])
+        olds = [e for e in prev.get((fam, tid.split("-")[-1]), []) if e[1] != tid and e[0][:4] < tid[:4]]
+        if olds and tid in on:
+            nm = max(olds)[2]
+        elif olds:
+            continue                                   # tournoi archivé qui a déjà eu lieu : on garde le nom de la source
+        else:
+            pl, d0 = set(g.winner_name) | set(g.loser_name), int(g.day.min())
+            hit = [c for d_, p_, c in draws if abs(d_ - d0) <= 3 and len(pl & p_) >= 0.5 * len(pl)]
+            nm = hit[0] if hit else (raw.title() if raw.isupper() else raw)
         if nm != raw:
             out[tid] = nm
     return out
 TNAME = _clean_names()
 if TNAME:
     m["tourney_name"] = [TNAME.get(str(t), n) for t, n in zip(m.tourney_id, m.tourney_name)]
-    print("noms des tournois en cours : " + ", ".join(sorted(set(TNAME.values()))))
+    print("noms des tournois corrigés : " + ", ".join(sorted(set(TNAME.values()))))
 # point 16 : date estimée de chaque match (affichage seulement ; le modèle garde la date de la source)
 import match_dates
 _recent = m[m.day >= m.day.max() - 400]
