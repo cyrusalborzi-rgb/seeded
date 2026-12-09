@@ -49,6 +49,8 @@ def _clean_names():
         tid = str(tid)
         fam = "ch" if g.source.iloc[0] == "challenger" else "m"
         raw = str(g.tourney_name.iloc[0])
+        if re.search(r"davis cup|billie jean|bjk cup|fed cup|united cup|atp cup|laver cup|hopman", raw, re.I):
+            continue                                   # rencontres par équipes : même identifiant pour toutes, nom gardé tel quel
         olds = [e for e in prev.get((fam, tid.split("-")[-1]), []) if e[1] != tid and e[0][:4] < tid[:4]]
         if olds and tid in on:
             nm = max(olds)[2]
