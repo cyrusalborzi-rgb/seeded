@@ -22,8 +22,8 @@ LL = lambda p: -np.log(np.clip(p, 1e-9, 1)).mean()
 lg = lambda p: np.log(np.clip(p, 1e-6, 1 - 1e-6) / (1 - np.clip(p, 1e-6, 1 - 1e-6)))
 sg = lambda z: 1 / (1 + np.exp(-z))
 PER = ((2012, 2017), (2018, 2022), (2023, 2026), (2026, 2026))
-A_GRID = unc_test.A_GRID
-B_GRID = unc_test.B_GRID
+A_GRID = np.array([0, 0.25, 0.5, 1, 2, 3, 4, 6, 8])
+B_GRID = np.array([0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0])
 
 
 def newton(X, w):
@@ -111,6 +111,14 @@ def main():
     for nm, kk in (("peu de matchs (<10 sur 12 mois)", np.minimum(u[:, 3], u[:, 6]) < 10), ("retour après >90 j", np.maximum(u[:, 5], u[:, 8]) > 90)):
         kk = kk & (u[:, 0] >= 2012)
         print(f"   {nm} : {kk.sum()} matchs · log-loss base {LL(pb[kk]):.4f} → 8b {LL(res['8b'][kk]):.4f} · 8a+8b {LL(res['8a+8b'][kk]):.4f}")
+    # réglages à mettre sur le site : appris sur les 6 dernières saisons (2021-2026, avec les WTA 125/ITF en fin de période)
+    tr = u[:, 0] >= 2021
+    for var in ("8b", "8a+8b"):
+        w, a, b = fit(zs[tr], zr[tr], u[tr], var, a0)
+        print(f"réglages site {var} (appris 2021-2026) : pente/α,β {np.round(w, 3).tolist()} · a {a} · b {b}")
+    tr = u[:, 0] == 2026
+    w, a, b = fit(zs[tr], zr[tr], u[tr], "8b", a0)
+    print(f"réglages 8b appris sur 2026 seul (avec WTA 125/ITF, contrôle) : pente {np.round(w, 3).tolist()} · a {a} · b {b}")
     print(f"({time.time() - t0:.0f} s)")
 
 
