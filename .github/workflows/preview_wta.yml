@@ -1,4 +1,4 @@
-name: Aperçu WTA 125-ITF (point 6)
+name: Aperçu WTA (point 6, puis v0.59)
 # Lancement à la main. Construit le site AVEC les WTA 125/ITF à partir du cache privé (jamais publié, jamais sauvegardé),
 # prend des captures d'écran et ne pousse QUE ces images sur la branche « apercu » (dépôt temporaire séparé).
 on:
@@ -24,6 +24,7 @@ jobs:
     timeout-minutes: 45
     env:
       SEEDED_WTA_EXTRA: "1"
+      SEEDED_UNC: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -41,14 +42,15 @@ jobs:
           restore-keys: tml-
       - name: Construire l'aperçu (WTA avec WTA 125/ITF)
         run: |
-          python src/backtest.py --wta | grep -E "Circuit principal|Grands Chelems" || true
+          echo "== sans 8b (site actuel)"; SEEDED_UNC=0 python src/backtest.py --wta | grep -E "Circuit principal|Grands Chelems" || true
+          echo "== avec 8b (v0.59)"; python src/backtest.py --wta | grep -E "Circuit principal|Grands Chelems" || true
           python src/build_data.py --wta | tail -5
           python src/build_site.py | tail -2
       - name: Captures
         run: |
           (cd site && python -m http.server 8765 >/dev/null 2>&1 &)
           sleep 2
-          python tools/preview_shots.py
+          python tools/preview_shots_v59.py
       - name: Pousser les images seulement (branche apercu)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

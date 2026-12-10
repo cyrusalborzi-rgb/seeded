@@ -95,6 +95,7 @@ class SeededRating:
         self.back = {}       # point 14e : joueur -> 1 si son dernier match s'est fini par SON abandon
         self.age = {}        # point 8c : joueur -> (jour, âge) au dernier match connu
         self.otrend = {}     # point 8c : joueur -> deque de (jour, Elo général après le match)
+        self.seen = {}       # point 8b : joueur -> deque des jours de ses matchs (365 derniers jours)
         self.elo = EloModel()
 
     # --- note actuelle d'un joueur -----------------------------------------
@@ -155,7 +156,17 @@ class SeededRating:
         if not (bA or bT):
             return 0.0
         A, T = self.young_feats(pid, day)
-        return (bA * A + bT * T) * 400 / np.log(10) / _sm.PROB_SLOPE.get(_sm.CURRENT_TOUR, 1.0)
+        return (bA * A + bT * T) * 400 / np.log(10) / _sm.BASE_SLOPE.get(_sm.CURRENT_TOUR, 1.0)
+
+    def unc(self, pid, day):
+        """Point 8b : RD² de la note (peu de matchs sur 12 mois et/ou longue absence) ; 0 si inactif (ATP, ou pas validé)."""
+        if not _sm.unc_active():
+            return 0.0
+        dq = self.seen.get(pid, ())
+        n12 = sum(1 for d in dq if 0 <= day - d <= 365)
+        last = max((d for d in dq if d <= day), default=None)
+        gap = day - last if (last is not None and n12) else 365
+        return _sm.unc_rd2(n12, gap)
 
     def note(self, pid, day, surface=None):
         """Le Seeded Rating sur 100."""
@@ -216,6 +227,11 @@ class SeededRating:
             if age is not None and age == age:                                   # point 8c
                 self.age[pid] = (day, float(age))
             self.otrend.setdefault(pid, deque(maxlen=120)).append((day, self.elo.overall.get(pid, self.elo.start)))
+        for pid in (row.winner_id, row.loser_id):                                 # point 8b
+            dq = self.seen.setdefault(pid, deque())
+            dq.append(day)
+            while dq and day - dq[0] > 365:
+                dq.popleft()
 
 
 def fit_slope(matches, until=20190101, since=20100101):
@@ -241,6 +257,13 @@ class _LevelView:
         key = (pid, surface)
         if key not in self._cache:
             self._cache[key] = self.sr.level_match(pid, self.day, surface, self.tid)
+        return self._cache[key]
+
+    def unc(self, pid):
+        """Point 8b : incertitude (RD²) figée au jour de la vue."""
+        key = ("unc", pid)
+        if key not in self._cache:
+            self._cache[key] = self.sr.unc(pid, self.day)
         return self._cache[key]
 
     def display_level(self, pid, surface):

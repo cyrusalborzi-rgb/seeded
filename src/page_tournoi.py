@@ -122,7 +122,7 @@ function SeededTournament(root, D, lang) {
     s = (lo + hi) / 2; const q = 1 - s; return s ** 3 * (1 + 3 * q + 6 * q * q); }
   const P = new Float64Array(N * N);
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-    const p = 1 / (1 + Math.pow(10, (D.players[j].level - D.players[i].level) / 400)); P[i * N + j] = D.bo === 5 ? bo5(p) : p; }
+    const p = 1 / (1 + Math.pow(10, (D.players[j].level - D.players[i].level) / 400 / Math.sqrt(1 + (D.players[i].u || 0) + (D.players[j].u || 0)))); P[i * N + j] = D.bo === 5 ? bo5(p) : p; }
   const K = new Int8Array(N * N).fill(-1), SCORE = {}, LOST = new Uint8Array(N), RW = new Int8Array(N);
   const dur = m => m ? Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0') : '';
   D.played.forEach(([w, l, sc, mn]) => { K[w * N + l] = 1; K[l * N + w] = 0; SCORE[Math.min(w, l) + '-' + Math.max(w, l)] = [w, sc, mn]; LOST[l] = 1; RW[w]++; });

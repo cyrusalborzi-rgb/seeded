@@ -418,12 +418,14 @@ def main():
         if not known and sim.alive.sum() <= 1:               # point 17 : tableau découvert une fois le tournoi fini → aucune vraie prédiction à archiver
             arch_path = None
         by_title = sim.sort_values("Titre", ascending=False)
+    _unc = lambda q: model.unc(q) if hasattr(model, "unc") and not str(q).startswith("QUALIF-") and q not in (override or {}) else 0.0   # point 8b
     if arch_path:
         archive.update(arch_path, slug(a.nom) + SUFX,
                        {"name": a.nom, "name_fr": nom_fr, "circuit": CIRCUIT, "surface": a.surface, "bo": a.bo, "year": year},
                        bracket, played_r, names_all,
                        lambda x, y: (lambda p_: float(bo3_to_bo5(np.array([p_]))[0]) if a.bo == 5 else p_)(
-                           1.0 / (1.0 + 10 ** ((model.rating(y, a.surface) - model.rating(x, a.surface)) * PROB_SLOPE.get(CIRCUIT, 1.0) / 400.0))),   # comme le simulateur
+                           1.0 / (1.0 + 10 ** ((model.rating(y, a.surface) - model.rating(x, a.surface)) * PROB_SLOPE.get(CIRCUIT, 1.0) / 400.0
+                                              / np.sqrt(1.0 + _unc(x) + _unc(y))))),   # comme le simulateur (+ point 8b)
                        [[str(n), round(float(t_), 1)] for n, t_ in zip(by_title.player, by_title.Titre)], n_played)
 
     cols = ["player", "ioc", "atp", "elo"] + [c for c in ["R64", "R32", "R16", "QF", "SF", "F", "Titre"]
@@ -441,6 +443,7 @@ def main():
     players = [{"name": str(S.at[p, "player"]), "ioc": str(S.at[p, "ioc"] or "") if pd.notna(S.at[p, "ioc"]) else "",
                 "atp": None if pd.isna(S.at[p, "atp"]) else int(S.at[p, "atp"]),
                 "level": round(float(S.at[p, "elo"]) * PROB_SLOPE.get(CIRCUIT, 1.0), 2),   # point 16f : niveau prêt pour le calcul des % (calibré)
+                "u": round(_unc(p), 3),                                                       # point 8b : incertitude (RD²)
                 "delta": num(S.at[p, "delta"]),
                 "note": round(float(to_100(model.display_level(p, a.surface))), 1) if not p.startswith("QUALIF-") else round(float(to_100(S.at[p, "elo"])), 1),
                 "note0": round(note0[p], 1) if p in note0 else None,

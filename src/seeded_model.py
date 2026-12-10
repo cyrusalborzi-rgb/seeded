@@ -63,6 +63,7 @@ RET_BACK = {"atp": 15.0, "wta": 30.0}
 # d'avant (2020-2025, lab/young_test.py) — à réapprendre chaque janvier. WTA : rien tant que le point 6 n'est pas fait.
 # WTA (v0.58, avec les WTA 125/ITF) : β appris sur 2019-2024 (dernière valeur du labo) — à réapprendre en janvier.
 YOUNG = {"atp": (0.417, -0.063), "wta": (0.24, -0.035)}
+BASE_SLOPE = {"atp": 1.0, "wta": 0.81}    # pente de calibration SANS incertitude (v0.39) : β du 8c appris avec elle, et Elo seul de comparaison
 INDOOR_MIX = 0.5           # en salle : note surface = moitié dur, moitié salle (test 2012-26, cf. lab/indoor_test.py)
 
 
@@ -87,6 +88,7 @@ import os as _os
 import json as _json
 import unicodedata as _ud
 WTA_EXTRA = int(_os.environ.get("SEEDED_WTA_EXTRA", "1"))     # v0.58 en ligne (« go » de Cyrus, 9/12 18h36) : tableaux principaux
+UNC_ON = int(_os.environ.get("SEEDED_UNC", "0"))              # point 8b (v0.59) : 0 = pas encore validé par Cyrus
 WTA_EXTRA_STATS = {}
 MS_ROUND = {(0, 4): "R32", (0, 5): "R16", (0, 9): "QF", (0, 10): "SF", (0, 12): "F", (1, 1): "Q1", (1, 3): "Q2",
             (0, 3): "R64", (1, 2): "Q2"}
@@ -294,10 +296,36 @@ def expected(r_a, r_b):
 # sur 2012-17 / 2018-22 / 2023-26 (-3,1 / -3,4 / -3,6 ‰). ATP : autour de 1 et pas régulier → inchangé.
 PROB_SLOPE = {"atp": 1.0, "wta": 0.81}
 
+# Point 8b (v0.59) : INCERTITUDE de la note (façon Glicko), WTA seulement. Une note bâtie sur peu de matchs récents, ou
+# après une longue absence, est moins sûre → proba plus prudente (rapprochée de 50 %) :
+#   logit(p) = pente × écart / sqrt(1 + RD²_A + RD²_B),  RD² = a / (n12 + 2) + b × min(absence, 365) / 365
+#   n12 = matchs sur les 365 derniers jours (WTA 125/ITF compris), absence = jours depuis le dernier match.
+# Test combiné 8a + 8b (tools/lab8ab_wta.py, robot, avec les WTA 125/ITF ; réglages réappris chaque année sur les 6
+# saisons d'avant) : log-loss 2012-17 / 2018-22 / 2023-26 / 2026 −0,94 / −0,55 / −1,50 / −2,23 ‰ (témoin « pente seule »
+# −0,11 / −0,03 / −0,11 / −0,57), favoris jamais changés. ATP : rien de régulier (lab/unc_test.py) → non.
+# Réglages appris sur 2021-2026 : pente 0,943 (remplace 0,81, qui corrigeait en bloc l'excès de confiance), a 0,25, b 1,25.
+# UNC_ON (env SEEDED_UNC) : 0 tant que Cyrus n'a pas validé l'aperçu.
+UNC = {"atp": (0.0, 0.0), "wta": (0.25, 1.25)}
+UNC_SLOPE = {"wta": 0.943}
+if UNC_ON and WTA_EXTRA:
+    PROB_SLOPE["wta"] = UNC_SLOPE["wta"]                        # pente réapprise avec l'incertitude (remplace 0,81)
 
-def pwin(r_a, r_b):
-    """Probabilité AFFICHÉE / SIMULÉE que A batte B (calibrée selon le circuit)."""
-    return 1.0 / (1.0 + 10 ** ((r_b - r_a) * PROB_SLOPE.get(CURRENT_TOUR, 1.0) / 400.0))
+
+def unc_active():
+    return bool(UNC_ON) and CURRENT_TOUR == "wta" and bool(WTA_EXTRA) and any(UNC.get(CURRENT_TOUR, (0, 0)))
+
+
+def unc_rd2(n12, gap):
+    """RD² d'une joueuse (0 si le point 8b n'est pas actif pour ce circuit)."""
+    if not unc_active():
+        return 0.0
+    a, b = UNC[CURRENT_TOUR]
+    return a / (n12 + 2) + b * min(gap, 365) / 365
+
+
+def pwin(r_a, r_b, u_a=0.0, u_b=0.0):
+    """Probabilité AFFICHÉE / SIMULÉE que A batte B (calibrée selon le circuit ; u = RD² du point 8b)."""
+    return 1.0 / (1.0 + 10 ** ((r_b - r_a) * PROB_SLOPE.get(CURRENT_TOUR, 1.0) / 400.0 / np.sqrt(1.0 + u_a + u_b)))
 
 
 # Réglage vérifié sur 59 Grands Chelems : avec l'Elo seul (v0.2), il fallait
@@ -365,7 +393,7 @@ class EloModel:
         return (1 - self.w) * o + self.w * s
 
     def prob(self, pid_a, pid_b, surface, best_of=3):
-        p = pwin(self.rating(pid_a, surface), self.rating(pid_b, surface))
+        p = 1.0 / (1.0 + 10 ** ((self.rating(pid_b, surface) - self.rating(pid_a, surface)) * BASE_SLOPE.get(CURRENT_TOUR, 1.0) / 400.0))   # point 8b : Elo seul garde sa pente
         return float(bo3_to_bo5(np.array([p]))[0]) if best_of == 5 else p
 
     # --- mise à jour après un match -----------------------------------------
@@ -512,6 +540,8 @@ def simulate_draw(model, bracket, surface, best_of=3, n_sims=10_000, seed=42,
     index = {p: i for i, p in enumerate(ids)}
     ro = ratings_override or {}
     ratings = np.array([ro[p] if p in ro else model.rating(p, surface) for p in ids])
+    _u = getattr(model, "unc", None)                                   # point 8b : incertitude de chaque joueuse
+    uncs = np.array([_u(p) if _u and p not in ro and not str(p).startswith("QUALIF-") else 0.0 for p in ids] + [0.0])
     # Résultats déjà connus : F[a, b] = 1 si a a battu b, 0 si a a perdu, -1 sinon
     F = -np.ones((len(ids), len(ids)))
     for w, l in played:
@@ -531,7 +561,8 @@ def simulate_draw(model, bracket, surface, best_of=3, n_sims=10_000, seed=42,
         a, b = field[:, 0::2], field[:, 1::2]
         ra = np.where(a >= 0, ratings[np.maximum(a, 0)], -1e9)
         rb = np.where(b >= 0, ratings[np.maximum(b, 0)], -1e9)
-        p = 1.0 / (1.0 + 10 ** ((rb - ra) * PROB_SLOPE.get(CURRENT_TOUR, 1.0) / 400.0))   # point 16f
+        sc = np.sqrt(1.0 + uncs[a] + uncs[b])                          # point 8b (index -1 = case vide → 0)
+        p = 1.0 / (1.0 + 10 ** ((rb - ra) * PROB_SLOPE.get(CURRENT_TOUR, 1.0) / 400.0 / sc))   # point 16f
         if best_of == 5:
             p = bo3_to_bo5(p)
         known = F[np.maximum(a, 0), np.maximum(b, 0)]

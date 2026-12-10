@@ -15,6 +15,9 @@ CSS = r"""
 .kpi b{display:block;font-size:20px;color:#1d3557}
 @media (max-width:760px){.flow{flex-direction:column} .flow .ar{justify-content:center;transform:rotate(90deg);padding:2px 0} .kpi{flex-direction:column}}
 """
+import seeded_model as _sm0
+if _sm0.UNC_ON:      # v0.59 (en plus) : sur téléphone, tableaux ✅/❌ et versions à la largeur de l'écran, 1re colonne qui passe à la ligne
+    CSS += "\n@media (max-width:600px){.mt table.ver{min-width:0;width:100%} .mt .ver td:first-child{white-space:normal;min-width:6.5em}}\n"
 
 EN = r"""
 <h1>Methodology — how Seeded works</h1>
@@ -447,6 +450,25 @@ EXTRA_WTA = {
          "Depuis la v0.58, les résultats WTA 125 et ITF W100/W75 (tableaux principaux, 12 derniers mois) sont inclus : le classement WTA compte 300 joueuses, comme chez les hommes.")],
 }
 
+# Point 8b (v0.59) : textes qui ne s'affichent QUE quand l'incertitude est active (seeded_model.UNC_ON), pour que rien
+# ne change sur le site tant que Cyrus n'a pas validé l'aperçu.
+EXTRA_UNC = {
+ "en": [("<tr><td>❌ Head-to-head</td><td>Rejected (see below).</td></tr>",
+         "<tr><td>✅ How sure each rating is (WTA)</td><td><b>Kept (v0.59, WTA only).</b> A rating built on few recent matches, or after a long break, is less reliable. The percentages of a match now move a little towards 50% when one of the two players has played little over the last 12 months (WTA 125 and ITF included) or is coming back after a break, an idea borrowed from the Glicko rating. The favourite never changes, only how sure we are. Settings learned each year on the six previous seasons only. Log-loss −0.9 / −0.6 / −1.5 ‰ (2012-17 / 2018-22 / 2023-26) and −2.2 ‰ in 2026, while relearning the overall softening alone gives −0.1 / 0.0 / −0.1 ‰. In return, percentages between regular players get a little firmer (the overall softening goes from 0.81 to 0.94, then is adjusted player by player). A_T_P: nothing regular (players who come back or play little are not harder to predict), not used.</td></tr>\n"
+         "<tr><td>❌ Serve-and-return model blended in</td><td>Set aside (December 2026). Predict a match from the share of points won on serve and on return, then blend it with the Seeded Rating. Alone it is clearly worse than the Seeded Rating. A_T_P: nothing regular once blended. WTA: a small extra gain on top of the uncertainty above (−0.7 / −0.4 / −0.8 ‰, −0.4 ‰ in 2026), but it sometimes changes the favourite, needs serve statistics that our WTA 125 / ITF results do not have, and a much heavier calculation everywhere on the site. Not worth it for now.</td></tr>\n"
+         "<tr><td>❌ Head-to-head</td><td>Rejected (see below).</td></tr>"),
+        ("On the WTA, 10 rating points apart now means about 67% (instead of 70%).</td></tr>",
+         "On the WTA, 10 rating points apart now means about 67% (instead of 70%). Since v0.59 this softening also depends on how sure each rating is (see “How sure each rating is”).</td></tr>"),
+        ("<tr><td>v0.58</td><td>", "<tr><td>v0.59</td><td>WTA: the percentages now take into account how sure each rating is (few recent matches or a long break → more cautious percentages, well-established ratings a little firmer); more accurate model</td></tr>\n<tr><td>v0.58</td><td>")],
+ "fr": [("<tr><td>❌ Face-à-face</td><td>Rejeté (voir plus bas).</td></tr>",
+         "<tr><td>✅ Fiabilité de chaque note (WTA)</td><td><b>Retenu (v0.59, WTA seulement).</b> Une note bâtie sur peu de matchs récents, ou après une longue absence, est moins sûre. Les pourcentages d'un match se rapprochent maintenant un peu de 50 % quand une note repose sur peu de matchs sur les 12 derniers mois (WTA 125 et ITF compris) ou suit une longue pause, une idée reprise du classement Glicko. Le favori ne change jamais, seulement notre degré de certitude. Réglages appris chaque année sur les six saisons d'avant seulement. Log-loss −0,9 / −0,6 / −1,5 ‰ (2012-17 / 2018-22 / 2023-26) et −2,2 ‰ en 2026, alors que réapprendre seulement l'adoucissement général donne −0,1 / 0,0 / −0,1 ‰. En échange, les pourcentages deviennent un peu plus nets quand les deux notes sont bien établies (l'adoucissement général passe de 0,81 à 0,94, puis est ajusté joueur par joueur). A_T_P : rien de régulier (un retour de pause ou un manque de matchs n'y rend pas les matchs plus durs à prévoir), non utilisé.</td></tr>\n"
+         "<tr><td>❌ Modèle service / retour en mélange</td><td>Mis de côté (décembre 2026). Prévoir un match à partir de la part des points gagnés au service et au retour, puis le mélanger avec le Seeded Rating. Seul, il est nettement moins bon que le Seeded Rating. A_T_P : rien de régulier une fois mélangé. WTA : un petit gain en plus de la fiabilité ci-dessus (−0,7 / −0,4 / −0,8 ‰, −0,4 ‰ en 2026), mais il change parfois le favori, demande des statistiques de service que nos résultats WTA 125 / ITF n'ont pas, et un calcul bien plus lourd partout sur le site. Pas rentable pour l'instant.</td></tr>\n"
+         "<tr><td>❌ Face-à-face</td><td>Rejeté (voir plus bas).</td></tr>"),
+        ("Sur la WTA, 10 points d'écart valent maintenant environ 67 % (au lieu de 70 %).</td></tr>",
+         "Sur la WTA, 10 points d'écart valent maintenant environ 67 % (au lieu de 70 %). Depuis la v0.59, cet adoucissement dépend aussi de la fiabilité de chaque note (voir « Fiabilité de chaque note »).</td></tr>"),
+        ("<tr><td>v0.58</td><td>", "<tr><td>v0.59</td><td>WTA : les pourcentages tiennent maintenant compte de la fiabilité de chaque note (peu de matchs récents ou longue pause → pourcentages plus prudents, notes bien établies un peu plus nettes) ; modèle plus précis</td></tr>\n<tr><td>v0.58</td><td>")],
+}
+
 # 3) passage au féminin, comme le site (règles de build_site.py), plus les pronoms de la Méthodologie
 _FEM_EN = [(r"Slams &amp; Masters( 1000)?", "Slams &amp; WTA 1000"), (r"Masters 1000", "WTA 1000"), (r"\bATP\b", "WTA"),
            (r"\bhim\b", "her"), (r"\bhis\b", "her"), (r"\bhe\b", "she"), (r"\bHe\b", "She"), (r"\bhimself\b", "herself")]
@@ -517,5 +539,9 @@ def render(lang, f, tour="atp"):
         for a, b in EXTRA_ALL[lang] + (EXTRA_WTA[lang] if wta else []):
             assert a in text, ("phrase v0.58 introuvable", lang, a[:60])
             text = text.replace(a, b, 1)
+        if _sm.UNC_ON:                              # v0.59 : seulement quand le point 8b est actif
+            for a, b in EXTRA_UNC[lang]:
+                assert a in text, ("phrase v0.59 introuvable", lang, a[:60])
+                text = text.replace(a, b, 1)
     text = text.format(**vals)
     return _fem(text, lang) if wta else text.replace("A_T_P", "ATP")

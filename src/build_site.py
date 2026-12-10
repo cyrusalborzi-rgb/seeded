@@ -616,6 +616,7 @@ const T = {
   win: 'W', loss: 'L', grid_t: s => `Top 8 head-to-head grid — chance that the row player beats the column player (${s}, best of 3)`,
   pred_exp: (s, a, av, b, bv, g) => `${s} rating: ${a} <b>${av}</b> vs ${b} <b>${bv}</b> (gap ${g} points).`,
   young_line: (who, d) => `Age and recent trend: <b>+${d} for ${who}</b> <a href="#method">(?)</a>`,
+  unc_line: (who, d, un) => `Rating reliability: <b>−${d} for ${who}</b> (${un}'s rating is less certain: few recent matches or a break) <a href="#method">(?)</a>`,
   rhythm_line: (who, d, an, a, bn, b) => `Rhythm: ${an} ${a} match${a === 1 ? '' : 'es'} in the last 14 days, ${bn} ${b}` + (who ? ` → <b>+${d} for ${who}</b>` : ' → no real effect') + ' <a href="#method">(?)</a>',
   pred_lock: 'Head-to-head is shown for context only: we tested it, and adding it does not improve our predictions (log-loss 0.6043 → 0.6042 on 2023–26 matches).',
   h2h_t: 'Head-to-head', on_surf: s => `On ${s.toLowerCase()}`, last_meet: 'Last meeting', never: 'They have never played each other (tour, Challenger or qualifying).',
@@ -802,6 +803,7 @@ const T = {
   win: 'V', loss: 'D', grid_t: s => `Face-à-face du top 8 — chances que le joueur en ligne batte le joueur en colonne (${s}, 2 sets gagnants)`,
   pred_exp: (s, a, av, b, bv, g) => `Note ${s.toLowerCase()} : ${a} <b>${av}</b> contre ${b} <b>${bv}</b> (écart de ${g} points).`,
   young_line: (who, d) => `Âge et tendance récente : <b>+${d} pour ${who}</b> <a href="#method">(?)</a>`,
+  unc_line: (who, d, un) => `Fiabilité des notes : <b>−${d} pour ${who}</b> (note de ${un} moins sûre : peu de matchs récents ou pause) <a href="#method">(?)</a>`,
   rhythm_line: (who, d, an, a, bn, b) => `Rythme : ${an} ${a} match${a > 1 ? 's' : ''} sur les 14 derniers jours, ${bn} ${b}` + (who ? ` → <b>+${d} pour ${who}</b>` : ' → effet négligeable') + ' <a href="#method">(?)</a>',
   pred_lock: 'Le face-à-face est affiché pour info : on l\'a testé, et l\'ajouter n\'améliore pas nos prédictions (log-loss 0,6043 → 0,6042 sur les matchs 2023-26).',
   h2h_t: 'Face-à-face', on_surf: s => `Sur ${s.toLowerCase()}`, last_meet: 'Dernier match', never: 'Ils ne se sont jamais affrontés (circuit, Challenger ou qualifs).',
@@ -1217,10 +1219,12 @@ function drawPal() {
   const mb = $('#pl-pal-mb'); if (mb) mb.onclick = () => { palAll = !palAll; drawPal(); };
 }
 // point 18 : Coupe Davis / BJK Cup — classement des nations, simulateur de rencontre, rencontres récentes
-const PS = D.pslope || 1;                        // point 16f : calibration des % (WTA 0,81 ; ATP 1)
+const PS = D.pslope || 1;                        // point 16f : calibration des % (WTA 0,81, 0,943 avec 8b ; ATP 1)
+const US = (a, b) => 1 / Math.sqrt(1 + ((a && a.u) || 0) + ((b && b.u) || 0));   // point 8b : incertitude des deux notes
+const UE = D.ueff || 1;                         // point 8b : facteur typique (courbes générales, nations)
 const NA_BAN = ['ru', 'by'];                       // suspendues des compétitions par équipes
 let naSf = 'hard', naRs = 'hard', naSel = {};
-const naP = (x, y) => 1 / (1 + Math.pow(10, -((x - y) * 15 * PS) / 400));
+const naP = (x, y) => 1 / (1 + Math.pow(10, -((x - y) * 15 * PS * UE) / 400));
 function naCountries(sf) {
   const by = {};
   R.forEach((r, i) => { if (r.iso && !NA_BAN.includes(r.iso) && r[sf] != null) (by[r.iso] = by[r.iso] || []).push(i); });
@@ -1491,16 +1495,19 @@ function renderPredictor() {
   const RB = D.retback || 0;                                         // point 14e : malus au 1er match après un abandon
   const YB = x => x.yb || 0;                                          // point 8c : prime jeunesse / tendance (Elo)
   const rdiff = RH * ((a.n14 || 0) - (b.n14 || 0)) - RB * ((a.rb || 0) - (b.rb || 0)) + YB(a) - YB(b);
-  let p = 1 / (1 + Math.pow(10, -(((a[sf] - b[sf]) * 15 + rdiff) * PS) / 400));   // note /100 -> échelle Elo, + rythme
+  const ua = US(a, b);                                                // point 8b
+  let p = 1 / (1 + Math.pow(10, -(((a[sf] - b[sf]) * 15 + rdiff) * PS * ua) / 400));   // note /100 -> échelle Elo, + rythme
   if ($('#pbo').value === '5') p = bo5(p);
   $('#ba').style.width = (100 * p) + '%'; $('#bb').style.width = (100 * (1 - p)) + '%';
   $('#ba').style.background = p >= .5 ? '#1d3557' : '#7a8ea8'; $('#bb').style.background = p >= .5 ? '#7a8ea8' : '#1d3557';
   $('#ba').textContent = `${a.name} ${pct(100 * p, 0)}`; $('#bb').textContent = `${pct(100 * (1 - p), 0)} ${b.name}`;
-  const p0 = 1 / (1 + Math.pow(10, -(((a[sf] - b[sf]) * 15 - RB * ((a.rb || 0) - (b.rb || 0)) + YB(a) - YB(b)) * PS) / 400)), dr = 100 * (p - (($('#pbo').value === '5') ? bo5(p0) : p0));
-  const p1 = 1 / (1 + Math.pow(10, -(((a[sf] - b[sf]) * 15 - RB * ((a.rb || 0) - (b.rb || 0)) + RH * ((a.n14 || 0) - (b.n14 || 0))) * PS) / 400)), dy = 100 * (p - (($('#pbo').value === '5') ? bo5(p1) : p1));
+  const p0 = 1 / (1 + Math.pow(10, -(((a[sf] - b[sf]) * 15 - RB * ((a.rb || 0) - (b.rb || 0)) + YB(a) - YB(b)) * PS * ua) / 400)), dr = 100 * (p - (($('#pbo').value === '5') ? bo5(p0) : p0));
+  const p1 = 1 / (1 + Math.pow(10, -(((a[sf] - b[sf]) * 15 - RB * ((a.rb || 0) - (b.rb || 0)) + RH * ((a.n14 || 0) - (b.n14 || 0))) * PS * ua) / 400)), dy = 100 * (p - (($('#pbo').value === '5') ? bo5(p1) : p1));
   const rbl = [a, b].filter(x => x.rb).map(x => t('rb_line', x.name)).join('<br>');
   const young = Math.abs(dy) < 0.5 ? '' : '<br>' + t('young_line', dy > 0 ? a.name : b.name, pct(Math.abs(dy), 1));
-  const rhythm = (rbl ? '<br>' + rbl : '') + young + ((a.n14 || 0) === (b.n14 || 0) ? '' : '<br>' + t('rhythm_line', Math.abs(dr) < 0.5 ? null : (dr > 0 ? a.name : b.name), pct(Math.abs(dr), 1), a.name, a.n14 || 0, b.name, b.n14 || 0));
+  const pu = 1 / (1 + Math.pow(10, -(((a[sf] - b[sf]) * 15 + rdiff) * PS) / 400)), du = 100 * (p - (($('#pbo').value === '5') ? bo5(pu) : pu));   // point 8b
+  const uncl = Math.abs(du) < 0.5 ? '' : '<br>' + t('unc_line', p >= .5 ? a.name : b.name, pct(Math.abs(du), 1), ((a.u || 0) >= (b.u || 0) ? a : b).name);
+  const rhythm = (rbl ? '<br>' + rbl : '') + young + uncl + ((a.n14 || 0) === (b.n14 || 0) ? '' : '<br>' + t('rhythm_line', Math.abs(dr) < 0.5 ? null : (dr > 0 ? a.name : b.name), pct(Math.abs(dr), 1), a.name, a.n14 || 0, b.name, b.n14 || 0));
   $('#pexp').innerHTML = t('pred_exp', t(sf), a.name, fmt(a[sf]), b.name, fmt(b[sf]), fmt(Math.abs(a[sf] - b[sf]))) + rhythm +
     `<br><span style="color:#888">ⓘ ${t('pred_lock')}</span>`;
   $('#pmkt').innerHTML = marketLine(+$('#pa').value, +$('#pb').value, p);
@@ -1511,7 +1518,7 @@ function renderPredictor() {
   $('#grid').innerHTML = '<tr><th></th>' + T8.map(r => `<th>${r.name.split(' ').slice(-1)[0]}</th>`).join('') + '</tr>' +
     T8.map(ra => `<tr><td><b>${plink(ra.rank - 1)}</b></td>` + T8.map(rb => {
       if (ra === rb) return '<td class="z" style="text-align:center">–</td>';
-      const q = 100 / (1 + Math.pow(10, -(ra[sf] - rb[sf]) * 15 * PS / 400));
+      const q = 100 / (1 + Math.pow(10, -(ra[sf] - rb[sf]) * 15 * PS * US(ra, rb) / 400));
       return `<td class="n" style="background:rgba(70,140,40,${(Math.max(q - 50, 0) / 50 * 0.6).toFixed(2)})">${pct(q, 0)}</td>`;
     }).join('') + '</tr>').join('');
 }
@@ -1573,7 +1580,7 @@ function renderMethod() {
   const blk = document.querySelector(`[data-mlang="${L}"]`);
   // courbe : écart de note -> chance de gagner
   const W = 620, H = 230, x0 = 50, y0 = 195, xs = (W - x0 - 20) / 30, ys = (y0 - 15) / 50;
-  const p = g => 100 / (1 + Math.pow(10, -g * 15 * PS / 400));
+  const p = g => 100 / (1 + Math.pow(10, -g * 15 * PS * UE / 400));
   let sv = '';
   for (let v = 50; v <= 100; v += 10) sv += `<line x1="${x0}" x2="${W - 20}" y1="${y0 - (v - 50) * ys}" y2="${y0 - (v - 50) * ys}" stroke="#eee"/><text x="${x0 - 6}" y="${y0 - (v - 50) * ys + 4}" font-size="11" text-anchor="end" fill="#888">${v}${L === 'fr' ? ' %' : '%'}</text>`;
   for (let g = 0; g <= 30; g += 5) sv += `<text x="${x0 + g * xs}" y="${y0 + 16}" font-size="11" text-anchor="middle" fill="#888">${g}</text>`;
@@ -2207,7 +2214,7 @@ def upcoming(sd):
                     nxt.append(won[(min(a_, b_), max(a_, b_))])
                 else:
                     pa, pb = P[a_], P[b_]
-                    pr = 1 / (1 + 10 ** ((pb["level"] - pa["level"]) / 400))
+                    pr = 1 / (1 + 10 ** ((pb["level"] - pa["level"]) / 400 / (1 + pa.get("u", 0) + pb.get("u", 0)) ** 0.5))   # + point 8b
                     if d.get("bo") == 5:
                         pr = float(bo3_to_bo5(np.array([pr]))[0])
                     side = lambda q: [q["name"], flags.iso_player(q.get("ioc") or "") or "", q.get("seed"), q.get("entry"),
