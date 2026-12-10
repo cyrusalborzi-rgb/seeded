@@ -5,10 +5,10 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "apercu = construire + captures ; supprimer = effacer la branche apercu"
+        description: "apercu = construire + captures ; autonome = versions autonomes du site en ligne (pour l'artifact) ; supprimer = effacer la branche apercu"
         default: apercu
         type: choice
-        options: [apercu, supprimer]
+        options: [apercu, autonome, supprimer]
 permissions:
   contents: write
 jobs:
@@ -18,8 +18,45 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: git push origin --delete apercu || true
+  standalone:
+    if: ${{ inputs.action == 'autonome' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Reprendre le cache privé (lecture seule)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data
+            outputs
+          key: tml-nightly-none
+          restore-keys: tml-
+      - name: Construire comme le site en ligne (mêmes réglages par défaut)
+        run: |
+          python src/backtest.py | grep -E "Circuit principal" || true
+          python src/backtest.py --wta | grep -E "Circuit principal" || true
+          python src/build_data.py | tail -1
+          python src/build_data.py --wta | tail -1
+          python src/build_site.py | tail -1
+      - name: Pousser les 2 pages autonomes seulement (branche apercu)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p shots && cp outputs/seeded-standalone.html outputs/seeded-standalone-wta.html shots/
+          cd shots
+          git init -q -b apercu
+          git config user.name "seeded-bot"; git config user.email "seeded-bot@users.noreply.github.com"
+          git add *.html
+          git commit -q -m "Pages autonomes (même contenu que le site public)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" apercu:apercu
   preview:
-    if: ${{ inputs.action != 'supprimer' }}
+    if: ${{ inputs.action == 'apercu' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
