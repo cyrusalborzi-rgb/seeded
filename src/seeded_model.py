@@ -88,7 +88,7 @@ import os as _os
 import json as _json
 import unicodedata as _ud
 WTA_EXTRA = int(_os.environ.get("SEEDED_WTA_EXTRA", "1"))     # v0.58 en ligne (« go » de Cyrus, 9/12 18h36) : tableaux principaux
-UNC_ON = int(_os.environ.get("SEEDED_UNC", "0"))              # point 8b (v0.59) : 0 = pas encore validé par Cyrus
+UNC_ON = int(_os.environ.get("SEEDED_UNC", "1"))              # point 8b : v0.59 en ligne (« go » de Cyrus, 10/12 11h35)
 WTA_EXTRA_STATS = {}
 MS_ROUND = {(0, 4): "R32", (0, 5): "R16", (0, 9): "QF", (0, 10): "SF", (0, 12): "F", (1, 1): "Q1", (1, 3): "Q2",
             (0, 3): "R64", (1, 2): "Q2"}
@@ -304,7 +304,7 @@ PROB_SLOPE = {"atp": 1.0, "wta": 0.81}
 # saisons d'avant) : log-loss 2012-17 / 2018-22 / 2023-26 / 2026 −0,94 / −0,55 / −1,50 / −2,23 ‰ (témoin « pente seule »
 # −0,11 / −0,03 / −0,11 / −0,57), favoris jamais changés. ATP : rien de régulier (lab/unc_test.py) → non.
 # Réglages appris sur 2021-2026 : pente 0,943 (remplace 0,81, qui corrigeait en bloc l'excès de confiance), a 0,25, b 1,25.
-# UNC_ON (env SEEDED_UNC) : 0 tant que Cyrus n'a pas validé l'aperçu.
+# UNC_ON (env SEEDED_UNC) : 1 depuis le « go » de Cyrus (10/12 11h35) ; 0 = retour à la v0.58.
 UNC = {"atp": (0.0, 0.0), "wta": (0.25, 1.25)}
 UNC_SLOPE = {"wta": 0.943}
 if UNC_ON and WTA_EXTRA:
