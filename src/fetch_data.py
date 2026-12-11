@@ -30,6 +30,11 @@ def main():
     print(f"  {n} fichiers CSV prêts dans data/")
     if n < 50:
         sys.exit("Archive incomplète : arrêt (le site en ligne reste inchangé).")
+    try:                                    # joueurs en double dans la source (nouvel identifiant pour un joueur connu)
+        import id_alias
+        id_alias.main(DATA)
+    except Exception as e:
+        print("⚠ joueurs en double : vérification impossible (", e, ")")
 
 if __name__ == "__main__":
     main()

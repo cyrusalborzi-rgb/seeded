@@ -44,6 +44,11 @@ def main():
             changed = True
             fresh[name] = now
             print(f"  {name} : modifié ({len(blob) / 1e3:.0f} ko)")
+    try:                                    # mêmes rattachements que la nuit (data/id_alias.json)
+        import id_alias
+        id_alias.apply(DATA, names=set(FILES))
+    except Exception as e:
+        print("⚠ joueurs en double :", e)
     hpath.write_text(json.dumps(new, indent=0))
     fpath.write_text(json.dumps(fresh, indent=0))
     OUT.mkdir(exist_ok=True)
