@@ -187,9 +187,15 @@ def match_players(draw, model, matches):
             pid = by_norm[close[0]] if close else None
         if pid is None:      # point 17 : nom plus long ou plus court selon la source (« Daniel Merida Aguilar » / « Daniel Merida »)
             tk = set(n.split())
-            cand = {by_norm[k] for k in by_norm if len(tk) >= 2 and len(k.split()) >= 2
+            cand = {k: by_norm[k] for k in by_norm if len(tk) >= 2 and len(k.split()) >= 2
                     and (set(k.split()) <= tk or tk <= set(k.split()))}
-            pid = cand.pop() if len(cand) == 1 else None
+            if len(set(cand.values())) > 1:      # plusieurs candidats : celui qui partage le plus de mots (« Luis Carlos Alvarez » plutôt que « Carlos Alvarez »)
+                best = max(len(set(k.split()) & tk) for k in cand)
+                top = {v for k, v in cand.items() if len(set(k.split()) & tk) == best}
+                if len(top) > 1 or best < 3:
+                    print(f"  nom ambigu « {name} » : {', '.join(sorted(cand))[:200]}")
+                cand = {k: v for k, v in cand.items() if len(set(k.split()) & tk) == best} if len(top) == 1 and best >= 3 else {}
+            pid = next(iter(set(cand.values()))) if len(set(cand.values())) == 1 else None
         if pid is None:
             pid = f"NOUVEAU-{n}"
             model.names[pid] = name
