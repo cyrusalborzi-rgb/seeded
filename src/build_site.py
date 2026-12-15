@@ -108,6 +108,7 @@ td{border:1px solid #ddd;padding:3px 5px;white-space:nowrap}
 td.n{text-align:right;font-variant-numeric:tabular-nums} td.b{font-weight:bold;background:#eef5e6}
 tr:nth-child(even) td{background-color:#fafafa} tr:nth-child(even) td.b{background:#e6f0dc}
 .up{color:#1a7f1a;font-weight:bold} .down{color:#c0392b;font-weight:bold} .z{color:#aaa}
+.mv{font-size:11px;margin-left:5px;font-weight:bold;white-space:nowrap} td.rkn{padding-right:1px;border-right:none !important} td.mvc{border-left:none !important;padding-left:0;padding-right:6px;text-align:left;width:1%;white-space:nowrap} td.mvc .mv{margin-left:3px} .mv.z{font-weight:normal} .mv.nw{color:#888;font-weight:normal;font-style:italic}
 .tag{font-size:10px;color:#a65e00;background:#fff3df;border:1px solid #f0d2a0;padding:0 4px;margin-left:4px}
 .lock{color:#999;background:#f7f7f7!important;text-align:center}
 .btn{font:inherit;font-size:12px;padding:4px 10px;border:1px solid #bbb;background:#f6f6f6;cursor:pointer;margin-right:3px}
@@ -499,7 +500,8 @@ const T = {
   pd_ko: 'Semis → Final', pd_group: g => `Group ${g}`, pd_wl: 'W-L', pd_sets: 'Sets', pd_games: 'Games', pd_q: 'In green: qualified for the semis.', pd_all: 'Draw', pd_qff: 'Quarters → Final', pd_part: q => `Section ${q}`, pd_bye: 'bye', pd_f: 'Final', pd_sf: 'Semis', pd_qf: 'Quarters', pd_r16: 'R16', pd_rn: () => '', pd_rr: 'Round robin', pd_win: 'Win', pd_loss: 'Loss', pd_champ: 'Champion:', pd_beat: 'beat',
   pd_meta: (d, n, rr) => rr ? `Week of ${d} · ${n} players: round robin, then semis` : `Week of ${d} · draw of ${n}`, pd_path: n => `${n}'s path to the title`,
   pd_note: 'From our match data (same source as the rest of the site): every round, score and seed [n]. Q = qualifier, WC = wild card, LL = lucky loser, PR = protected ranking, SE = special exempt. W/O = walkover, RET = retirement.',
-  top10_t: 'Seeded Rating — top 10', rank_more: () => `Full ranking (${R.length} players) →`, movers_t: 'Biggest movers — last 30 days (Seeded top 100)',
+  top10_t: 'Seeded Rating — top 10', rank_more: () => `Full ranking (${R.length} players) →`,
+  mv_t: n => n > 0 ? `+${n} place${n > 1 ? 's' : ''} in 7 days` : n < 0 ? `${n} place${n < -1 ? 's' : ''} in 7 days` : 'Same place as 7 days ago', mv_new: 'new', mv_new_t: 'Not in the ranking 7 days ago', movers_t: 'Biggest movers — last 30 days (Seeded top 100)',
   nl_t: 'Newsletter', nl_txt: 'Title odds in your inbox every night of a Grand Slam.', nl_btn: 'Subscribe — free',
   plus_txt: 'Unlimited "what if" draw simulator, round-by-round odds for every tournament, upset alerts, full player stats.<br><b>€3 / month</b> · or €5 per Grand Slam',
   pred_teaser: 'Who wins Sinner vs Alcaraz on clay? <a href="#predictor">Try it →</a>',
@@ -686,7 +688,8 @@ const T = {
   pd_ko: 'Demies → Finale', pd_group: g => `Groupe ${g}`, pd_wl: 'V-D', pd_sets: 'Sets', pd_games: 'Jeux', pd_q: 'En vert : qualifiés pour les demies.', pd_all: 'Tableau', pd_qff: 'Quarts → Finale', pd_part: q => `Partie ${q}`, pd_bye: 'exempté', pd_f: 'Finale', pd_sf: 'Demies', pd_qf: 'Quarts', pd_r16: '8es', pd_rn: () => '', pd_rr: 'Poules', pd_win: 'Victoire', pd_loss: 'Défaite', pd_champ: 'Vainqueur :', pd_beat: 'bat',
   pd_meta: (d, n, rr) => rr ? `Semaine du ${d} · ${n} joueurs : poules, puis demies` : `Semaine du ${d} · tableau de ${n}`, pd_path: n => `Le parcours de ${n}`,
   pd_note: 'D\'après nos données de matchs (la même source que le reste du site) : chaque tour, chaque score, et les têtes de série [n]. Q = qualifié, WC = invité (wild card), LL = repêché (lucky loser), PR = classement protégé, SE = exemption spéciale. W/O = forfait, RET = abandon.',
-  top10_t: 'Seeded Rating — top 10', rank_more: () => `Classement complet (${R.length} joueurs) →`, movers_t: 'Plus fortes évolutions — 30 derniers jours (top 100 Seeded)',
+  top10_t: 'Seeded Rating — top 10', rank_more: () => `Classement complet (${R.length} joueurs) →`,
+  mv_t: n => n > 0 ? `+${n} place${n > 1 ? 's' : ''} en 7 jours` : n < 0 ? `${n} place${n < -1 ? 's' : ''} en 7 jours` : 'Même place qu’il y a 7 jours', mv_new: 'entrée', mv_new_t: 'Pas dans le classement il y a 7 jours', movers_t: 'Plus fortes évolutions — 30 derniers jours (top 100 Seeded)',
   nl_t: 'Newsletter', nl_txt: 'Les chances de titre dans ta boîte mail chaque soir de Grand Chelem.', nl_btn: 'S\'inscrire — gratuit',
   plus_txt: 'Simulateur « Et si ? » illimité, probabilités tour par tour pour chaque tournoi, alertes surprises, stats complètes des joueurs.<br><b>3 € / mois</b> · ou 5 € par Grand Chelem',
   pred_teaser: 'Qui gagne Sinner contre Alcaraz sur terre ? <a href="#predictor">Essaie →</a>',
@@ -980,8 +983,8 @@ function renderHome() {
   $('#h4').innerHTML = line(und, true) + line(ovr, false) + `<div style="margin-top:4px"><a class="ql" href="#rating/gap" style="font-size:12px">${t('uo_more')}</a></div>`;
   $('#ao-mini').innerHTML = `<tr><th>${t('h_player')}</th><th>${t('h_qf')}</th><th>${t('h_sf')}</th><th>${t('h_f')}</th><th>${t('h_win')}</th></tr>` +
     D.ao.slice(0, 5).map(r => `<tr><td><b>${nlink(r.player)}</b></td><td class="n">${fmt(r.QF)}</td><td class="n">${fmt(r.SF)}</td><td class="n">${fmt(r.F)}</td><td class="n b">${pct(r.Titre)}</td></tr>`).join('');
-  $('#r-mini').innerHTML = `<tr><th>#</th><th>${t('h_player')}</th><th>${t('h_ctry')}</th><th>${t('h_rating')}</th><th>${t('h_trend')}</th><th>${TL}</th><th>${t('h_gap')}</th></tr>` +
-    R.slice(0, 10).map(r => `<tr><td class="n">${r.rank}</td><td><b>${plink(r.rank - 1)}</b>${r.inactive ? `<span class="tag">${t('inactive')}</span>` : ''}</td><td>${r.ioc}</td><td class="n b">${fmt(r.note)}</td><td class="sp">${spark(r.spark)}</td>${atpCell(r)}${gapCell(r.gap)}</tr>`).join('');
+  $('#r-mini').innerHTML = `<tr><th colspan="2">#</th><th>${t('h_player')}</th><th>${t('h_ctry')}</th><th>${t('h_rating')}</th><th>${t('h_trend')}</th><th>${TL}</th><th>${t('h_gap')}</th></tr>` +
+    R.slice(0, 10).map(r => `<tr><td class="n rkn">${r.rank}</td><td class="mvc">${MV(r)}</td><td><b>${plink(r.rank - 1)}</b>${r.inactive ? `<span class="tag">${t('inactive')}</span>` : ''}</td><td>${r.ioc}</td><td class="n b">${fmt(r.note)}</td><td class="sp">${spark(r.spark)}</td>${atpCell(r)}${gapCell(r.gap)}</tr>`).join('');
   const mv = R.filter(r => r.rank <= 100 && r.d30 != null);
   const ups = [...mv].sort((a, b) => b.d30 - a.d30).slice(0, 5), downs = [...mv].sort((a, b) => a.d30 - b.d30).slice(0, 5);
   $('#movers').innerHTML = `<tr><th>${t('h_rising')}</th><th>${t('h_rating')}</th><th>${t('h_30s')}</th><th>${t('h_falling')}</th><th>${t('h_rating')}</th><th>${t('h_30s')}</th></tr>` +
@@ -1021,8 +1024,8 @@ function renderRating() {
   const sh = (k, lab) => `<th><a class="ql" href="#rating/${k}">${lab}</a>${surf === k ? ' ▼' : ''}</th>`;
   // la colonne triée passe juste après le nom (sur téléphone, c'est elle qu'on voit sans faire défiler)
   const COLS = [SK, ...['note', 'hard', 'clay', 'grass', 'indoor'].filter(k => k !== SK)], lab = k => k === 'note' ? t('h_rating') : t(k);
-  $('#r-full').innerHTML = `<tr><th>#</th><th>${t('h_player')}</th><th>${t('h_ctry')}</th>${sh(COLS[0], lab(COLS[0]))}<th>${t('h_trend')}</th>${COLS.slice(1).map(k => sh(k, lab(k))).join('')}<th>${TL}</th>${sh('gap', t('h_gap'))}<th>${t('h_30')}</th></tr>` +
-    rows.map(r => `<tr><td class="n">${r.srank}</td><td><b>${plink(r.rank - 1)}</b>${r.inactive ? `<span class="tag">${t('inactive')}</span>` : ''}</td><td>${r.ioc}</td>
+  $('#r-full').innerHTML = `<tr><th${surf === 'note' ? ' colspan="2"' : ''}>#</th><th>${t('h_player')}</th><th>${t('h_ctry')}</th>${sh(COLS[0], lab(COLS[0]))}<th>${t('h_trend')}</th>${COLS.slice(1).map(k => sh(k, lab(k))).join('')}<th>${TL}</th>${sh('gap', t('h_gap'))}<th>${t('h_30')}</th></tr>` +
+    rows.map(r => `<tr><td class="n${surf === 'note' ? ' rkn' : ''}">${r.srank}</td>${surf === 'note' ? `<td class="mvc">${MV(r)}</td>` : ''}<td><b>${plink(r.rank - 1)}</b>${r.inactive ? `<span class="tag">${t('inactive')}</span>` : ''}</td><td>${r.ioc}</td>
     <td class="n b">${fmt(r[COLS[0]])}</td><td class="sp">${spark(r.spark)}</td>${COLS.slice(1).map(k => `<td class="n">${fmt(r[k])}</td>`).join('')}
     ${atpCell(r)}${gapCell(r.gap)}<td class="n ${r.d30 > 0 ? 'up' : r.d30 < 0 ? 'down' : 'z'}">${r.d30 == null ? '–' : (r.d30 > 0 ? '+' : '') + fmt(r.d30)}</td></tr>`).join('');
 }
@@ -1155,7 +1158,7 @@ function renderPlayer() {
   $('#pl-name').innerHTML = flagH(I.iso) + esc(I.name);
   $('#pl-note').textContent = fmt(I.note);
   const d30 = I.d30 == null ? '' : `<br><span class="meta">${t('pl_d30', `<b class="${I.d30 > 0 ? 'up' : I.d30 < 0 ? 'down' : ''}">${(I.d30 > 0 ? '+' : '') + fmt(I.d30)}</b>`)}</span>`;
-  $('#pl-rank').innerHTML = `<a class="ql" href="#rating/note/${I.slug}">Seeded <b>${nr}${I.rank}</b></a>` + (I.inactive ? `<span class="tag">${t('inactive')}</span>` : '') + d30;
+  $('#pl-rank').innerHTML = `<a class="ql" href="#rating/note/${I.slug}">Seeded <b>${nr}${I.rank}</b></a>${MV(I)}` + (I.inactive ? `<span class="tag">${t('inactive')}</span>` : '') + d30;
   $('#pl-atp').textContent = atpTxt(I, nr);
   $('#pl-gap').innerHTML = (I.atp_off ? `<span class="meta" style="margin:0">${t('rk_off_pl', dRk(D.rank_off))}</span><br>` : '') + (I.atp_old ? `<span class="meta" style="margin:0">${t('rk_old_pl', dRk(I.atp_d))}</span>` : I.gap == null ? '' : I.gap >= 3 ? `<span class="up">${t('under', I.gap)}</span>` : I.gap <= -3 ? `<span class="down">${t('over', -I.gap)}</span>` : t('inline'));
   $('#pl-surf').innerHTML = SFS.map(s => { const rk = R.filter(r => r[s] > I[s]).length + 1;
@@ -1219,6 +1222,11 @@ function drawPal() {
   const mb = $('#pl-pal-mb'); if (mb) mb.onclick = () => { palAll = !palAll; drawPal(); };
 }
 // point 18 : Coupe Davis / BJK Cup — classement des nations, simulateur de rencontre, rencontres récentes
+function MV(r) {                                  // point 12 : places gagnées / perdues en 7 jours (fonction : utilisable partout)
+  if (r.mv === undefined) return '';
+  if (r.mv === null) return `<span class="mv nw" title="${t('mv_new_t')}">${t('mv_new')}</span>`;
+  return `<span class="mv ${r.mv > 0 ? 'up' : r.mv < 0 ? 'down' : 'z'}" title="${t('mv_t', r.mv)}">${r.mv > 0 ? '▲' + r.mv : r.mv < 0 ? '▼' + (-r.mv) : '='}</span>`;
+}
 const PS = D.pslope || 1;                        // point 16f : calibration des % (WTA 0,81, 0,943 avec 8b ; ATP 1)
 const US = (a, b) => 1 / Math.sqrt(1 + ((a && a.u) || 0) + ((b && b.u) || 0));   // point 8b : incertitude des deux notes
 const UE = D.ueff || 1;                         // point 8b : facteur typique (courbes générales, nations)

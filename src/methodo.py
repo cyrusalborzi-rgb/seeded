@@ -469,6 +469,9 @@ EXTRA_UNC = {
         ("<tr><td>v0.58</td><td>", "<tr><td>v0.59</td><td>WTA : les pourcentages tiennent maintenant compte de la fiabilité de chaque note (peu de matchs récents ou longue pause → pourcentages plus prudents, notes bien établies un peu plus nettes) ; modèle plus précis</td></tr>\n<tr><td>v0.58</td><td>")],
 }
 
+V060 = {"en": "<tr><td>v0.60</td><td>Arrows in the ranking: ▲ green = places gained, ▼ red = places lost in the Seeded ranking over the last 7 days (also on the home page and player pages)</td></tr>",
+        "fr": "<tr><td>v0.60</td><td>Flèches dans le classement : ▲ vert = places gagnées, ▼ rouge = places perdues dans le classement Seeded sur les 7 derniers jours (aussi sur l'accueil et les pages joueurs)</td></tr>"}
+
 # 3) passage au féminin, comme le site (règles de build_site.py), plus les pronoms de la Méthodologie
 _FEM_EN = [(r"Slams &amp; Masters( 1000)?", "Slams &amp; WTA 1000"), (r"Masters 1000", "WTA 1000"), (r"\bATP\b", "WTA"),
            (r"\bhim\b", "her"), (r"\bhis\b", "her"), (r"\bhe\b", "she"), (r"\bHe\b", "She"), (r"\bhimself\b", "herself")]
@@ -543,5 +546,6 @@ def render(lang, f, tour="atp"):
             for a, b in EXTRA_UNC[lang]:
                 assert a in text, ("phrase v0.59 introuvable", lang, a[:60])
                 text = text.replace(a, b, 1)
+            text = text.replace("<tr><td>v0.59</td><td>", V060[lang] + "\n<tr><td>v0.59</td><td>", 1)   # point 12
     text = text.format(**vals)
     return _fem(text, lang) if wta else text.replace("A_T_P", "ATP")

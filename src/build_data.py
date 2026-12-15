@@ -94,6 +94,7 @@ entrants = {tid: set(g.winner_id) | set(g.loser_id) for tid, g in cur.groupby("t
 season_snap = {}
 pmatches = {}          # joueur -> ses matchs des 12 derniers mois (pour les pages joueurs)
 snap30 = None
+snap7 = None
 # relevés hebdomadaires de la note (26 semaines) pour les mini-courbes de tendance
 week_marks = [today - 7 * k for k in range(26, 0, -1)]
 weekly, wi = [], 0
@@ -109,6 +110,8 @@ for r in m.itertuples(index=False):
     if r.tourney_id in entrants and r.tourney_id not in season_snap and r.source != "quali":
         # même niveau que pour nos prédictions : note + bonus de rythme (matchs des 14 derniers jours)
         season_snap[r.tourney_id] = {pid: sr.level_match(pid, r.day, psurf(r)) for pid in entrants[r.tourney_id]}
+    if snap7 is None and r.day >= today - 7:           # point 12 : notes d'il y a 7 jours (places gagnées / perdues)
+        snap7 = {pid: sr.note(pid, r.day) for pid in sr.hist if sr.n_recent(pid, r.day) >= RELIABLE_MIN}
     if snap30 is None and r.day >= today - 30:
         snap30 = {pid: sr.note(pid, r.day) for pid in sr.hist if sr.n_recent(pid, r.day) >= RELIABLE_MIN}
     if r.day >= today - 365:
@@ -182,6 +185,11 @@ for pid in sr.hist:
                  "spark": [round(w[pid], 1) if pid in w else None for w in weekly] + [round(sr.note(pid, today), 1)]})
 df = pd.DataFrame(rows).sort_values("note", ascending=False).reset_index(drop=True)
 df["rank"] = df.index + 1
+# point 12 : places gagnées (+) / perdues (−) en 7 jours dans le classement Seeded (None = pas classé il y a 7 jours)
+if snap7 is None:                                      # aucun match depuis 7 jours : rien n'a bougé
+    snap7 = {pid: sr.note(pid, today) for pid in df.id}
+_r7 = {pid: i + 1 for i, pid in enumerate(sorted(snap7, key=lambda q: -snap7[q]))}
+df["mv"] = pd.array([(_r7[pid] - rk) if pid in _r7 else None for pid, rk in zip(df.id, df["rank"])], dtype="Int64")
 # point 5 : classement OFFICIEL du jour (Matchstat, data/rankings_*.json, cache privé du robot) quand il existe ;
 # sinon (joueur hors top 500 ou nom pas retrouvé) on garde le rang du dernier match, avec « ≈ » s'il est ancien.
 import unicodedata
