@@ -1,0 +1,65 @@
+name: Répétition passage 2027 (point 9)
+# Lancement à la main seulement. Chaîne complète du robot (sans téléchargement ni appel extérieur : pas de clé,
+# pas de Supabase) sous une date simulée (faketime), sur une copie privée des données (cache en lecture seule).
+# Rien n'est commité ni publié : seuls les captures et un rapport (totaux seulement) vont sur la branche « apercu ».
+on:
+  workflow_dispatch:
+    inputs:
+      dates:
+        description: "Dates simulées, dans l'ordre"
+        default: "2026-12-28 2027-01-01 2027-01-05 2027-01-12"
+permissions:
+  contents: write
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq faketime >/dev/null
+          pip install -r requirements.txt playwright && python -m playwright install --with-deps chromium
+      - name: Reprendre le cache privé (lecture seule)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data
+            outputs
+          key: tml-nightly-none
+          restore-keys: tml-
+      - name: Répétition, date par date
+        run: |
+          mkdir -p shots
+          (cd site 2>/dev/null || mkdir -p site; true)
+          for D in ${{ inputs.dates }}; do
+            echo "################ $D ################"
+            python tools/rehearsal_2027.py fake "$D"
+            if faketime -f "@$D 05:00:00" python src/run_all.py > run_$D.log 2>&1; then
+              echo "chaîne complète : OK"
+            else
+              echo "!! chaîne en ÉCHEC le $D" | tee -a shots/rapport.txt
+              grep -E "Traceback|Error|=== " run_$D.log | tail -15 | tee -a shots/rapport.txt
+              continue
+            fi
+            grep -E "=== |Circuit principal|Terminé|⚠|Erreur|introuvable|vide" run_$D.log | grep -v "Davis Cup" | head -40
+            pkill -f "http.server 8765" || true
+            (cd site && python -m http.server 8765 >/dev/null 2>&1 &)
+            sleep 2
+            python tools/rehearsal_2027.py check "$D"
+          done
+      - name: Pousser captures + rapport seulement (branche apercu)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd shots
+          ls | head -80
+          git init -q -b apercu
+          git config user.name "seeded-bot"; git config user.email "seeded-bot@users.noreply.github.com"
+          git add *.png rapport.txt 2>/dev/null || true
+          git commit -q -m "Répétition 2027 (captures + rapport)" || exit 0
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" apercu:apercu
