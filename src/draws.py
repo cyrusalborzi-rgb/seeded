@@ -207,6 +207,8 @@ def main():
             last = max([r[6] for r in ev.get("rows") or [] if r[6]] or [ev["d"]])
             if ev.get("final") and (today - date.fromisoformat(last)).days > VISIBLE_AFTER:
                 continue
+            if not ev.get("final") and (today - date.fromisoformat(ev["d"])).days > 21:
+                continue      # 15/12 (répétition 2027) : tableau jamais marqué fini (finale absente des relevés) → plus « en cours » au bout de 3 semaines
             try:
                 x = one(tour, eid, ev, today)
             except Exception as e:                           # jamais bloquant
