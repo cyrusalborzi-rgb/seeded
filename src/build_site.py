@@ -68,6 +68,7 @@ a{color:#1d4f91;text-decoration:none} a:hover{text-decoration:underline}
 .wnote{background:#fbeef3;border-left:4px solid #8a1c4a;padding:8px 12px;margin:0 0 12px;max-width:900px}
 .plus{background:#9fd36b;color:#1d3557;font-weight:bold;padding:4px 9px;font-size:12px}
 .sub{background:#eef2f7;border-bottom:1px solid #d5dde8}
+.mvw{display:flex;gap:14px;flex-wrap:wrap} .mvw table{flex:1 1 240px;min-width:0}
 .subin{max-width:1180px;margin:0 auto;padding:5px 10px;font-size:12px;color:#445}
 .subin b{color:#1d3557}
 .wrap{max-width:1180px;margin:0 auto;padding:10px}
@@ -212,7 +213,7 @@ td.sp{padding:1px 4px;text-align:center}
   .nav{order:3;width:100%;display:flex;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .nav::-webkit-scrollbar{display:none} .nav a{padding:9px 9px;flex:0 0 auto}
   .subin{font-size:11px;padding:4px 8px} .wrap{padding:8px}
-  .ad.lb{width:100%;height:60px;font-size:0} .ad.lb::after{content:'320×50';font-size:11px} .ad.mr{width:100%;max-width:300px;height:250px}
+  .ad.lb{width:100%;height:50px;margin:6px 0 10px;font-size:0} .ad.lb::after{content:'320×50';font-size:11px} .ad.mr{width:100%;max-width:300px;height:250px;margin:10px auto}
   .grid{grid-template-columns:1fr!important;gap:0} .cmp{grid-template-columns:1fr!important;gap:0}
   .hero{flex-wrap:wrap;gap:8px} .card{flex:1 1 calc(50% - 8px);min-width:150px;padding:8px}
   .big{font-size:32px} .card .v{font-size:19px} h1{font-size:17px}
@@ -241,7 +242,7 @@ __TCSS__
   <a class="logo" href="#home" data-i-title="nav_home">__LOGO__<span>SEED<i>ED</i></span></a>
   <span class="nav">
     <a href="#tournament" data-i="nav_draws"></a><a href="#matches" data-i="nav_matches"></a><a href="#calendar" data-i="nav_cal"></a><a href="#rating" data-i="nav_rating"></a>
-    <a href="#player" data-i="nav_players"></a><a href="#predictor" data-i="nav_predictor"></a><a href="#contest" data-i="nav_contest"></a><a href="#record" data-i="nav_record"></a><a href="#archives" data-i="nav_arch"></a><a href="#method" data-i="nav_method"></a>
+    <a href="#player" data-i="nav_players"></a><a href="#predictor" data-i="nav_predictor"></a><a href="#contest" data-i="nav_contest"></a><a href="#record" data-i="nav_record"></a>
   </span>
   <span class="sp"></span>
   <span class="circ"><a href="index.html" data-circ="atp">ATP</a><a href="wta.html" data-circ="wta">WTA</a></span>
@@ -267,7 +268,7 @@ __TCSS__
       <div style="margin-top:6px"><a href="#tournament" id="ao-more" data-i="ao_more"></a></div></div></div>
     <div class="box"><h2><a class="ql" href="#rating" data-i="top10_t"></a></h2><div class="boxin"><table id="r-mini"></table>
       <div style="margin-top:6px"><a href="#rating" data-i="rank_more"></a></div></div></div>
-    <div class="box"><h2><a class="ql" href="#rating" data-i="movers_t"></a></h2><div class="boxin"><table id="movers"></table></div></div>
+    <div class="box"><h2><a class="ql" href="#rating" data-i="movers_t"></a></h2><div class="boxin" id="movers"></div></div>
   </div><div>
     <div class="ad mr" style="margin-top:0" data-i="ad_mr"></div>
     <div class="box"><h2 data-i="home_next_t"></h2><div class="boxin"><table id="home-next"></table>
@@ -480,8 +481,8 @@ const $ = s => document.querySelector(s);
 const T = {
  en: {
   nav_home: 'Home', nav_draws: 'Draws', nav_matches: 'Matches', nav_rating: 'Seeded Rating', nav_players: 'Players', nav_predictor: 'Predictor', nav_record: 'Track record', nav_method: 'Methodology',
-  sub: () => (D.live.length ? `<b>Live:</b> ${D.live.map(dLive).join(', ')} · ` : '') + (D.next ? `<b>Next:</b> ${D.next.en.replace(/^([^—]+?)(\s*—|$)/, '<a class="ql" href="#calendar">$1</a>$2')} · ` : '') + 'Data through',
-  upd_at: w => `site updated ${w}`,
+  sub: () => (D.live.length ? `<b>Live:</b> ${D.live.map(dLive).join(', ')} · ` : '') + (D.next ? `<b>Next:</b> ${D.next.en.replace(/^([^—]+?)(\s*—.*|$)/, '<a class="ql" href="#calendar">$1</a>')} · ` : '') + 'Data through',
+  upd_at: w => `updated ${w}`,
   lag: (h, w) => `⚠ No new result from our data source for ${h} h (last one received ${w}): the latest matches may be missing. <a href="#method/9">Why?</a>`,
   ad_lb: 'ADVERTISEMENT · 728×90', ad_mr: 'ADVERTISEMENT · 300×250',
   c1k: 'Seeded #1', c2k: () => `Model accuracy (ATP, ${F.first_test_year}–${String(F.last_year).slice(2)})`, c2s: () => `vs ${pct(F.main.atp)} for the ATP ranking`, c3k: () => `Last ${F.top3.n} Grand Slams`,
@@ -533,7 +534,7 @@ const T = {
   orec_note: 'Both probabilities are recorded at the same moment, before the match. Retirements and walkovers excluded. The model never uses odds.',
   pl_search: () => `Find a player (top ${R.length})…`,
   nav_cal: 'Calendar', cal_h: y => `ATP calendar ${y}`, cal_res_h: y => `ATP ${y} — results`, cal_next: y => `${y} season`, cal_past: y => `${y} results`,
-  cal_meta: 'Date = start of the tournament week (official ATP calendar, January 2026). Favourite: the best Seeded player in the draw, named as soon as the draw is complete (at the latest when the tournament starts) and then frozen until the end; replaced only if he withdraws before the tournament starts (the live title chances are on the Draws page).',
+  cal_meta: 'Date = tournament week (official ATP calendar, January 2026). Favourite = best Seeded player in the draw, named once the draw is complete, then frozen. Live title chances are on the Draws page.',
   cal_fav: 'Favourite:',
   cal_res_meta: 'Every tournament of the season: champion, final, and where the champion stood among our pre-tournament favourites (rating + 14-day rhythm, exactly as in our predictions).',
   cc_all: 'All', cc_big: 'Slams &amp; Masters', h_cat: 'Category', h_surf2: 'Surface', h_favs: 'Seeded favourite (surface)', h_final: 'Final',
@@ -668,8 +669,8 @@ const T = {
  },
  fr: {
   nav_home: 'Accueil', nav_draws: 'Tableaux', nav_matches: 'Matchs', nav_rating: 'Seeded Rating', nav_players: 'Joueurs', nav_predictor: 'Comparateur', nav_record: 'Bilan', nav_method: 'Méthodologie',
-  sub: () => (D.live.length ? `<b>En cours :</b> ${D.live.map(dLive).join(', ')} · ` : '') + (D.next ? `<b>À venir :</b> ${D.next.fr.replace(/^([^—]+?)(\s*—|$)/, '<a class="ql" href="#calendar">$1</a>$2')} · ` : '') + 'Données au',
-  upd_at: w => `site mis à jour le ${w}`,
+  sub: () => (D.live.length ? `<b>En cours :</b> ${D.live.map(dLive).join(', ')} · ` : '') + (D.next ? `<b>À venir :</b> ${D.next.fr.replace(/^([^—]+?)(\s*—.*|$)/, '<a class="ql" href="#calendar">$1</a>')} · ` : '') + 'Données au',
+  upd_at: w => `mis à jour le ${w}`,
   lag: (h, w) => `⚠ Aucun nouveau résultat reçu de notre source depuis ${h} h (dernier reçu le ${w}) : les derniers matchs peuvent manquer. <a href="#method/9">Pourquoi ?</a>`,
   ad_lb: 'PUBLICITÉ · 728×90', ad_mr: 'PUBLICITÉ · 300×250',
   c1k: 'N°1 Seeded', c2k: () => `Précision du modèle (ATP, ${F.first_test_year}-${String(F.last_year).slice(2)})`, c2s: () => `contre ${pct(F.main.atp)} pour le classement ATP`, c3k: () => `${F.top3.n} derniers Grands Chelems`,
@@ -721,7 +722,7 @@ const T = {
   orec_note: 'Les deux probabilités sont enregistrées au même moment, avant le match. Abandons et forfaits exclus. Le modèle n\'utilise jamais les cotes.',
   pl_search: () => `Chercher un joueur (top ${R.length})…`,
   nav_cal: 'Calendrier', cal_h: y => `Calendrier ATP ${y}`, cal_res_h: y => `ATP ${y} — résultats`, cal_next: y => `Saison ${y}`, cal_past: y => `Résultats ${y}`,
-  cal_meta: 'Date = début de la semaine du tournoi (calendrier officiel ATP, janvier 2026). Favori : le meilleur joueur Seeded du tableau, désigné dès que le tableau est complet (au plus tard au début du tournoi) puis figé jusqu\'à la fin ; remplacé seulement s\'il déclare forfait avant le début du tournoi (les chances qui évoluent sont sur la page Tableaux).',
+  cal_meta: 'Date = semaine du tournoi (calendrier officiel ATP, janvier 2026). Favori = meilleur joueur Seeded du tableau, désigné dès que le tableau est complet puis figé. Les chances en direct sont sur la page Tableaux.',
   cal_fav: 'Favori :',
   cal_res_meta: 'Tous les tournois de la saison : vainqueur, finale, et la place du vainqueur parmi nos favoris d\'avant-tournoi (note + rythme sur 14 jours, exactement comme dans nos prédictions).',
   cc_all: 'Tous', cc_big: 'Grands Chelems et Masters', h_cat: 'Catégorie', h_surf2: 'Surface', h_favs: 'Favori Seeded (surface)', h_final: 'Finale',
@@ -943,7 +944,8 @@ function renderStatic() {
   document.querySelectorAll('[data-lang]').forEach(a => a.classList.toggle('on', a.dataset.lang === L));
   let bw = '';
   try { if (D.built) bw = new Date(D.built).toLocaleString(L === 'fr' ? 'fr-FR' : 'en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}); } catch (e) {}
-  $('#dd').textContent = dt(D.date) + (bw ? ' · ' + t('upd_at', bw) : '');
+  let dd_ = dt(D.date); try { dd_ = new Date(D.date).toLocaleDateString(L === 'fr' ? 'fr-FR' : 'en-GB', {day: 'numeric', month: 'short'}); } catch (e) {}   // point 11 : date courte
+  $('#dd').textContent = dd_ + (bw ? ' · ' + t('upd_at', bw) : '');
   // point 12 : tournoi en cours mais aucun nouveau résultat reçu de la source depuis plus de 24 h → on prévient
   try { const h = D.fresh && D.live.length ? (Date.now() - Date.parse(D.fresh)) / 36e5 : 0;
     if (h > 24) { const w = new Date(D.fresh).toLocaleString(L === 'fr' ? 'fr-FR' : 'en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
@@ -987,9 +989,9 @@ function renderHome() {
     R.slice(0, 10).map(r => `<tr><td class="n rkn">${r.rank}</td><td class="mvc">${MV(r)}</td><td><b>${plink(r.rank - 1)}</b>${r.inactive ? `<span class="tag">${t('inactive')}</span>` : ''}</td><td>${r.ioc}</td><td class="n b">${fmt(r.note)}</td><td class="sp">${spark(r.spark)}</td>${atpCell(r)}${gapCell(r.gap)}</tr>`).join('');
   const mv = R.filter(r => r.rank <= 100 && r.d30 != null);
   const ups = [...mv].sort((a, b) => b.d30 - a.d30).slice(0, 5), downs = [...mv].sort((a, b) => a.d30 - b.d30).slice(0, 5);
-  $('#movers').innerHTML = `<tr><th>${t('h_rising')}</th><th>${t('h_rating')}</th><th>${t('h_30s')}</th><th>${t('h_falling')}</th><th>${t('h_rating')}</th><th>${t('h_30s')}</th></tr>` +
-    ups.map((u, i) => `<tr><td><b>${plink(u.rank - 1)}</b></td><td class="n">${fmt(u.note)}</td><td class="n up">+${fmt(u.d30)}</td>
-    <td><b>${plink(downs[i].rank - 1)}</b></td><td class="n">${fmt(downs[i].note)}</td><td class="n down">${fmt(downs[i].d30)}</td></tr>`).join('');
+  const mvT = (lst, cls, h, sg) => `<table><tr><th>${t(h)}</th><th>${t('h_rating')}</th><th>${t('h_30s')}</th></tr>` +   // point 11 : 2 tableaux, l'un sous l'autre sur téléphone
+    lst.map(u => `<tr><td><b>${plink(u.rank - 1)}</b></td><td class="n">${fmt(u.note)}</td><td class="n ${cls}">${sg}${fmt(u.d30)}</td></tr>`).join('') + '</table>';
+  $('#movers').innerHTML = `<div class="mvw">${mvT(ups, 'up', 'h_rising', '+')}${mvT(downs, 'down', 'h_falling', '')}</div>`;
 }
 
 let surf = 'note', rview = 'gen';
@@ -2173,7 +2175,7 @@ function route() {
   if (id === 'predictor' && arg && SLUG[arg] != null) {           // « Comparer » depuis une page joueur
     const k = SLUG[arg]; $('#pa').value = k; if (+$('#pb').value === k) $('#pb').value = k === 0 ? 1 : 0; renderPredictor(); }
   document.querySelectorAll('.page').forEach(p => p.style.display = p.id === 'p-' + id ? 'block' : 'none');
-  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (['surface', 'event', 'nations', 'pdraw'].includes(id) ? 'calendar' : id)));
+  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (['surface', 'event', 'nations', 'pdraw'].includes(id) ? 'calendar' : id === 'archives' ? 'record' : id)));
   window.scrollTo(0, 0);
   if (id === 'rating' && arg2 && SLUG[arg2] != null) {          // #rating/clay/carlos-alcaraz : surligne le joueur dans le classement
     const a = document.querySelector(`#r-full a[href="#player/${arg2}"]`), tr = a && a.closest('tr');

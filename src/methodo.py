@@ -469,6 +469,8 @@ EXTRA_UNC = {
         ("<tr><td>v0.58</td><td>", "<tr><td>v0.59</td><td>WTA : les pourcentages tiennent maintenant compte de la fiabilité de chaque note (peu de matchs récents ou longue pause → pourcentages plus prudents, notes bien établies un peu plus nettes) ; modèle plus précis</td></tr>\n<tr><td>v0.58</td><td>")],
 }
 
+V061 = {"en": "<tr><td>v0.61</td><td>Lighter site: shorter menu (Archives from the Record page, Methodology in the footer), shorter top bar, clearer “Biggest movers” box on mobile, shorter calendar intro, smaller ad boxes on mobile</td></tr>",
+        "fr": "<tr><td>v0.61</td><td>Site allégé : menu plus court (Archives depuis la page Bilan, Méthodologie en bas de page), bande du haut raccourcie, encadré « Plus fortes évolutions » lisible sur mobile, intro du Calendrier raccourcie, encadrés pub plus discrets sur mobile</td></tr>"}
 V060 = {"en": "<tr><td>v0.60</td><td>Arrows in the ranking: ▲ green = places gained, ▼ red = places lost in the Seeded ranking over the last 7 days (also on the home page and player pages)</td></tr>",
         "fr": "<tr><td>v0.60</td><td>Flèches dans le classement : ▲ vert = places gagnées, ▼ rouge = places perdues dans le classement Seeded sur les 7 derniers jours (aussi sur l'accueil et les pages joueurs)</td></tr>"}
 
@@ -546,6 +548,6 @@ def render(lang, f, tour="atp"):
             for a, b in EXTRA_UNC[lang]:
                 assert a in text, ("phrase v0.59 introuvable", lang, a[:60])
                 text = text.replace(a, b, 1)
-            text = text.replace("<tr><td>v0.59</td><td>", V060[lang] + "\n<tr><td>v0.59</td><td>", 1)   # point 12
+            text = text.replace("<tr><td>v0.59</td><td>", V061[lang] + "\n" + V060[lang] + "\n<tr><td>v0.59</td><td>", 1)   # points 12 et 11
     text = text.format(**vals)
     return _fem(text, lang) if wta else text.replace("A_T_P", "ATP")
