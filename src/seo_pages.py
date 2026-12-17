@@ -178,6 +178,14 @@ def d_iso(iso, lang, short=True, day=True):
     return (f"{d} " if day else "") + f"{mo} {y}"
 
 
+def _n(v):
+    """Nombre à partir de 185, 185.0 ou « 185 cm » ; None sinon (les fiches Matchstat varient)."""
+    if isinstance(v, (int, float)):
+        return float(v) or None
+    m = re.search(r"\d+(?:[.,]\d+)?", str(v or ""))
+    return float(m.group(0).replace(",", ".")) if m else None
+
+
 def hm(m):
     if not m:
         return ""
@@ -281,7 +289,7 @@ def player_page(r, p, i, ctx, circ, lang, site_url):
     prev = f'◀ {nr}{i} {fl(R[i - 1].get("iso"))}{plink(i - 1)}' if i > 0 else ""
     nxt = f'{fl(R[i + 1].get("iso"))}{plink(i + 1)} {nr}{i + 2} ▶' if i < len(R) - 1 else ""
     az = fem_fr(T["az"]) if circ == "wta" and lang == "fr" else T["az"]
-    meta = [ioc, b.get("age") and T["age"].format(a=b["age"]), b.get("ht") and num(b["ht"] / 100, lang, 2) + " m",
+    meta = [ioc, b.get("age") and T["age"].format(a=b["age"]), _n(b.get("ht")) and num(_n(b["ht"]) / 100, lang, 2) + " m",
             b.get("hand") in ("R", "L") and T[b["hand"]].lower(),
             p.get("last_day") and f'{T["last"]} {"≈ " if p.get("last_e") else ""}{dt(p["last_day"], lang)}',
             r.get("rb") and T["rb"], r.get("n14") and T["rhythm"].format(n=r["n14"], s="s" if r["n14"] > 1 and lang == "fr" else ("es" if r["n14"] > 1 else ""))]
@@ -366,9 +374,15 @@ def player_page(r, p, i, ctx, circ, lang, site_url):
         fr_.append((T["born"], T["age"].format(a=b["age"])))
     fr_.append((T["ctry"], fl(iso) + E(ctx["cname"](iso, lang) if iso else ioc)))
     if f.get("residence"): fr_.append((T["res"], E(f["residence"])))
-    ht = f.get("height") or b.get("ht")
-    if ht or f.get("weight"):
-        fr_.append((T["body"], " · ".join(x for x in (ht and num(ht / 100, lang, 2) + " m", f.get("weight") and f'{f["weight"]} kg') if x)))
+    ht, wt = _n(f.get("height")) or _n(b.get("ht")), _n(f.get("weight"))
+    if ht and ht < 3:                      # taille parfois donnée en mètres
+        ht *= 100
+    if ht and not 140 <= ht <= 230:        # format inattendu : on n'affiche pas une taille fausse
+        ht = None
+    if wt and "lb" in str(f.get("weight")).lower():
+        wt = round(wt * 0.4536)
+    if ht or wt:
+        fr_.append((T["body"], " · ".join(x for x in (ht and num(ht / 100, lang, 2) + " m", wt and f'{wt:g} kg') if x)))
     if f.get("plays"):
         pv = f["plays"]
         if lang == "fr":
@@ -453,7 +467,7 @@ def build(site_data, circ, SITE, site_url, flags_css, site_html="", theme=None):
            "logo": lg.group(0) if lg else f'<a class="logo" href="#home">{LOGO}<span>SEED<i>ED</i></span></a>',
            "navy": "#8a1c4a" if circ == "wta" else "#1d3557", "cname": cname or (lambda iso, lang: iso.upper())}
     (SITE / "seo").mkdir(exist_ok=True)
-    groups, n = [], 0
+    groups, n, bad = [], 0, 0
     used = {r.get("iso") for r in R} | {m_.get("opp_iso") for p in P.values() for m_ in (p.get("recent") or [])} \
         | {x[k] for p in P.values() for x in (p.get("pal") or []) for k in (8, 9) if len(x) > k} | {(p.get("best") or {}).get("opp_iso") for p in P.values()}
     (SITE / "seo" / f"site-{circ}.css").write_text((m.group(1) if m else "") + EXTRA_CSS)
@@ -461,7 +475,12 @@ def build(site_data, circ, SITE, site_url, flags_css, site_html="", theme=None):
     for lang in ("en", "fr"):
         folder = paths(circ, lang)[0]
         for i, r in enumerate(R):
-            html_, alt = player_page(r, P.get(r["id"], {}), i, ctx, circ, lang, site_url)
+            try:
+                html_, alt = player_page(r, P.get(r["id"], {}), i, ctx, circ, lang, site_url)
+            except Exception as e:             # une fiche bizarre ne doit jamais bloquer la mise à jour du site
+                print(f"  page Google ignorée ({circ} {lang} n°{i + 1}) : {type(e).__name__}")
+                bad += 1
+                continue
             for a_, b_ in (theme or {}).items():
                 html_ = html_.replace(a_, b_)
             d = SITE / folder / slg[i]
@@ -479,7 +498,7 @@ def build(site_data, circ, SITE, site_url, flags_css, site_html="", theme=None):
     old = SITE / "seo" / "seo.css"
     if old.exists():
         old.unlink()
-    print(f"pages Google ({circ.upper()}) : {n} joueurs × 2 langues + 2 pages index")
+    print(f"pages Google ({circ.upper()}) : {n} joueurs × 2 langues + 2 pages index" + (f" ({bad} ignorée(s))" if bad else ""))
     return groups
 
 
