@@ -459,6 +459,7 @@ __TCSS__
 __LEGAL__
 
 <div class="foot" data-i="foot"></div>
+<div class="foot" style="padding-top:0"><a id="seo-idx"></a></div>
 <div class="sh-ov" id="sh-ov" onclick="if(event.target===this)shClose()"><div class="sh-box">
   <div class="fb-head"><span data-i="sh_t"></span><button onclick="shClose()" aria-label="close">×</button></div>
   <div class="sh-in"><img id="sh-img" alt=""><div class="sh-act"><button class="btn shb" id="sh-go"></button><button class="btn" id="sh-dl"></button><button class="btn" id="sh-cp"></button></div>
@@ -946,6 +947,9 @@ function renderStatic() {
   try { if (D.built) bw = new Date(D.built).toLocaleString(L === 'fr' ? 'fr-FR' : 'en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}); } catch (e) {}
   let dd_ = dt(D.date); try { dd_ = new Date(D.date).toLocaleDateString(L === 'fr' ? 'fr-FR' : 'en-GB', {day: 'numeric', month: 'short'}); } catch (e) {}   // point 11 : date courte
   $('#dd').textContent = dd_ + (bw ? ' · ' + t('upd_at', bw) : '');
+  try { const w_ = D.circuit === 'wta', a_ = $('#seo-idx');   // point 10 : lien vers l'index A-Z des pages joueurs (suivi par Google)
+    a_.href = L === 'fr' ? (w_ ? '/fr/wta/joueuses/' : '/fr/joueurs/') : (w_ ? '/wta/players/' : '/players/');
+    a_.textContent = L === 'fr' ? (w_ ? 'Toutes les joueuses de A à Z' : 'Tous les joueurs de A à Z') : 'All players from A to Z'; } catch (e) {}
   // point 12 : tournoi en cours mais aucun nouveau résultat reçu de la source depuis plus de 24 h → on prévient
   try { const h = D.fresh && D.live.length ? (Date.now() - Date.parse(D.fresh)) / 36e5 : 0;
     if (h > 24) { const w = new Date(D.fresh).toLocaleString(L === 'fr' ? 'fr-FR' : 'en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
@@ -2306,6 +2310,8 @@ def page(data_obj, facts, tour, circ="atp", files=True, lang=None):
 
 
 (SITE / "data").mkdir(exist_ok=True)
+import seo_pages
+SEO_GROUPS = []
 for circ, html_name, pdir, h2h_name, alone in (("atp", "index.html", "p", "h2h.json", "seeded-standalone.html"),
                                                 ("wta", "wta.html", "w", "h2h_wta.json", "seeded-standalone-wta.html")):
     site_data, facts, tour = load_circuit(circ)
@@ -2353,6 +2359,9 @@ for circ, html_name, pdir, h2h_name, alone in (("atp", "index.html", "p", "h2h.j
     (SITE / html_name).write_text(page(light, facts, tour, circ, lang="en"), encoding="utf-8")
     (SITE / "fr").mkdir(exist_ok=True)          # point 12 : version française à sa propre adresse (/fr/, /fr/wta.html)
     (SITE / "fr" / html_name).write_text(page(light, facts, tour, circ, lang="fr"), encoding="utf-8")
+    # point 10 : une vraie page par joueur pour Google (+ index A-Z), en anglais et en français
+    SEO_GROUPS += seo_pages.build(site_data, circ, SITE, SITE_URL, flags.css(), site_html=(SITE / "fr" / html_name).read_text(),
+                                  theme=WTA_THEME if circ == "wta" else None)
     # 2) version tout-en-un (fichier unique, pour l'ouvrir sans serveur)
     (OUT / alone).write_text(page(site_data, facts, tour, circ, files=False), encoding="utf-8")
 (SITE / ".nojekyll").write_text("")
@@ -2360,6 +2369,10 @@ for circ, html_name, pdir, h2h_name, alone in (("atp", "index.html", "p", "h2h.j
 _u = lambda l, f: f"https://{SITE_URL}/" + ("fr/" if l == "fr" else "") + f
 _sm = ['<?xml version="1.0" encoding="UTF-8"?>',
        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+for _g in SEO_GROUPS:                           # point 10 : pages joueurs et index (chacune avec sa version dans l'autre langue)
+    for _l, _href in _g:
+        _sm += [f"<url><loc>{_href}</loc>"] + [f'<xhtml:link rel="alternate" hreflang="{l2}" href="{h2}"/>' for l2, h2 in _g] + \
+               [f'<xhtml:link rel="alternate" hreflang="x-default" href="{_g[0][1]}"/></url>']
 for _f in ("", "wta.html"):
     for _l in ("en", "fr"):
         _sm += [f"<url><loc>{_u(_l, _f)}</loc><lastmod>{datetime.now(timezone.utc).date().isoformat()}</lastmod>",

@@ -469,6 +469,8 @@ EXTRA_UNC = {
         ("<tr><td>v0.58</td><td>", "<tr><td>v0.59</td><td>WTA : les pourcentages tiennent maintenant compte de la fiabilité de chaque note (peu de matchs récents ou longue pause → pourcentages plus prudents, notes bien établies un peu plus nettes) ; modèle plus précis</td></tr>\n<tr><td>v0.58</td><td>")],
 }
 
+V062 = {"en": "<tr><td>v0.62</td><td>A real page for every player, readable by Google (seeded-tennis.com/players/…, /fr/joueurs/…, WTA too): rating, ranks, surfaces, 12-month record, latest matches; A-Z list at the bottom of every page</td></tr>",
+        "fr": "<tr><td>v0.62</td><td>Une vraie page pour chaque joueur et chaque joueuse, lisible par Google (seeded-tennis.com/fr/joueurs/…, /players/…, WTA aussi) : note, rangs, surfaces, bilan 12 mois, derniers matchs ; liste de A à Z en bas de chaque page</td></tr>"}
 V061 = {"en": "<tr><td>v0.61</td><td>Lighter site: shorter menu (Archives from the Record page, Methodology in the footer), shorter top bar, clearer “Biggest movers” box on mobile, shorter calendar intro, smaller ad boxes on mobile</td></tr>",
         "fr": "<tr><td>v0.61</td><td>Site allégé : menu plus court (Archives depuis la page Bilan, Méthodologie en bas de page), bande du haut raccourcie, encadré « Plus fortes évolutions » lisible sur mobile, intro du Calendrier raccourcie, encadrés pub plus discrets sur mobile</td></tr>"}
 V060 = {"en": "<tr><td>v0.60</td><td>Arrows in the ranking: ▲ green = places gained, ▼ red = places lost in the Seeded ranking over the last 7 days (also on the home page and player pages)</td></tr>",
@@ -548,6 +550,6 @@ def render(lang, f, tour="atp"):
             for a, b in EXTRA_UNC[lang]:
                 assert a in text, ("phrase v0.59 introuvable", lang, a[:60])
                 text = text.replace(a, b, 1)
-            text = text.replace("<tr><td>v0.59</td><td>", V061[lang] + "\n" + V060[lang] + "\n<tr><td>v0.59</td><td>", 1)   # points 12 et 11
+            text = text.replace("<tr><td>v0.59</td><td>", V062[lang] + "\n" + V061[lang] + "\n" + V060[lang] + "\n<tr><td>v0.59</td><td>", 1)   # points 12 et 11
     text = text.format(**vals)
     return _fem(text, lang) if wta else text.replace("A_T_P", "ATP")
