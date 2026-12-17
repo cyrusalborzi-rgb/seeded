@@ -185,6 +185,14 @@ def match_players(draw, model, matches):
         if pid is None:
             close = get_close_matches(n, by_norm.keys(), n=1, cutoff=0.85)
             pid = by_norm[close[0]] if close else None
+        if pid is None and len(n.split()) >= 2:      # 17/12 : mots dans un autre ordre + une lettre près (« Fitriadi M Rifqi » = « M Rifki Fitriadi »)
+            srt = lambda x: " ".join(sorted(x.split()))
+            by_sorted = {}
+            for k, v in by_norm.items():
+                by_sorted.setdefault(srt(k), set()).add(v)
+            close = get_close_matches(srt(n), by_sorted.keys(), n=2, cutoff=0.9)
+            if close and len(by_sorted[close[0]]) == 1 and (len(close) == 1 or by_sorted[close[1]] == by_sorted[close[0]]):
+                pid = next(iter(by_sorted[close[0]]))
         if pid is None:      # point 17 : nom plus long ou plus court selon la source (« Daniel Merida Aguilar » / « Daniel Merida »)
             tk = set(n.split())
             cand = {k: by_norm[k] for k in by_norm if len(tk) >= 2 and len(k.split()) >= 2
