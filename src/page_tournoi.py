@@ -59,19 +59,19 @@ CSS = r"""
 .st-plus{background:#9fd36b;color:#1d3557;font-weight:bold;padding:1px 6px;font-size:11px}
 .st-how{font-size:12.5px;margin:6px 0 8px} .st-how b{color:#1d3557}
 .dv-note{font-size:12px;color:#666;margin:2px 0 8px}
-.dv-cols{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px} .dv-c{display:flex;flex-direction:column;flex:0 0 186px}
+.dv-cols{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px} .dv-c{display:flex;flex-direction:column;flex:0 0 186px;min-width:0}
 .dv-h{background:#e6e6e6;border:1px solid #ccc;text-align:center;font-weight:bold;padding:3px;margin-bottom:6px;font-size:12px}
 .dv-b{display:flex;flex-direction:column;justify-content:space-around;flex:1;gap:6px}
 .dv-m{border:1px solid #c9d2de;background:#fff;font-size:12px} .dv-m.done{border-color:#bbb}
 .dv-l{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 6px;border-bottom:1px solid #eee;white-space:nowrap}
-.dv-l:last-of-type{border-bottom:none} .dv-n{overflow:hidden;text-overflow:ellipsis}
+.dv-l:last-of-type{border-bottom:none} .dv-n{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .dv-l.win{font-weight:bold} .dv-l.win .dv-n{color:#1d3557} .dv-l.lose{color:#888} .dv-l.tbd{color:#999;font-style:italic} .dv-l.bye{color:#aaa}
 .dv-s{display:flex;gap:5px;font-variant-numeric:tabular-nums;flex-shrink:0}
 .dv-s i{font-style:normal;min-width:9px;text-align:center;color:#999} .dv-s i.sw{color:#222;font-weight:bold} .dv-l.lose .dv-s i.sw{color:#555}
 .dv-s sup{font-size:8px;margin-left:1px} .dv-s em{font-style:normal;font-size:10.5px;color:#b07a2a;margin-left:3px}
 .dv-p{font-size:11px;color:#555} .dv-l.fav .dv-p{color:#1a7f1a}
 .dv-f{font-size:10.5px;color:#8a8a8a;padding:2px 6px;border-top:1px solid #eee;background:#fafafa}
-.dv-ch .dv-l.win{background:#e3f1d6}
+.dv-ch .dv-l.win{background:#e3f1d6} .dv-l.tbd .dv-n{font-size:11px}
 .dv-rp{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px}
 .dv-r{font:inherit;font-size:12.5px;padding:5px 12px;border:1px solid #c9d2de;background:#fff;color:#1d3557;cursor:pointer;white-space:nowrap}
 .dv-r small{display:block;font-size:10px;color:#8a99ad} .dv-r.on{background:#1d3557;color:#fff;border-color:#1d3557} .dv-r.on small{color:#c9d6e8}
@@ -350,7 +350,7 @@ function SeededTournament(root, D, lang) {
     const p = side ? m.b : m.a, other = side ? m.a : m.b;
     if (p === -1) return `<div class="dv-l bye"><span class="dv-n">BYE</span></div>`;
     if (p === null) { const k = m.k, jj = 2 * m.j + side, pn = k ? [REAL[k - 1][2 * jj], REAL[k - 1][2 * jj + 1]].filter(x => x !== null && x >= 0).map(short).join(' / ') : '';
-      return `<div class="dv-l tbd"><span class="dv-n">${pn ? t().dWin(pn) : '?'}</span></div>`; }
+      return `<div class="dv-l tbd"><span class="dv-n">${pn || '?'}</span></div>`; }
     let right = '', cls = '';
     if (m.res) { const [w, sc] = m.res, S = setsOf(sc), won = w === p; cls = won ? 'win' : 'lose';
       right = S.sets.map(([a, b, tb]) => { const g = won ? a : b, lostSet = won ? a < b : b < a;
