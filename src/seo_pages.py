@@ -243,6 +243,10 @@ def chart(h, lang, navy, mob=False):
     return f'<svg class="{"chm" if mob else "chd"}" width="100%" viewBox="0 0 {W} {H}" role="img">{s}</svg>'
 
 
+# 18/12 (point 3b) : Cloudflare Web Analytics, sans cookie (jeton public, pas un secret)
+CF_BEACON = '<!-- Cloudflare Web Analytics --><script type=\'module\' src=\'https://static.cloudflareinsights.com/beacon.min.js\' data-cf-beacon=\'{"token": "e45738d65f784f5c8637605c216a8dc2"}\'></script><!-- End Cloudflare Web Analytics -->'
+
+
 def shell(lang, circ, title, desc, canon, alt, body, site_url, ctx, other_lang_url, jsonld=None):
     """Même habillage que le site : bandeau, menu, bandeau gris, styles du site (fichier /seo/site-<circ>.css)."""
     T = LB[lang]
@@ -268,7 +272,7 @@ def shell(lang, circ, title, desc, canon, alt, body, site_url, ctx, other_lang_u
 <div class="wrap"><div class="ad lb">{T["ad_lb"]}</div>
 {body}
 <div class="foot">{TX[lang]["credit"]}<br><a href="{home}">seeded-tennis.com</a> · <a href="{home}#method">{"Méthodologie" if lang == "fr" else "Methodology"}</a> · <a href="/{paths(circ, lang)[0]}/">{fem_fr(T["az"]) if circ == "wta" and lang == "fr" else T["az"]}</a></div>
-</div></body></html>
+</div>{CF_BEACON}</body></html>
 """
 
 
