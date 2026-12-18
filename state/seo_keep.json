@@ -322,7 +322,7 @@
 "D0LJ": {
 "in": "2026-12-14",
 "n": "Diego Dedura",
-"out": null
+"out": "2026-12-14"
 },
 "D643": {
 "in": "2026-12-14",
@@ -497,6 +497,11 @@
 "GB88": {
 "in": "2026-12-14",
 "n": "David Goffin",
+"out": null
+},
+"GB93": {
+"in": "2026-12-14",
+"n": "Norbert Gombos",
 "out": null
 },
 "GC88": {
