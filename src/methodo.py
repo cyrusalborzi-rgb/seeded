@@ -469,6 +469,8 @@ EXTRA_UNC = {
         ("<tr><td>v0.58</td><td>", "<tr><td>v0.59</td><td>WTA : les pourcentages tiennent maintenant compte de la fiabilité de chaque note (peu de matchs récents ou longue pause → pourcentages plus prudents, notes bien établies un peu plus nettes) ; modèle plus précis</td></tr>\n<tr><td>v0.58</td><td>")],
 }
 
+V065 = {"en": "<tr><td>v0.65</td><td>A player who drops out of the Seeded top 300 keeps his page (same address, still updated every night, marked “outside the top 300”), listed at the bottom of the A-Z page</td></tr>",
+        "fr": "<tr><td>v0.65</td><td>Un joueur qui sort du top 300 Seeded garde sa page (même adresse, toujours mise à jour chaque nuit, mention « hors top 300 »), listée en bas de la page de A à Z</td></tr>"}
 V064 = {"en": "<tr><td>v0.64</td><td>New <b>Past tournaments</b> page (link at the end of the Draws row and on the Record page): every finished tournament with winner, finalist, final score and full draw, by week, with season, category, surface and search filters; scores in the Draw tab now line up set by set</td></tr>",
         "fr": "<tr><td>v0.64</td><td>Nouvelle page <b>Tournois passés</b> (lien au bout de la ligne des Tableaux et sur la page Bilan) : tous les tournois terminés avec vainqueur, finaliste, score de la finale et tableau complet, par semaine, avec filtres saison, catégorie, surface et recherche ; les scores de l'onglet Tableau sont alignés set par set</td></tr>"}
 V063 = {"en": "<tr><td>v0.63</td><td>Clearer Draws page: tournaments as a single row of chips (finished ones folded, kept 2 weeks), a new <b>Draw</b> tab with every score (sets, tie-breaks, retirements, match length) and our chances for the matches to come, then <b>What if?</b> on its own tab</td></tr>",
@@ -554,6 +556,6 @@ def render(lang, f, tour="atp"):
             for a, b in EXTRA_UNC[lang]:
                 assert a in text, ("phrase v0.59 introuvable", lang, a[:60])
                 text = text.replace(a, b, 1)
-            text = text.replace("<tr><td>v0.59</td><td>", V064[lang] + "\n" + V063[lang] + "\n" + V062[lang] + "\n" + V061[lang] + "\n" + V060[lang] + "\n<tr><td>v0.59</td><td>", 1)   # points 12 et 11
+            text = text.replace("<tr><td>v0.59</td><td>", V065[lang] + "\n" + V064[lang] + "\n" + V063[lang] + "\n" + V062[lang] + "\n" + V061[lang] + "\n" + V060[lang] + "\n<tr><td>v0.59</td><td>", 1)   # points 12 et 11
     text = text.format(**vals)
     return _fem(text, lang) if wta else text.replace("A_T_P", "ATP")

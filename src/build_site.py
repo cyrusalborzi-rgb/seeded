@@ -2486,13 +2486,14 @@ for circ, html_name, pdir, h2h_name, alone in (("atp", "index.html", "p", "h2h.j
     print(f"  tournois passés : {sum(map(len, PDY.values()))} sur {len(PDY)} saisons")
     want = {x[11] for p in site_data["players"][:10] for x in p.get("pal", []) if len(x) > 11}
     site_data["pdd"] = {i: json.loads((pdsrc / f"{i}.json").read_text()) for i in want if (pdsrc / f"{i}.json").exists()}
+    former = site_data.pop("former", None) or []           # point 13 : seulement pour les pages Google, jamais dans la page du site
     light = {k: v for k, v in site_data.items() if k not in ("h2h", "players", "evh", "drawd", "pdd")}
     (SITE / html_name).write_text(page(light, facts, tour, circ, lang="en"), encoding="utf-8")
     (SITE / "fr").mkdir(exist_ok=True)          # point 12 : version française à sa propre adresse (/fr/, /fr/wta.html)
     (SITE / "fr" / html_name).write_text(page(light, facts, tour, circ, lang="fr"), encoding="utf-8")
     # point 10 : une vraie page par joueur pour Google (+ index A-Z), en anglais et en français
     SEO_GROUPS += seo_pages.build(site_data, circ, SITE, SITE_URL, flags.css(), site_html=(SITE / "fr" / html_name).read_text(),
-                                  theme=WTA_THEME if circ == "wta" else None)
+                                  theme=WTA_THEME if circ == "wta" else None, former=former)
     # 2) version tout-en-un (fichier unique, pour l'ouvrir sans serveur)
     (OUT / alone).write_text(page(site_data, facts, tour, circ, files=False), encoding="utf-8")
 (SITE / ".nojekyll").write_text("")
