@@ -189,7 +189,20 @@ a.pl{color:#1d3557}
 .dp:hover{text-decoration:none;background:#eef2f7;border-color:#9fb3cc} .dp.on{background:#1d3557;border-color:#1d3557;color:#fff;font-weight:bold}
 .dp.live::before{content:'';width:6px;height:6px;border-radius:50%;background:#2e9e44;flex:0 0 auto} .dp.on.live::before{background:#7ee08f}
 .dp.done{color:#555}
-.dpf{flex:0 0 auto;font:inherit;font-size:12px;border:1px dashed #b5c2d3;background:#f6f8fb;color:#1d3557;padding:5px 11px;border-radius:999px;cursor:pointer;margin-left:6px;white-space:nowrap} .dpf.on{border-style:solid} .dpa{flex:0 0 auto;font-size:12px;margin-left:4px;white-space:nowrap}
+.dpf{flex:0 0 auto;font:inherit;font-size:12px;border:1px dashed #b5c2d3;background:#f6f8fb;color:#1d3557;padding:5px 11px;border-radius:999px;cursor:pointer;margin-left:6px;white-space:nowrap} .dpf.on{border-style:solid} a.dpf:hover{text-decoration:none;background:#eef2f7}
+/* 18/12 (point 12b) : page Tournois passés */
+#p-past{max-width:1180px;margin:0 auto} .ps-f{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 6px}
+.ps-f select,.ps-f input{font:inherit;font-size:13px;padding:5px 8px;border:1px solid #c9d2de;background:#fff;color:#1d3557}
+.ps-f input{flex:1;min-width:180px;max-width:340px} .ps-f select{font-weight:bold}
+#p-past .dpr button.dp{font:inherit;font-size:12.5px;cursor:pointer}
+.ps-wk{font-size:11px;font-weight:bold;color:#6f86a3;text-transform:uppercase;letter-spacing:.5px;margin:14px 0 4px}
+.ps-t{width:100%;border-collapse:collapse;font-size:12.5px} .ps-t th{text-align:left;font-size:11px;color:#666;font-weight:normal;padding:2px 6px;border-bottom:1px solid #ddd}
+.ps-t td{padding:6px;border-bottom:1px solid #eee;vertical-align:middle} .ps-t tr:hover td{background:#f6f8fb}
+.ps-t .ps-nm a{font-weight:bold;color:#1d3557} .ps-t .ct{font-size:10px;padding:0 4px;margin-left:5px;vertical-align:1px} .ps-t .sf{font-size:10px}
+.ps-t .ps-sc{color:#555;white-space:nowrap} .ps-new{font-size:10px;color:#2e7d32;border:1px solid #9ccf9f;padding:0 4px;margin-left:4px}
+@media (max-width:760px){.ps-t thead{display:none} .ps-t,.ps-t tbody,.ps-t tr,.ps-t td{display:block;width:100%}
+ .ps-t tr{border:1px solid #d5dde8;margin:0 0 8px;padding:6px 8px;background:#fff} .ps-t td{border:none;padding:2px 0}
+ .ps-t td[data-k]::before{content:attr(data-k) ' : ';color:#888;font-size:11.5px} .ps-t td.ps-nm{font-size:14px;padding-bottom:4px}}
 .fb-idea{display:block;background:#fff8e1;border-bottom:1px solid #eadfb8;padding:7px 12px;font-size:13px;color:#1d3557}
 /* point 9 : tableau complet d'un tournoi passé */
 .pd-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 2px} .pd-h h1{margin:0;font-size:20px;color:#1d3557}
@@ -368,6 +381,8 @@ __TCSS__
 </div>
 
 <!-- ================= TOURNOI : historique (#event/<clé>, point 10 bis) ================= -->
+<!-- ================= TOURNOIS PASSÉS (point 12b : #past) ================= -->
+<div class="page" id="p-past"><h1 data-i="ps_h"></h1><div class="meta" data-i="ps_meta"></div><div id="past-app"></div></div>
 <!-- ================= TABLEAU D'UN TOURNOI PASSÉ (point 9 : #draw/<id>) ================= -->
 <div class="page" id="p-pdraw"><div class="meta" style="margin:0 0 4px"><a class="ql" href="javascript:history.back()" data-i="pd_back"></a></div><div id="pd-app"></div></div>
 
@@ -424,7 +439,7 @@ __TCSS__
 
 <!-- ================= TRACK RECORD ================= -->
 <div class="page" id="p-record">
-  <h1 data-i="nav_record"></h1><div class="meta"><span data-i="rec_meta"></span> <a class="ql" href="#archives" data-i="rec_arch"></a></div>
+  <h1 data-i="nav_record"></h1><div class="meta"><span data-i="rec_meta"></span> <a class="ql" href="#archives" data-i="rec_arch"></a> · <a class="ql" href="#past" data-i="ps_link"></a></div>
   <div class="grid"><div>
     <div class="box"><h2 data-i="rec_t1"></h2><div class="boxin"><table id="bilan"></table></div></div>
   </div><div>
@@ -662,6 +677,10 @@ const T = {
   sh_title_odds: 'Title chances', sh_h2h: 'Head-to-head', sh_by: 'Seeded Rating by surface', sh_est: 'Seeded estimate · not betting advice',
   sh_scen: 'What-if scenario',
   nav_arch: 'Archives', rec_arch: 'See every prediction archived before the matches →',
+  ps_h: 'Past tournaments', ps_link: 'Past tournaments →', ps_meta: 'Every finished tournament with its full draw. Click a tournament to open its draw.',
+  ps_q: 'Tournament, winner or finalist…', ps_all: 'All', ps_alls: 'All surfaces', ps_week: (d, n) => `Week of ${d} · ${n} tournament${n > 1 ? 's' : ''}`,
+  ps_win: 'Winner', ps_run: 'Finalist', ps_fin: 'Final', ps_fav: 'Our favourite', ps_none: 'No tournament matches these filters.', ps_load: 'Loading…', ps_err: 'Could not load this season.',
+  ps_more: n => `Show ${n} more`, ps_n: n => `${n} tournament${n > 1 ? 's' : ''}`, ps_fav_note: 'Our favourite: named once the draw is complete and never changed (✓ he won the title, ✗ he lost). Only since December 2026.', ps_new: 'new',
   arc_meta: 'Every Seeded prediction is saved <b>before</b> the match or the tournament, with its date, and never changed afterwards. Only the result is added once it is known.',
   arc_proof: u => ` Proof: the archive files are public, and their <a href="${u}" target="_blank" rel="noopener">history on GitHub</a> shows when each entry was saved.`,
   arc_rec_h: 'Live record', arc_cf_h: 'Seeded favourites announced in the Calendar', arc_cf_none: 'The first favourites will be named as soon as the draws of the first 2027 tournaments are complete, then frozen until the end of each tournament.', arc_t_h: 'Tournaments — title odds before each round', arc_m_h: 'Matches — our pre-match probability',
@@ -856,6 +875,10 @@ const T = {
   sh_title_odds: 'Chances de titre', sh_h2h: 'Face-à-face', sh_by: 'Seeded Rating par surface', sh_est: 'Estimation Seeded · pas un conseil de pari',
   sh_scen: 'Scénario « Et si ? »',
   nav_arch: 'Archives', rec_arch: 'Voir toutes les prédictions archivées avant les matchs →',
+  ps_h: 'Tournois passés', ps_link: 'Tournois passés →', ps_meta: 'Tous les tournois terminés, avec leur tableau complet. Clique sur un tournoi pour ouvrir son tableau.',
+  ps_q: 'Tournoi, vainqueur ou finaliste…', ps_all: 'Tous', ps_alls: 'Toutes surfaces', ps_week: (d, n) => `Semaine du ${d} · ${n} tournoi${n > 1 ? 's' : ''}`,
+  ps_win: 'Vainqueur', ps_run: 'Finaliste', ps_fin: 'Finale', ps_fav: 'Notre favori', ps_none: 'Aucun tournoi pour ces filtres.', ps_load: 'Chargement…', ps_err: 'Impossible de charger cette saison.',
+  ps_more: n => `Voir ${n} de plus`, ps_n: n => `${n} tournoi${n > 1 ? 's' : ''}`, ps_fav_note: 'Notre favori : désigné quand le tableau est complet, jamais changé ensuite (✓ il a gagné le titre, ✗ il a perdu). Seulement depuis décembre 2026.', ps_new: 'nouveau',
   arc_meta: 'Chaque prédiction Seeded est enregistrée <b>avant</b> le match ou le tournoi, avec sa date, et n\'est jamais modifiée ensuite. Seul le résultat vient s\'ajouter une fois connu.',
   arc_proof: u => ` La preuve : les fichiers d'archives sont publics, et leur <a href="${u}" target="_blank" rel="noopener">historique sur GitHub</a> montre la date de chaque enregistrement.`,
   arc_rec_h: 'Bilan en direct', arc_cf_h: 'Favoris Seeded annoncés dans le Calendrier', arc_cf_none: 'Les premiers favoris seront désignés dès que les tableaux des premiers tournois 2027 seront complets, puis figés jusqu\'à la fin de chaque tournoi.', arc_t_h: 'Tournois — chances de titre avant chaque tour', arc_m_h: 'Matchs — notre proba avant le match',
@@ -1701,24 +1724,89 @@ function dPickBar(x) {                    // bandeau « Notre favori » au-dessu
 }
 // 18/12 (point 12, maquette) : les tournois en pastilles sur une ligne (drapeau + nom court) ; « Terminés » replié ;
 // catégorie, surface et « Notre favori » seulement dans l'encadré gris du tournoi choisi
-let DFOLD = false;
 const dShort = x => { const n = x.cat === 'C' && (String(x.name).match(/ (\d+) Challenger/) || [])[1];
   return flagH(x.iso) + esc(t('tour', x.city).replace(/ De /g, ' de ')) + (n ? ' ' + n : ''); };
 function renderDrawSel() {
   const el = $('#dsel'); if (!el) return;
   if (!DRAWS.length) { el.innerHTML = `<div class="wnote" style="max-width:none">${t('dr_demo')}</div>`; return; }
   const G = {live: [], next: [], done: []}; DRAWS.forEach(x => G[dState(x)].push(x));
-  // 18/12 (Cyrus : « au bout d'un an y'aura un énorme nombre de terminés ») : seulement les tournois finis depuis 2 semaines,
-  // du plus récent au plus ancien (la page « Tournois passés », point 12b, prendra le reste)
-  const lim = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
-  G.done = G.done.filter(x => (x.last || x.start) >= lim || x.slug === DSL).sort((a, b) => (b.last || '').localeCompare(a.last || ''));
-  if (DSL && G.done.some(x => x.slug === DSL)) DFOLD = true;
+  // 18/12 (Cyrus) : plus de « Terminés » dans la ligne : un seul lien « Tournois passés → » (page #past) ;
+  // un tournoi terminé ouvert depuis cette page apparaît seul, sélectionné, sous « Terminé »
+  G.done = G.done.filter(x => x.slug === DSL);
   const chip = x => `<a class="dp ${dState(x)}${x.slug === DSL ? ' on' : ''}" href="#tournament/${x.slug}">${dShort(x)}</a>`;
   const grp = k => G[k].length ? `<span class="dpk-l">${t('dr_' + k)}</span>` + G[k].map(chip).join('') : '';
-  el.innerHTML = `<div class="dpr">${grp('live')}${grp('next')}` +
-    (G.done.length ? `<button class="dpf${DFOLD ? ' on' : ''}" data-dfold="1">${t('dr_done')} (${G.done.length}) ${DFOLD ? '◂' : '▸'}</button>` + (DFOLD ? G.done.map(chip).join('') : '') : '') + '</div>';
-  const b = el.querySelector('[data-dfold]'); if (b) b.onclick = () => { DFOLD = !DFOLD; renderDrawSel(); };
+  el.innerHTML = `<div class="dpr">${grp('live')}${grp('next')}${grp('done')}<a class="dpf" href="#past">${t('ps_link')}</a></div>`;
   const on = el.querySelector('.dp.on'); if (on) on.scrollIntoView({block: 'nearest', inline: 'nearest'});
+}
+// ---- 18/12 (point 12b, demande de Cyrus) : page « Tournois passés » (#past) : filtres saison / catégorie / surface / recherche,
+// liste groupée par semaine, du plus récent au plus ancien ; clic = tableau Seeded (si encore là) sinon tableau complet (#draw/<id>)
+let PSY = null, PSC = 'all', PSS = 'all', PSQ = '', PSN = 30;
+const PSD = {};
+function psData(y) {
+  if (D.pdi && D.pdi[y]) return Promise.resolve(D.pdi[y]);
+  if (!PSD[y]) PSD[y] = fetch(`data/${CIRCUIT === 'wta' ? 'pdw' : 'pd'}/idx-${y}.json` + VQ).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  return PSD[y];
+}
+const psMon = d => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x.toLocaleDateString('sv-SE'); };
+const psSf = s => { s = String(s || '').toLowerCase(); return /clay/.test(s) ? 'CL' : /grass/.test(s) ? 'G' : /hard|carpet|indoor/.test(s) ? 'H' : ''; };
+const psCat = lv => ({G: 'G', M: 'M', c5: '500', c2: '250', C: 'C'})[PCLS[lv]] || 'x';
+const psSame = (a, b) => { const x = dNorm(a), y = dNorm(b); return !!x && !!y && (x === y || x.includes(y) || y.includes(x)); };
+function psFav(r) {                                          // « Notre favori » (fichier public des favoris du Calendrier)
+  return ((D.archive && D.archive.cal_favs) || []).find(f => Math.abs(new Date(f.d) - new Date(r.d)) <= 3 * 864e5 && psSame(f.name, r.n)) || null; }
+function psFavH(f) {
+  if (!f || !f.fav) return '';
+  const res = f.fav_out && f.win !== f.fav ? ` <span class="meta" style="margin:0">(${t('pick_outs_' + f.fav_out)})</span>`
+    : f.win ? (f.win === f.fav ? ' <span class="okm">✓</span>' : ' <span class="kom">✗</span>') : f.fav_ko ? ' <span class="kom">✗</span>' : '';
+  return (f.fav_i != null ? plink(f.fav_i, f.fav) : esc(f.fav)) + res; }
+const psWho = p => p ? (p[2] != null && R[p[2]] ? plink(p[2], p[0]) : flagH(p[1]) + esc(p[0])) : '–';
+function psRows(list) {                                      // index de la saison + tournois Seeded terminés pas encore dans l'historique
+  const rows = list.map(a => ({id: a[0], n: a[1], lv: a[2], iso: a[3], d: a[4], s: a[5], size: a[6], ch: a[7], ru: a[8], sc: a[9]}));
+  rows.forEach(r => { const x = DRAWS.find(x => dState(x) === 'done' && (x.cat === 'C') === (r.lv === 'C') && Math.abs(new Date(x.start) - new Date(r.d)) <= 3 * 864e5 && psSame(x.city, r.n)); if (x) r.slug = x.slug; });
+  DRAWS.filter(x => dState(x) === 'done' && x.start.slice(0, 4) === PSY && !rows.some(r => r.slug === x.slug)).forEach(x =>
+    rows.push({id: null, slug: x.slug, n: x.city, num: (String(x.name).match(/ (\d+) Challenger/) || [])[1], lv: x.cat, iso: x.iso, d: x.start, s: x.surface, size: x.size,
+      ch: x.champ ? [x.champ[0], x.champ[1], BYNAME[x.champ[0]]] : null, ru: null, sc: '', fresh: true}));
+  return rows.sort((a, b) => b.d.localeCompare(a.d) || a.n.localeCompare(b.n));
+}
+function renderPast() {
+  const el = $('#past-app'); if (!el) return;
+  const Ys = D.pdy && D.pdy.length ? D.pdy : [String(new Date().getFullYear())];
+  if (PSY == null || !Ys.includes(PSY)) PSY = Ys[0];
+  const chips = (k, cur, o) => o.map(([v, lb]) => `<button class="dp${v === cur ? ' on' : ''}" data-ps${k}="${v}">${lb}</button>`).join('');
+  el.innerHTML = `<div class="ps-f"><select id="ps-y">${Ys.map(y => `<option${y === PSY ? ' selected' : ''}>${y}</option>`).join('')}</select>` +
+    `<input id="ps-q" type="search" placeholder="${t('ps_q')}" value="${esc(PSQ)}"></div>` +
+    `<div class="dpr">${chips('c', PSC, [['all', t('ps_all')], ['G', t('pcat', 'G', '', 2)], ['M', CIRC === 'WTA' ? 'WTA 1000' : 'Masters 1000'], ['500', CIRC + ' 500'], ['250', CIRC + ' 250'], ['C', t('pcat', 'C', '', 0)]])}</div>` +
+    `<div class="dpr">${chips('s', PSS, [['all', t('ps_alls')], ['H', t('surf2', 'H')], ['CL', t('surf2', 'CL')], ['G', t('surf2', 'G')]])}</div>` +
+    `<div id="ps-list"><div class="meta" style="padding:14px 0">${t('ps_load')}</div></div>`;
+  $('#ps-y').onchange = e => { PSY = e.target.value; PSN = 30; renderPast(); };
+  $('#ps-q').oninput = e => { PSQ = e.target.value; PSN = 30; psList(); };
+  el.querySelectorAll('[data-psc]').forEach(b => b.onclick = () => { PSC = b.dataset.psc; PSN = 30; renderPast(); });
+  el.querySelectorAll('[data-pss]').forEach(b => b.onclick = () => { PSS = b.dataset.pss; PSN = 30; renderPast(); });
+  psList();
+}
+function psList() {
+  const want = PSY;
+  psData(want).then(list => {
+    if (PSY !== want || !$('#ps-list')) return;
+    const q = dNorm(PSQ);
+    const rows = psRows(list).filter(r => (PSC === 'all' || psCat(r.lv) === PSC) && (PSS === 'all' || psSf(r.s) === PSS) &&
+      (!q || [t('tour', r.n), r.n, r.ch && r.ch[0], r.ru && r.ru[0]].some(x => x && dNorm(x).includes(q))));
+    if (!rows.length) { $('#ps-list').innerHTML = `<div class="meta" style="padding:14px 0">${t('ps_none')}</div>`; return; }
+    const show = rows.slice(0, PSN), W = {};
+    show.forEach(r => (W[psMon(r.d)] = W[psMon(r.d)] || []).push(r));
+    const anyFav = show.some(r => psFav(r));
+    const head = `<thead><tr><th>${t('h_tourn')}</th><th>${t('h_surf2')}</th><th>${t('ps_win')}</th><th>${t('ps_run')}</th><th>${t('ps_fin')}</th>${anyFav ? `<th>${t('ps_fav')}</th>` : ''}</tr></thead>`;
+    const row = r => { const f = anyFav ? psFav(r) : null, sf = psSf(r.s), href = r.slug ? `#tournament/${r.slug}` : `#draw/${encodeURIComponent(r.id)}`;
+      const nm = t('tour', r.n).replace(/ De /g, ' de ') + (r.num ? ' ' + r.num : '');
+      return `<tr><td class="ps-nm"><a href="${href}">${flagH(r.iso || tIso(r.n))}${esc(nm)}</a><span class="ct ${PCLS[r.lv] || ''}">${catLbl(r.lv, r.n, 0)}</span>${r.fresh ? `<span class="ps-new">${t('ps_new')}</span>` : ''}</td>` +
+        `<td>${sf ? sfChip(sf) : ''}</td><td data-k="${t('ps_win')}"><b>${psWho(r.ch)}</b></td><td data-k="${t('ps_run')}">${psWho(r.ru)}</td>` +
+        `<td data-k="${t('ps_fin')}" class="ps-sc">${r.sc ? esc(L === 'fr' ? scT(r.sc) : r.sc) : '–'}</td>${anyFav ? `<td data-k="${t('ps_fav')}">${psFavH(f) || '–'}</td>` : ''}</tr>`; };
+    const dl = d => new Date(d + 'T12:00:00').toLocaleDateString(L === 'fr' ? 'fr-FR' : 'en-GB', {day: 'numeric', month: 'short'});
+    $('#ps-list').innerHTML = `<div class="meta" style="margin:6px 0 0">${t('ps_n', rows.length)}</div>` +
+      Object.keys(W).map(w => `<div class="ps-wk">${t('ps_week', dl(w), W[w].length)}</div><table class="ps-t">${head}<tbody>${W[w].map(row).join('')}</tbody></table>`).join('') +
+      (anyFav ? `<div class="meta" style="margin:8px 0 0">${t('ps_fav_note')}</div>` : '') +
+      (rows.length > PSN ? `<button class="btn" id="ps-more" style="margin-top:8px">${t('ps_more', Math.min(30, rows.length - PSN))}</button>` : '');
+    if (rows.length > PSN) $('#ps-more').onclick = () => { PSN += 30; psList(); };
+  }).catch(() => { if (PSY === want && $('#ps-list')) $('#ps-list').innerHTML = `<div class="meta" style="padding:14px 0">${t('ps_err')}</div>`; });
 }
 // 8/12 (page Tableaux plus claire) : l'en-tête du tournoi devient un encadré gris (nom, catégorie, surface, avancement,
 // mise à jour, Notre favori) affiché par le composant (window.SEEDED_HEAD) ; drapeau pour chaque joueur (window.SEEDED_FLAG)
@@ -2193,13 +2281,14 @@ function route() {
   else if (id === 'contest' && CT.loaded) ctLoad();                       // rafraîchit en revenant sur la page
   if (id === 'event') { EVK = decodeURIComponent(arg || ''); renderEvent(); }
   if (id === 'nations') renderNations();
+  if (id === 'past') renderPast();
   if (id === 'pdraw' || id === 'draw') { PDID = arg || ''; PDR = null; renderPD(); }
   if (id === 'tournament') { const sl = arg && DRAWS.some(x => x.slug === arg) ? arg : dDef(); if (sl !== DSL || !TOUR) showDraw(sl); }
   if (id === 'calendar') { calCat = ['big', '500', '250', 'C'].includes(arg) ? arg : 'all'; renderCalendar(); }
   if (id === 'predictor' && arg && SLUG[arg] != null) {           // « Comparer » depuis une page joueur
     const k = SLUG[arg]; $('#pa').value = k; if (+$('#pb').value === k) $('#pb').value = k === 0 ? 1 : 0; renderPredictor(); }
   document.querySelectorAll('.page').forEach(p => p.style.display = p.id === 'p-' + id ? 'block' : 'none');
-  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (['surface', 'event', 'nations', 'pdraw'].includes(id) ? 'calendar' : id === 'archives' ? 'record' : id)));
+  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (['surface', 'event', 'nations', 'pdraw'].includes(id) ? 'calendar' : id === 'archives' ? 'record' : id === 'past' ? 'tournament' : id)));
   window.scrollTo(0, 0);
   if (id === 'rating' && arg2 && SLUG[arg2] != null) {          // #rating/clay/carlos-alcaraz : surligne le joueur dans le classement
     const a = document.querySelector(`#r-full a[href="#player/${arg2}"]`), tr = a && a.closest('tr');
@@ -2373,6 +2462,27 @@ for circ, html_name, pdir, h2h_name, alone in (("atp", "index.html", "p", "h2h.j
         shutil.rmtree(pddst)
     if pdsrc.exists():
         shutil.copytree(pdsrc, pddst)
+    # 18/12 (point 12b, demande de Cyrus) : index des tournois passés, un fichier par saison (data/pd/idx-<année>.json) ;
+    # les 2 dernières saisons sont aussi dans la page (pas de chargement), les autres sont chargées à la demande
+    PDY = {}
+    if pdsrc.exists():
+        for f in pdsrc.glob("*.json"):
+            try:
+                d = json.loads(f.read_text())
+                R_, P_ = d.get("r") or [], d.get("p") or []
+                nm = lambda i: [P_[i][0], P_[i][1] or "", P_[i][2]] if i is not None and 0 <= i < len(P_) else None
+                fin = R_[-1][1][0] if R_ and R_[-1][0] == "F" and R_[-1][1] else None
+                ch, ru, sc = (nm(fin[1] if fin[2] else fin[0]), nm(fin[0] if fin[2] else fin[1]), fin[3]) if fin else (None, None, "")
+                PDY.setdefault(d["d"][:4], []).append([d["id"], d["n"], d.get("lv") or "", d.get("iso") or "", d["d"], d.get("s") or "",
+                                                       2 * len(R_[0][1]) if R_ else 0, ch, ru, sc])
+            except Exception as e:
+                print("  index des tournois passés : fichier ignoré", f.name, type(e).__name__)
+        for y, L_ in PDY.items():
+            L_.sort(key=lambda x: (x[4], x[1]), reverse=True)
+            (pddst / f"idx-{y}.json").write_text(json.dumps(L_, ensure_ascii=False, separators=(",", ":")))
+    site_data["pdy"] = sorted(PDY, reverse=True)
+    site_data["pdi"] = {y: PDY[y] for y in site_data["pdy"][:2]}
+    print(f"  tournois passés : {sum(map(len, PDY.values()))} sur {len(PDY)} saisons")
     want = {x[11] for p in site_data["players"][:10] for x in p.get("pal", []) if len(x) > 11}
     site_data["pdd"] = {i: json.loads((pdsrc / f"{i}.json").read_text()) for i in want if (pdsrc / f"{i}.json").exists()}
     light = {k: v for k, v in site_data.items() if k not in ("h2h", "players", "evh", "drawd", "pdd")}
