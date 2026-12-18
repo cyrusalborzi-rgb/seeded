@@ -183,6 +183,13 @@ a.pl{color:#1d3557}
 .dc:hover{text-decoration:none;border-color:#9fb3cc;background:#eef2f7} .dc.on{border:2px solid #1d3557;padding:5px 8px;background:#eef2f7}
 .dc b{color:#1d3557} .dc .ct{font-size:10px;padding:0 4px;margin-left:4px;vertical-align:1px} .dc small{display:block;color:#666;font-size:11px;margin-top:2px;overflow:hidden;text-overflow:ellipsis}
 .dlk{font-size:11px;margin-left:6px;white-space:nowrap}
+.dpr{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}
+.dpk-l{flex:0 0 auto;font-size:10.5px;font-weight:bold;color:#6f86a3;text-transform:uppercase;letter-spacing:.5px;margin:0 2px 0 6px} .dpk-l:first-child{margin-left:0}
+.dp{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;border:1px solid #c9d2de;background:#fff;color:#1d3557;padding:5px 11px;border-radius:999px;font-size:12.5px;white-space:nowrap}
+.dp:hover{text-decoration:none;background:#eef2f7;border-color:#9fb3cc} .dp.on{background:#1d3557;border-color:#1d3557;color:#fff;font-weight:bold}
+.dp.live::before{content:'';width:6px;height:6px;border-radius:50%;background:#2e9e44;flex:0 0 auto} .dp.on.live::before{background:#7ee08f}
+.dp.done{color:#555}
+.dpf{flex:0 0 auto;font:inherit;font-size:12px;border:1px dashed #b5c2d3;background:#f6f8fb;color:#1d3557;padding:5px 11px;border-radius:999px;cursor:pointer;margin-left:6px;white-space:nowrap} .dpf.on{border-style:solid}
 .fb-idea{display:block;background:#fff8e1;border-bottom:1px solid #eadfb8;padding:7px 12px;font-size:13px;color:#1d3557}
 /* point 9 : tableau complet d'un tournoi passé */
 .pd-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 2px} .pd-h h1{margin:0;font-size:20px;color:#1d3557}
@@ -819,7 +826,7 @@ const T = {
                'Madrid Masters': 'Madrid', 'Rome Masters': 'Rome', 'Canada Masters': 'Canada', 'Cincinnati Masters': 'Cincinnati',
                'Shanghai Masters': 'Shanghai', 'Monte Carlo': 'Monte-Carlo', 'Bucharest': 'Bucarest', 'Geneva': 'Genève', 'Hamburg': 'Hambourg', 'Barcelona': 'Barcelone',
                'Vienna': 'Vienne', 'Brussels': 'Bruxelles', 'Basel': 'Bâle', 'Beijing': 'Pékin', 'Kitzbuhel': 'Kitzbühel', 'Bastad': 'Båstad',
-               'Mallorca': 'Majorque', "'s-Hertogenbosch": 'Bois-le-Duc', 'Queen\'s Club': 'Queen\'s', 'Washington': 'Washington'})[x] || x,
+               'Mallorca': 'Majorque', "'s-Hertogenbosch": 'Bois-le-Duc', 'Queen\'s Club': 'Queen\'s', 'Washington': 'Washington', 'Copenhagen': 'Copenhague'})[x] || x,
   round: x => ({R128: '64es', R64: '32es', R32: '16es', R16: '8es', QF: '1/4', SF: '1/2', F: 'F', RR: 'Poules', BR: '3e place'})[x] || x,
   nav_contest: 'Concours', ct_h: 'Battez le modèle', ct_meta: "Trouve le vainqueur de chaque match. Moins Seeded croyait en ton joueur, plus ça rapporte.",
   ct_how: `<b>Comment jouer</b><ol style="margin:4px 0 0 18px;padding:0"><li>Clique sur le joueur que tu vois gagner (modifiable jusqu'au début du match).</li><li>Bon choix : tu gagnes les points affichés sur le bouton. Plus ton joueur était outsider pour Seeded, plus ça rapporte (favori à 80 % → 13 pts, outsider à 20 % → 50 pts).</li><li>Mauvais choix : 0 point. Seeded joue toujours son favori : finis devant lui !</li></ol>`,
@@ -1692,13 +1699,22 @@ function dPickBar(x) {                    // bandeau « Notre favori » au-dessu
     `${p[4] && !(x.champ && x.champ[0] === p[0]) ? ` <span class="meta" style="margin:0">(${t('pick_out_' + p[4])})</span>` : x.champ ? (x.champ[0] === p[0] ? ' <span class="okm">✓</span>' : ' <span class="kom">✗</span>') : x.pick_ko ? ' <span class="kom">✗</span>' : ''}` +
     `<span class="meta" style="margin:0 0 0 6px">${t(p[3] ? 'dr_pick_pre' : 'dr_pick_late', dfmt(p[2].slice(0, 10)))}</span></div>`;
 }
+// 18/12 (point 12, maquette) : les tournois en pastilles sur une ligne (drapeau + nom court) ; « Terminés » replié ;
+// catégorie, surface et « Notre favori » seulement dans l'encadré gris du tournoi choisi
+let DFOLD = false;
+const dShort = x => { const n = x.cat === 'C' && (String(x.name).match(/ (\d+) Challenger/) || [])[1];
+  return flagH(x.iso) + esc(t('tour', x.city)) + (n ? ' ' + n : ''); };
 function renderDrawSel() {
   const el = $('#dsel'); if (!el) return;
   if (!DRAWS.length) { el.innerHTML = `<div class="wnote" style="max-width:none">${t('dr_demo')}</div>`; return; }
   const G = {live: [], next: [], done: []}; DRAWS.forEach(x => G[dState(x)].push(x));
-  el.innerHTML = `<h3>${t('dr_h')}</h3>` + ['live', 'next', 'done'].filter(k => G[k].length).map(k => `<div class="dgr"><div class="k">${t('dr_' + k)}</div><div class="dch">` +
-    G[k].map(x => `<a class="dc ${x.slug === DSL ? 'on' : ''}" href="#tournament/${x.slug}"><b>${dName(x)}</b>${dCat(x.cat)}<small>${dSub(x)}</small></a>`).join('') + '</div></div>').join('');
-  const on = el.querySelector('.dc.on'); if (on) on.scrollIntoView({block: 'nearest', inline: 'nearest'});
+  if (DSL && G.done.some(x => x.slug === DSL)) DFOLD = true;
+  const chip = x => `<a class="dp ${dState(x)}${x.slug === DSL ? ' on' : ''}" href="#tournament/${x.slug}">${dShort(x)}</a>`;
+  const grp = k => G[k].length ? `<span class="dpk-l">${t('dr_' + k)}</span>` + G[k].map(chip).join('') : '';
+  el.innerHTML = `<div class="dpr">${grp('live')}${grp('next')}` +
+    (G.done.length ? `<button class="dpf${DFOLD ? ' on' : ''}" data-dfold="1">${t('dr_done')} (${G.done.length}) ${DFOLD ? '◂' : '▸'}</button>` + (DFOLD ? G.done.map(chip).join('') : '') : '') + '</div>';
+  const b = el.querySelector('[data-dfold]'); if (b) b.onclick = () => { DFOLD = !DFOLD; renderDrawSel(); };
+  const on = el.querySelector('.dp.on'); if (on) on.scrollIntoView({block: 'nearest', inline: 'nearest'});
 }
 // 8/12 (page Tableaux plus claire) : l'en-tête du tournoi devient un encadré gris (nom, catégorie, surface, avancement,
 // mise à jour, Notre favori) affiché par le composant (window.SEEDED_HEAD) ; drapeau pour chaque joueur (window.SEEDED_FLAG)
