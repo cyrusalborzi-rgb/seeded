@@ -189,7 +189,7 @@ a.pl{color:#1d3557}
 .dp:hover{text-decoration:none;background:#eef2f7;border-color:#9fb3cc} .dp.on{background:#1d3557;border-color:#1d3557;color:#fff;font-weight:bold}
 .dp.live::before{content:'';width:6px;height:6px;border-radius:50%;background:#2e9e44;flex:0 0 auto} .dp.on.live::before{background:#7ee08f}
 .dp.done{color:#555}
-.dpf{flex:0 0 auto;font:inherit;font-size:12px;border:1px dashed #b5c2d3;background:#f6f8fb;color:#1d3557;padding:5px 11px;border-radius:999px;cursor:pointer;margin-left:6px;white-space:nowrap} .dpf.on{border-style:solid}
+.dpf{flex:0 0 auto;font:inherit;font-size:12px;border:1px dashed #b5c2d3;background:#f6f8fb;color:#1d3557;padding:5px 11px;border-radius:999px;cursor:pointer;margin-left:6px;white-space:nowrap} .dpf.on{border-style:solid} .dpa{flex:0 0 auto;font-size:12px;margin-left:4px;white-space:nowrap}
 .fb-idea{display:block;background:#fff8e1;border-bottom:1px solid #eadfb8;padding:7px 12px;font-size:13px;color:#1d3557}
 /* point 9 : tableau complet d'un tournoi passé */
 .pd-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 2px} .pd-h h1{margin:0;font-size:20px;color:#1d3557}
@@ -498,7 +498,7 @@ const T = {
   ao_mini_t: 'Australian Open 2026 — replay demo (after round 3)', ao_more: 'Full title odds &amp; draw →',
   n1_30: 'in 30 days', n1_off: tl => `Official ${tl} ranking:`, n1_lead: (g, p) => `${g} points ahead of ${p}`,
   ao_s_live: 'live title odds', ao_s_next: 'title odds before the first ball', ao_s_done: 'final odds',
-  dr_h: 'Draws', dr_live: 'In progress', dr_next: 'Draw out', dr_done: 'Just finished', dr_fav: (n, p) => `in the lead: ${n} ${p}`, dr_pick: n => `Our favourite: ${n}`, pick_out_wo: 'walkover — not counted', pick_out_ret: 'retired — not counted', pick_outs_wo: 'walkover', pick_outs_ret: 'retired',
+  dr_arch: 'All past tournaments →', dr_h: 'Draws', dr_live: 'In progress', dr_next: 'Draw out', dr_done: 'Finished this week', dr_fav: (n, p) => `in the lead: ${n} ${p}`, dr_pick: n => `Our favourite: ${n}`, pick_out_wo: 'walkover — not counted', pick_out_ret: 'retired — not counted', pick_outs_wo: 'walkover', pick_outs_ret: 'retired',
   dr_pick_pre: d => `picked before the first match, on ${d}, then frozen`, dr_pick_late: d => `picked with the ratings from the start of the tournament, frozen on ${d}`,
   dr_pick_wait: 'Our favourite: coming soon', dr_size: n => `draw of ${n}`, dr_now: 'updated just now', dr_ago: h => `updated ${h} h ago`, dr_on: d => `updated on ${d}`, dr_pick_wait_l: 'Our favourite: named as soon as the draw is complete (qualifiers placed), at the latest when the tournament starts',
   dr_champ: n => `champion: ${n}`, dr_start: d => `starts ${d}`, dr_load: 'Loading the draw…', dr_err: 'This draw could not be loaded. Try again in a moment.',
@@ -686,7 +686,7 @@ const T = {
   ao_mini_t: 'Open d\'Australie 2026 — démo rejouée (après le 3e tour)', ao_more: 'Toutes les probabilités et le tableau →',
   n1_30: 'en 30 jours', n1_off: tl => `Classement officiel ${tl} :`, n1_lead: (g, p) => `${g} points d'avance sur ${p}`,
   ao_s_live: 'chances de titre en direct', ao_s_next: 'chances de titre avant le premier match', ao_s_done: 'chances finales',
-  dr_h: 'Tableaux', dr_live: 'En cours', dr_next: 'Tirage fait', dr_done: 'Terminés', dr_fav: (n, p) => `en tête : ${n} ${p}`, dr_pick: n => `Notre favori : ${n}`, pick_out_wo: 'forfait — non compté', pick_out_ret: 'abandon — non compté', pick_outs_wo: 'forfait', pick_outs_ret: 'abandon',
+  dr_arch: 'Tous les tournois passés →', dr_h: 'Tableaux', dr_live: 'En cours', dr_next: 'Tirage fait', dr_done: 'Finis cette semaine', dr_fav: (n, p) => `en tête : ${n} ${p}`, dr_pick: n => `Notre favori : ${n}`, pick_out_wo: 'forfait — non compté', pick_out_ret: 'abandon — non compté', pick_outs_wo: 'forfait', pick_outs_ret: 'abandon',
   dr_pick_pre: d => `choisi avant le 1er match, le ${d}, puis figé`, dr_pick_late: d => `choisi avec les notes du début du tournoi, figé le ${d}`,
   dr_pick_wait: 'Notre favori : à venir', dr_size: n => `tableau de ${n}`, dr_now: 'mis à jour à l\'instant', dr_ago: h => `mis à jour il y a ${h} h`, dr_on: d => `mis à jour le ${d}`, dr_pick_wait_l: 'Notre favori : désigné dès que le tableau est complet (qualifiés placés), au plus tard au début du tournoi',
   dr_champ: n => `vainqueur : ${n}`, dr_start: d => `début le ${d}`, dr_load: 'Chargement du tableau…', dr_err: 'Ce tableau n\'a pas pu être chargé. Réessaie dans un instant.',
@@ -1708,11 +1708,15 @@ function renderDrawSel() {
   const el = $('#dsel'); if (!el) return;
   if (!DRAWS.length) { el.innerHTML = `<div class="wnote" style="max-width:none">${t('dr_demo')}</div>`; return; }
   const G = {live: [], next: [], done: []}; DRAWS.forEach(x => G[dState(x)].push(x));
+  // 18/12 (Cyrus : « au bout d'un an y'aura un énorme nombre de terminés ») : on ne garde que les 8 derniers finis depuis 7 jours,
+  // du plus récent au plus ancien ; tout le reste est sur la page Archives (lien au bout de la ligne)
+  const lim = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  G.done = G.done.filter(x => (x.last || x.start) >= lim || x.slug === DSL).sort((a, b) => (b.last || '').localeCompare(a.last || '')).slice(0, 8);
   if (DSL && G.done.some(x => x.slug === DSL)) DFOLD = true;
   const chip = x => `<a class="dp ${dState(x)}${x.slug === DSL ? ' on' : ''}" href="#tournament/${x.slug}">${dShort(x)}</a>`;
   const grp = k => G[k].length ? `<span class="dpk-l">${t('dr_' + k)}</span>` + G[k].map(chip).join('') : '';
   el.innerHTML = `<div class="dpr">${grp('live')}${grp('next')}` +
-    (G.done.length ? `<button class="dpf${DFOLD ? ' on' : ''}" data-dfold="1">${t('dr_done')} (${G.done.length}) ${DFOLD ? '◂' : '▸'}</button>` + (DFOLD ? G.done.map(chip).join('') : '') : '') + '</div>';
+    (G.done.length ? `<button class="dpf${DFOLD ? ' on' : ''}" data-dfold="1">${t('dr_done')} (${G.done.length}) ${DFOLD ? '◂' : '▸'}</button>` + (DFOLD ? G.done.map(chip).join('') : '') : '') + `<a class="dpa" href="#archives">${t('dr_arch')}</a></div>`;
   const b = el.querySelector('[data-dfold]'); if (b) b.onclick = () => { DFOLD = !DFOLD; renderDrawSel(); };
   const on = el.querySelector('.dp.on'); if (on) on.scrollIntoView({block: 'nearest', inline: 'nearest'});
 }

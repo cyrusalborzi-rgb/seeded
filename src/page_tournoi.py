@@ -192,7 +192,7 @@ function SeededTournament(root, D, lang) {
   root.innerHTML = `<div class="st-wrap">
     <div data-r="head"></div><h1 data-r="title"></h1><div class="st-meta" data-r="meta"></div>
     <div class="st-sc" data-r="sc"></div>
-    <div class="st-tabs"><button class="st-tab on" data-tab="0"></button><button class="st-tab" data-tab="1"></button><button class="st-tab" data-tab="2"></button><a class="st-howl" data-r="howl" data-howl="1"></a>
+    <div class="st-tabs"><button class="st-tab on" data-tab="0"></button><button class="st-tab" data-tab="2"></button><button class="st-tab" data-tab="1"></button><a class="st-howl" data-r="howl" data-howl="1"></a>
       <span class="st-sp"></span><button class="st-share" data-r="share" data-tshare="1" style="display:none"></button></div>
     <div class="st-note" data-r="note0" style="display:none"></div>
     <div data-r="p0"><input class="st-q" data-r="q"><div class="st-tw"><table data-r="t"></table></div><div class="st-elim" data-r="elim"></div></div>
@@ -210,7 +210,7 @@ function SeededTournament(root, D, lang) {
     // 8/12 : sur le site, l'en-tête du tournoi est un encadré (window.SEEDED_HEAD : nom, catégorie, surface, avancement, Notre favori)
     const hd = window.SEEDED_HEAD ? window.SEEDED_HEAD(D, st, L) : '';
     R('head').innerHTML = hd || ''; R('title').style.display = R('meta').style.display = hd ? 'none' : '';
-    root.querySelectorAll('.st-tab').forEach((b, i) => { b.textContent = [t().tab0, t().tab1, t().tab2][i]; b.classList.toggle('on', i === tab); });
+    root.querySelectorAll('.st-tab').forEach(b => { const i = +b.dataset.tab; b.textContent = [t().tab0, t().tab1, t().tab2][i]; b.classList.toggle('on', i === tab); });
     R('howl').textContent = (help ? '▾ ' : 'ⓘ ') + t().howl; R('howl').style.display = tab === 2 ? 'none' : '';
     R('note0').innerHTML = tab ? t().how2 : t().note0; R('note0').style.display = help && tab < 2 ? '' : 'none';
     R('q').placeholder = t().search; R('q').style.display = N > 32 ? '' : 'none'; R('how').innerHTML = t().how;
