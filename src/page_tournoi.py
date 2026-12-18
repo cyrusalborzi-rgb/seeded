@@ -431,7 +431,7 @@ __CSS__
 <div class="top"><span class="tlogo">__LOGO__SEEDED</span><span>tennis draw probabilities</span><span class="sp"></span><a data-l="en" class="on">EN</a><a data-l="fr">FR</a></div>
 <div class="wrap"><div id="app"></div>
 <div class="foot">Model: Seeded Rating (surface Elo blended with point-by-point dominance over the last 12 months; ATP, Challenger &amp; qualifying matches), Monte Carlo draw simulation.
-Data: TennisMyLife (non-commercial use). Not betting advice.</div></div>
+<a href="https://tennismylife.org" target="_blank" rel="noopener">Tennis data provided by TennisMyLife</a>. Not betting advice.</div></div>
 <script>
 __JS__
 const app = SeededTournament(document.getElementById('app'), __DATA__, 'en');

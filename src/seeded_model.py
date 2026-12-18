@@ -9,7 +9,7 @@ Ce fichier contient tout le "moteur" :
   4. build_bracket()     -> reconstruit l'ordre du tableau à partir des résultats
   5. simulate_draw()     -> joue le tableau 10 000 fois (Monte Carlo)
 
-Données : TennisMyLife (stats.tennismylife.org) — usage NON commercial uniquement.
+Données : TennisMyLife (stats.tennismylife.org) — sous licence (accord du 15/12/2026, crédit « Tennis data provided by TennisMyLife » + lien obligatoire).
 """
 
 import re

@@ -23,7 +23,7 @@ ABOUT = {
 </ul>
 <h2>À savoir</h2>
 <p>Seeded n'est affilié ni à l'ATP, ni à la WTA, ni à l'ITF. Nos chiffres sont des estimations statistiques : <b>ce n'est pas un conseil de pari.</b></p>
-<p>Données : résultats TennisMyLife (usage non commercial) ; classements officiels, fiches joueurs et tableaux : Matchstat ; probabilités moyennes des bookmakers : The Odds API.</p>
+<p>Données : résultats de TennisMyLife, sous licence (<a href="https://tennismylife.org" target="_blank" rel="noopener">Tennis data provided by TennisMyLife</a>) ; classements officiels, fiches joueurs et tableaux : Matchstat ; probabilités moyennes des bookmakers : The Odds API.</p>
 <p>Une question, une idée, un partenariat ? Écris-nous : <a class="mailto"></a>.</p>
 """,
 "en": """
@@ -43,7 +43,7 @@ ABOUT = {
 </ul>
 <h2>Good to know</h2>
 <p>Seeded is not affiliated with the ATP, the WTA or the ITF. Our numbers are statistical estimates: <b>this is not betting advice.</b></p>
-<p>Data: results from TennisMyLife (non-commercial use); official rankings, player cards and draws: Matchstat; average bookmaker probabilities: The Odds API.</p>
+<p>Data: results from TennisMyLife, under licence (<a href="https://tennismylife.org" target="_blank" rel="noopener">Tennis data provided by TennisMyLife</a>); official rankings, player cards and draws: Matchstat; average bookmaker probabilities: The Odds API.</p>
 <p>A question, an idea, a partnership? Write to us: <a class="mailto"></a>.</p>
 """,
 }

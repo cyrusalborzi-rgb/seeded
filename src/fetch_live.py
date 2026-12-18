@@ -27,7 +27,7 @@ def main():
     new, changed = {}, False
     for name, url in FILES.items():
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Seeded live update (non-commercial, every 30 min)"})
+            req = urllib.request.Request(url, headers={"User-Agent": "Seeded live update (licensed, seeded-tennis.com, every 30 min)"})
             with urllib.request.urlopen(req, timeout=60) as r:
                 blob = r.read()
         except Exception as e:

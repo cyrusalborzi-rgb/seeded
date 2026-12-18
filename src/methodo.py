@@ -34,7 +34,7 @@ to turn that level into probabilities. Every number on the site is measured and 
 <ul><li>Every ATP main-tour, Challenger and qualifying match since 1995: score, surface, and points won on serve and return.</li>
 <li>Walkovers are left out (the match was never played). Retirements count for half in the rating, with the score played before the retirement (since v0.44, see Retirements below); they are never used to measure the model's accuracy.</li>
 <li>Match length is shown as raw information (time on court in a tournament, length of each match, average length over 12 months). It is <b>not</b> used by the model: see Fatigue below. Obviously wrong durations in the source are left out.</li>
-<li>Source: TennisMyLife. Full refresh every night, plus a check of ongoing tournaments every 30 minutes.</li></ul>
+<li>Source: TennisMyLife (<a href="https://tennismylife.org" target="_blank" rel="noopener">Tennis data provided by TennisMyLife</a>). Full refresh every night, plus a check of ongoing tournaments every 30 minutes.</li></ul>
 
 <h2>2. The Seeded Rating</h2>
 <ul>
@@ -130,7 +130,7 @@ to turn that level into probabilities. Every number on the site is measured and 
 </div>
 
 <h2>10. Data &amp; credits</h2>
-<p>Match data: <b>TennisMyLife</b> (stats.tennismylife.org), used for non-commercial purposes. Official A_T_P and WTA rankings, player cards, match dates and draws: <b>Matchstat Tennis API</b>, refreshed every night. Flags: <b>flag-icons</b> (MIT licence). Thanks to everyone who keeps tennis data open.</p>
+<p>Match data: <b><a href="https://tennismylife.org" target="_blank" rel="noopener">Tennis data provided by TennisMyLife</a></b>, used under licence. Official A_T_P and WTA rankings, player cards, match dates and draws: <b>Matchstat Tennis API</b>, refreshed every night. Flags: <b>flag-icons</b> (MIT licence). Thanks to everyone who keeps tennis data open.</p>
 
 <h2>11. Version history</h2>
 <table class="ver">
@@ -213,7 +213,7 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 <ul><li>Tous les matchs ATP du circuit principal, des Challengers et des qualifications depuis 1995 : score, surface, et points gagnés au service et au retour.</li>
 <li>Les forfaits ne comptent pas (le match n'a pas eu lieu). Les abandons comptent à moitié dans la note, avec le score joué avant l'abandon (depuis la v0.44, voir Abandons plus bas) ; ils ne servent jamais à mesurer la précision du modèle.</li>
 <li>La durée des matchs est affichée en info brute (temps passé sur le court dans un tournoi, durée de chaque match, durée moyenne sur 12 mois). Elle n'est <b>pas</b> utilisée par le modèle : voir Fatigue plus bas. Les durées visiblement fausses dans la source sont écartées.</li>
-<li>Source : TennisMyLife. Mise à jour complète chaque nuit, plus une vérification des tournois en cours toutes les 30 minutes.</li></ul>
+<li>Source : TennisMyLife (<a href="https://tennismylife.org" target="_blank" rel="noopener">Tennis data provided by TennisMyLife</a>). Mise à jour complète chaque nuit, plus une vérification des tournois en cours toutes les 30 minutes.</li></ul>
 
 <h2>2. Le Seeded Rating</h2>
 <ul>
@@ -309,7 +309,7 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 </div>
 
 <h2>10. Données et crédits</h2>
-<p>Données des matchs : <b>TennisMyLife</b> (stats.tennismylife.org), utilisées à des fins non commerciales. Classements officiels A_T_P et WTA, fiches des joueurs, dates des matchs et tableaux : <b>Matchstat Tennis API</b>, relevés chaque nuit. Drapeaux : <b>flag-icons</b> (licence MIT). Merci à tous ceux qui gardent les données du tennis ouvertes.</p>
+<p>Données des matchs : <b><a href="https://tennismylife.org" target="_blank" rel="noopener">Tennis data provided by TennisMyLife</a></b>, utilisées sous licence. Classements officiels A_T_P et WTA, fiches des joueurs, dates des matchs et tableaux : <b>Matchstat Tennis API</b>, relevés chaque nuit. Drapeaux : <b>flag-icons</b> (licence MIT). Merci à tous ceux qui gardent les données du tennis ouvertes.</p>
 
 <h2>11. Historique des versions</h2>
 <table class="ver">
@@ -469,6 +469,8 @@ EXTRA_UNC = {
         ("<tr><td>v0.58</td><td>", "<tr><td>v0.59</td><td>WTA : les pourcentages tiennent maintenant compte de la fiabilité de chaque note (peu de matchs récents ou longue pause → pourcentages plus prudents, notes bien établies un peu plus nettes) ; modèle plus précis</td></tr>\n<tr><td>v0.58</td><td>")],
 }
 
+V066 = {"en": "<tr><td>v0.66</td><td>TennisMyLife data now used under licence: credit “Tennis data provided by TennisMyLife” with a link on every page, in the Methodology and on the About page</td></tr>",
+        "fr": "<tr><td>v0.66</td><td>Données TennisMyLife désormais utilisées sous licence : crédit « Tennis data provided by TennisMyLife » avec un lien sur chaque page, dans la Méthodologie et sur la page À propos</td></tr>"}
 V065 = {"en": "<tr><td>v0.65</td><td>A player who drops out of the Seeded top 300 keeps his page (same address, still updated every night, marked “outside the top 300”), listed at the bottom of the A-Z page</td></tr>",
         "fr": "<tr><td>v0.65</td><td>Un joueur qui sort du top 300 Seeded garde sa page (même adresse, toujours mise à jour chaque nuit, mention « hors top 300 »), listée en bas de la page de A à Z</td></tr>"}
 V064 = {"en": "<tr><td>v0.64</td><td>New <b>Past tournaments</b> page (link at the end of the Draws row and on the Record page): every finished tournament with winner, finalist, final score and full draw, by week, with season, category, surface and search filters; scores in the Draw tab now line up set by set</td></tr>",
@@ -556,6 +558,6 @@ def render(lang, f, tour="atp"):
             for a, b in EXTRA_UNC[lang]:
                 assert a in text, ("phrase v0.59 introuvable", lang, a[:60])
                 text = text.replace(a, b, 1)
-            text = text.replace("<tr><td>v0.59</td><td>", V065[lang] + "\n" + V064[lang] + "\n" + V063[lang] + "\n" + V062[lang] + "\n" + V061[lang] + "\n" + V060[lang] + "\n<tr><td>v0.59</td><td>", 1)   # points 12 et 11
+            text = text.replace("<tr><td>v0.59</td><td>", V066[lang] + "\n" + V065[lang] + "\n" + V064[lang] + "\n" + V063[lang] + "\n" + V062[lang] + "\n" + V061[lang] + "\n" + V060[lang] + "\n<tr><td>v0.59</td><td>", 1)   # points 12 et 11
     text = text.format(**vals)
     return _fem(text, lang) if wta else text.replace("A_T_P", "ATP")

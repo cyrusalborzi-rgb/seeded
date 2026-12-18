@@ -6,7 +6,7 @@ URL = "https://stats.tennismylife.org/api/download-all"
 
 def main():
     print("Téléchargement de", URL)
-    req = urllib.request.Request(URL, headers={"User-Agent": "Seeded nightly update (non-commercial)"})
+    req = urllib.request.Request(URL, headers={"User-Agent": "Seeded nightly update (licensed, seeded-tennis.com)"})
     with urllib.request.urlopen(req, timeout=300) as r:
         blob = r.read()
     print(f"  {len(blob) / 1e6:.1f} Mo reçus")

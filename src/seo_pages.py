@@ -7,7 +7,7 @@ Ici, pour chaque joueur du classement, une page à sa propre adresse, en anglais
 + une page index par circuit et par langue (liste A-Z, liens que Google suit), titre, description, canonical,
 hreflang, Open Graph et données structurées (Person). Le contenu essentiel est écrit dans la page (note, rangs,
 surfaces, bilan 12 mois, derniers matchs, titres) avec un bouton vers la fiche complète habituelle.
-Aucune donnée brute en plus de ce que le site affiche déjà ; crédits TennisMyLife et Matchstat en bas de chaque page.
+Aucune donnée brute en plus de ce que le site affiche déjà ; crédits TennisMyLife (« Tennis data provided by TennisMyLife » + lien, licence du 15/12/2026) et Matchstat en bas de chaque page.
 """
 import html, json, unicodedata, re
 from pathlib import Path
@@ -32,7 +32,7 @@ TX = {
            "desc_f": "{name} ({ioc}): Seeded rating {note}/100{off}, outside the Seeded {circ} top 300. Ratings on hard, clay, grass and indoor, latest matches, titles and 12-month record.",
            "offd": ", {circ} no. {n}", "inactive": "inactive (no match for over 90 days)",
            "what": "The Seeded Rating is our estimate of a player's real level, out of 100: about 10 points apart ≈ 70% chance to win. <a href=\"{m}\">How is it calculated?</a>",
-           "credit": "Data: TennisMyLife (non-commercial use) · official rankings, player cards, draws: Matchstat. Seeded is an independent project, not affiliated with the ATP or WTA. Not betting advice."},
+           "credit": "<a href=\"https://tennismylife.org\" target=\"_blank\" rel=\"noopener\">Tennis data provided by TennisMyLife</a> · official rankings, player cards, draws: Matchstat. Seeded is an independent project, not affiliated with the ATP or WTA. Not betting advice."},
     "fr": {"surf": {"hard": "Dur", "clay": "Terre battue", "grass": "Gazon", "indoor": "Indoor"},
            "rank": "Rang Seeded", "off": {"atp": "Classement ATP", "wta": "Classement WTA"}, "note": "Note Seeded",
            "d30": "Évolution sur 30 jours", "age": "Âge", "hand": "Main", "R": "droitier", "L": "gaucher", "ht": "Taille",
@@ -49,7 +49,7 @@ TX = {
            "desc_f": "{name} ({ioc}) : note Seeded {note}/100{off}, hors du top 300 Seeded {circ}. Notes sur dur, terre battue, gazon et indoor, derniers matchs, titres et bilan sur 12 mois.",
            "offd": ", n°{n} {circ}", "inactive": "inactif (aucun match depuis plus de 90 jours)",
            "what": "La note Seeded estime le vrai niveau sur 100 : environ 10 points d'écart ≈ 70 % de chances de gagner. <a href=\"{m}\">Comment est-elle calculée ?</a>",
-           "credit": "Données : TennisMyLife (usage non commercial) · classements officiels, fiches, tableaux : Matchstat. Seeded est un projet indépendant, sans lien avec l'ATP ou la WTA. Pas un conseil de pari."},
+           "credit": "<a href=\"https://tennismylife.org\" target=\"_blank\" rel=\"noopener\">Tennis data provided by TennisMyLife</a> · classements officiels, fiches, tableaux : Matchstat. Seeded est un projet indépendant, sans lien avec l'ATP ou la WTA. Pas un conseil de pari."},
 }
 FEM = {"droitier": "droitière", "gaucher": "gauchère", "inactif": "inactive", "Comparer avec un autre joueur": "Comparer avec une autre joueuse"}
 NAV = {"en": (("rating", "Seeded Rating"), ("tournament", "Draws"), ("calendar", "Calendar"), ("predictor", "Predictor")),
@@ -267,7 +267,7 @@ def shell(lang, circ, title, desc, canon, alt, body, site_url, ctx, other_lang_u
 <div class="sub"><div class="subin">{T["upd"].format(d=d_iso(ctx["upd"], lang))}</div></div>
 <div class="wrap"><div class="ad lb">{T["ad_lb"]}</div>
 {body}
-<div class="foot">{E(TX[lang]["credit"])}<br><a href="{home}">seeded-tennis.com</a> · <a href="{home}#method">{"Méthodologie" if lang == "fr" else "Methodology"}</a> · <a href="/{paths(circ, lang)[0]}/">{fem_fr(T["az"]) if circ == "wta" and lang == "fr" else T["az"]}</a></div>
+<div class="foot">{TX[lang]["credit"]}<br><a href="{home}">seeded-tennis.com</a> · <a href="{home}#method">{"Méthodologie" if lang == "fr" else "Methodology"}</a> · <a href="/{paths(circ, lang)[0]}/">{fem_fr(T["az"]) if circ == "wta" and lang == "fr" else T["az"]}</a></div>
 </div></body></html>
 """
 
