@@ -2299,7 +2299,7 @@ function route() {
 }
 window.onhashchange = route;
 renderAll(); route();
-</script></body></html>"""
+</script>__CFB__</body></html>"""
 
 import os
 # point 15a : adresse + clé PUBLIQUE de Supabase (secrets GitHub SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY) ; jamais la clé secrète
@@ -2400,12 +2400,14 @@ def seo_head(lang, circ):
 def page(data_obj, facts, tour, circ="atp", files=True, lang=None):
     """lang=None : fichier autonome (langue choisie dans la page) ; 'en' / 'fr' : page publiée à son adresse (point 12)."""
     title, seo = seo_head(lang or "en", circ)
+    # 18/12 (point 3b) : Cloudflare Web Analytics (sans cookie) — seulement sur le vrai site, jamais dans les copies autonomes (artifact)
+    beacon = __import__("seo_pages").CF_BEACON if files else ""   # jeton : un seul endroit, src/seo_pages.py
     h = (HTML.replace("__HL__", lang or "en").replace("__TITLE__", html.escape(title)).replace("__SEO__", seo if lang else "")
              .replace("__PAGEL__", lang or "").replace("__FAV__", logo.favicon_links(files, circ)).replace("__LOGO__", logo.icon(bg=None)).replace("__LOGO_SVG__", json.dumps(logo.icon(size=128))).replace("__SUPABASE__", SUPABASE_JS)
              .replace("__FB__", FEEDBACK_FORM).replace("__M_CSS__", methodo.CSS).replace("__LEGAL__", legal.pages()).replace("__M_EN__", methodo.render("en", facts, circ))
              .replace("__M_FR__", methodo.render("fr", facts, circ)).replace("__CIRCUIT__", circ)
              .replace("__TCSS__", T_CSS).replace("__TJS__", T_JS).replace("__FACTS__", json.dumps(facts))
-             .replace("__TOUR__", tour).replace("__DATA__", json.dumps(data_obj))
+             .replace("__TOUR__", tour).replace("__CFB__", beacon).replace("__DATA__", json.dumps(data_obj))
              .replace("__FLAGS_CSS__", flag_css(data_obj)))
     if lang:              # point 12 : boutons ATP | WTA vers les adresses propres de la même langue
         base = "/fr/" if lang == "fr" else "/"

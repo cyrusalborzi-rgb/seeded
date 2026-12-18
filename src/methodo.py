@@ -469,6 +469,8 @@ EXTRA_UNC = {
         ("<tr><td>v0.58</td><td>", "<tr><td>v0.59</td><td>WTA : les pourcentages tiennent maintenant compte de la fiabilité de chaque note (peu de matchs récents ou longue pause → pourcentages plus prudents, notes bien établies un peu plus nettes) ; modèle plus précis</td></tr>\n<tr><td>v0.58</td><td>")],
 }
 
+V067 = {"en": "<tr><td>v0.67</td><td>Audience measurement with Cloudflare Web Analytics: no cookie, nothing stored in your browser, no individual tracking (see Privacy)</td></tr>",
+        "fr": "<tr><td>v0.67</td><td>Mesure d'audience avec Cloudflare Web Analytics : aucun cookie, rien d'enregistré dans ton navigateur, aucun suivi individuel (voir Confidentialité)</td></tr>"}
 V066 = {"en": "<tr><td>v0.66</td><td>TennisMyLife data now used under licence: credit “Tennis data provided by TennisMyLife” with a link on every page, in the Methodology and on the About page</td></tr>",
         "fr": "<tr><td>v0.66</td><td>Données TennisMyLife désormais utilisées sous licence : crédit « Tennis data provided by TennisMyLife » avec un lien sur chaque page, dans la Méthodologie et sur la page À propos</td></tr>"}
 V065 = {"en": "<tr><td>v0.65</td><td>A player who drops out of the Seeded top 300 keeps his page (same address, still updated every night, marked “outside the top 300”), listed at the bottom of the A-Z page</td></tr>",
@@ -558,6 +560,6 @@ def render(lang, f, tour="atp"):
             for a, b in EXTRA_UNC[lang]:
                 assert a in text, ("phrase v0.59 introuvable", lang, a[:60])
                 text = text.replace(a, b, 1)
-            text = text.replace("<tr><td>v0.59</td><td>", V066[lang] + "\n" + V065[lang] + "\n" + V064[lang] + "\n" + V063[lang] + "\n" + V062[lang] + "\n" + V061[lang] + "\n" + V060[lang] + "\n<tr><td>v0.59</td><td>", 1)   # points 12 et 11
+            text = text.replace("<tr><td>v0.59</td><td>", V067[lang] + "\n" + V066[lang] + "\n" + V065[lang] + "\n" + V064[lang] + "\n" + V063[lang] + "\n" + V062[lang] + "\n" + V061[lang] + "\n" + V060[lang] + "\n<tr><td>v0.59</td><td>", 1)   # points 12 et 11
     text = text.format(**vals)
     return _fem(text, lang) if wta else text.replace("A_T_P", "ATP")

@@ -95,10 +95,12 @@ PRIVACY = {
 <p>Les messages envoyés à notre adresse de contact sont reçus dans une boîte Gmail (Google). On les garde le temps nécessaire pour te répondre.</p>
 <h2>L'hébergement</h2>
 <p>Le site est hébergé par GitHub Pages, qui peut enregistrer l'adresse IP des visiteurs pour la sécurité du service (voir la déclaration de confidentialité de GitHub). Pour afficher le concours, ton navigateur contacte aussi Supabase (Union européenne), qui voit alors ton adresse IP technique.</p>
+<h2>La mesure d'audience</h2>
+<p>Pour savoir combien de personnes visitent le site, on utilise Cloudflare Web Analytics (Cloudflare, Inc., États-Unis). Aucun cookie n'est déposé, rien n'est enregistré dans ton navigateur et Cloudflare ne suit pas les visiteurs un par un : on voit seulement des chiffres globaux (pages vues, visites, pays, type d'appareil, site d'où l'on arrive). Pour envoyer ces chiffres, ton navigateur contacte Cloudflare, qui voit alors ton adresse IP technique.</p>
 <h2>Tes droits</h2>
 <p>Tu peux demander l'accès, la correction ou la suppression de tes données, ou t'opposer à leur utilisation, en écrivant à <a class="mailto"></a>. Tu peux aussi saisir la CNIL (cnil.fr).</p>
 <h2>Et plus tard ?</h2>
-<p>Si on ajoute de la publicité ou une mesure d'audience, cette page sera mise à jour avant, et un bandeau te demandera ton accord avant tout cookie publicitaire.</p>
+<p>Si on ajoute de la publicité, cette page sera mise à jour avant, et un bandeau te demandera ton accord avant tout cookie publicitaire.</p>
 <p class="meta">Mise à jour : __UPD__.</p>
 """,
 "en": """
@@ -116,10 +118,12 @@ PRIVACY = {
 <p>Messages sent to our contact address are received in a Gmail (Google) inbox. We keep them as long as needed to answer you.</p>
 <h2>Hosting</h2>
 <p>The site is hosted by GitHub Pages, which may log visitors' IP addresses for the security of the service (see GitHub's privacy statement). To show the contest, your browser also contacts Supabase (European Union), which then sees your IP address.</p>
+<h2>Audience measurement</h2>
+<p>To know how many people visit the site, we use Cloudflare Web Analytics (Cloudflare, Inc., United States). No cookie is set, nothing is stored in your browser and Cloudflare does not track visitors individually: we only see overall figures (page views, visits, country, device type, referring site). To send these figures, your browser contacts Cloudflare, which then sees your IP address.</p>
 <h2>Your rights</h2>
 <p>You can ask to access, correct or delete your data, or object to its use, by writing to <a class="mailto"></a>. You can also contact your data protection authority (in France: the CNIL, cnil.fr).</p>
 <h2>And later?</h2>
-<p>If we add advertising or audience measurement, this page will be updated first, and a banner will ask for your consent before any advertising cookie.</p>
+<p>If we add advertising, this page will be updated first, and a banner will ask for your consent before any advertising cookie.</p>
 <p class="meta">Last updated: __UPD__.</p>
 """,
 }
