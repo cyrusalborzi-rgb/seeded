@@ -1666,7 +1666,7 @@ const DRAWS = D.draws || [], DCACHE = {};
 let DSL = null;                                              // tableau affiché (null = démo, quand aucun tableau n'est sorti)
 const dState = x => x.final ? 'done' : x.n_played ? 'live' : 'next';
 const dName = x => { const n = x.cat === 'C' && (String(x.name).match(/ (\d+) Challenger/) || [])[1];      // « Hersonissos 5 » : le numéro distingue deux semaines de suite
-  return flagH(x.iso) + esc(t('tour', x.city)) + (n ? ' ' + n : '') + (x.cat === 'C' ? ' Challenger' : '') + ' ' + x.start.slice(0, 4); };
+  return flagH(x.iso) + esc(t('tour', x.city).replace(/ De /g, ' de ')) + (n ? ' ' + n : '') + (x.cat === 'C' ? ' Challenger' : '') + ' ' + x.start.slice(0, 4); };
 const dCat = c => `<span class="ct ${({'500': 'c5', '250': 'c2'})[c] || c}">${t('cat', c)}</span>`;
 const dDef = () => (DRAWS.find(x => !x.final) || DRAWS[0] || {}).slug || null;
 const dNorm = s => slug(String(s || '')).replace(/-(challenger|open)$/, '');
@@ -1703,7 +1703,7 @@ function dPickBar(x) {                    // bandeau « Notre favori » au-dessu
 // catégorie, surface et « Notre favori » seulement dans l'encadré gris du tournoi choisi
 let DFOLD = false;
 const dShort = x => { const n = x.cat === 'C' && (String(x.name).match(/ (\d+) Challenger/) || [])[1];
-  return flagH(x.iso) + esc(t('tour', x.city)) + (n ? ' ' + n : ''); };
+  return flagH(x.iso) + esc(t('tour', x.city).replace(/ De /g, ' de ')) + (n ? ' ' + n : ''); };
 function renderDrawSel() {
   const el = $('#dsel'); if (!el) return;
   if (!DRAWS.length) { el.innerHTML = `<div class="wnote" style="max-width:none">${t('dr_demo')}</div>`; return; }
