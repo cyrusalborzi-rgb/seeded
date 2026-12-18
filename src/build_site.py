@@ -183,6 +183,13 @@ a.pl{color:#1d3557}
 .dc:hover{text-decoration:none;border-color:#9fb3cc;background:#eef2f7} .dc.on{border:2px solid #1d3557;padding:5px 8px;background:#eef2f7}
 .dc b{color:#1d3557} .dc .ct{font-size:10px;padding:0 4px;margin-left:4px;vertical-align:1px} .dc small{display:block;color:#666;font-size:11px;margin-top:2px;overflow:hidden;text-overflow:ellipsis}
 .dlk{font-size:11px;margin-left:6px;white-space:nowrap}
+.dpr{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}
+.dpk-l{flex:0 0 auto;font-size:10.5px;font-weight:bold;color:#6f86a3;text-transform:uppercase;letter-spacing:.5px;margin:0 2px 0 6px} .dpk-l:first-child{margin-left:0}
+.dp{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;border:1px solid #c9d2de;background:#fff;color:#1d3557;padding:5px 11px;border-radius:999px;font-size:12.5px;white-space:nowrap}
+.dp:hover{text-decoration:none;background:#eef2f7;border-color:#9fb3cc} .dp.on{background:#1d3557;border-color:#1d3557;color:#fff;font-weight:bold}
+.dp.live::before{content:'';width:6px;height:6px;border-radius:50%;background:#2e9e44;flex:0 0 auto} .dp.on.live::before{background:#7ee08f}
+.dp.done{color:#555}
+.dpf{flex:0 0 auto;font:inherit;font-size:12px;border:1px dashed #b5c2d3;background:#f6f8fb;color:#1d3557;padding:5px 11px;border-radius:999px;cursor:pointer;margin-left:6px;white-space:nowrap} .dpf.on{border-style:solid} .dpa{flex:0 0 auto;font-size:12px;margin-left:4px;white-space:nowrap}
 .fb-idea{display:block;background:#fff8e1;border-bottom:1px solid #eadfb8;padding:7px 12px;font-size:13px;color:#1d3557}
 /* point 9 : tableau complet d'un tournoi passé */
 .pd-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 2px} .pd-h h1{margin:0;font-size:20px;color:#1d3557}
@@ -491,7 +498,7 @@ const T = {
   ao_mini_t: 'Australian Open 2026 — replay demo (after round 3)', ao_more: 'Full title odds &amp; draw →',
   n1_30: 'in 30 days', n1_off: tl => `Official ${tl} ranking:`, n1_lead: (g, p) => `${g} points ahead of ${p}`,
   ao_s_live: 'live title odds', ao_s_next: 'title odds before the first ball', ao_s_done: 'final odds',
-  dr_h: 'Draws', dr_live: 'In progress', dr_next: 'Draw out', dr_done: 'Just finished', dr_fav: (n, p) => `in the lead: ${n} ${p}`, dr_pick: n => `Our favourite: ${n}`, pick_out_wo: 'walkover — not counted', pick_out_ret: 'retired — not counted', pick_outs_wo: 'walkover', pick_outs_ret: 'retired',
+  dr_h: 'Draws', dr_live: 'In progress', dr_next: 'Draw out', dr_done: 'Finished', dr_fav: (n, p) => `in the lead: ${n} ${p}`, dr_pick: n => `Our favourite: ${n}`, pick_out_wo: 'walkover — not counted', pick_out_ret: 'retired — not counted', pick_outs_wo: 'walkover', pick_outs_ret: 'retired',
   dr_pick_pre: d => `picked before the first match, on ${d}, then frozen`, dr_pick_late: d => `picked with the ratings from the start of the tournament, frozen on ${d}`,
   dr_pick_wait: 'Our favourite: coming soon', dr_size: n => `draw of ${n}`, dr_now: 'updated just now', dr_ago: h => `updated ${h} h ago`, dr_on: d => `updated on ${d}`, dr_pick_wait_l: 'Our favourite: named as soon as the draw is complete (qualifiers placed), at the latest when the tournament starts',
   dr_champ: n => `champion: ${n}`, dr_start: d => `starts ${d}`, dr_load: 'Loading the draw…', dr_err: 'This draw could not be loaded. Try again in a moment.',
@@ -517,7 +524,7 @@ const T = {
   sk_pl_note: 'Against an average opponent · <a href="#method/7">how?</a>',
   all_surf: 'All surfaces', hard: 'Hard', clay: 'Clay', grass: 'Grass', indoor: 'Indoor', search: 'Search a player…',
   t_title: 'Australian Open 2026 — title &amp; round probabilities', t_meta: 'Replay demo · state after the round of 16 · 50,000 simulated draws',
-  t_note: 'On the real site this page has two tabs (<b>Title odds</b> | <b>Draw · What if?</b>): click any player in the draw to make him win and the whole tournament is replayed instantly — open <a href="australian-open-2026.html">australian-open-2026.html</a> to try it.',
+  t_note: 'On the real site this page has three tabs (<b>Title odds</b> | <b>Draw</b> with the scores | <b>What if?</b>): in What if?, click any player in the draw to make him win and the whole tournament is replayed instantly — open <a href="australian-open-2026.html">australian-open-2026.html</a> to try it.',
   atp_rk: 'ATP ranking', by_surf: 'By surface', chart_t: 'Seeded Rating — last 24 months', recent_t: 'Last matches (12 months)',
   odds_t: 'Upcoming matches · Seeded vs bookmakers', odds_home_t: 'Seeded vs bookmakers · biggest disagreements',
   h_match: 'Match', h_seeded: 'Seeded', h_book: 'Bookmakers', h_gap: 'Gap', odds_dis: 'Disagreement', odds_demo: 'EXAMPLE — fake odds for this preview',
@@ -705,7 +712,7 @@ const T = {
   sk_pl_note: 'Face à un adversaire moyen · <a href="#method/7">comment&nbsp;?</a>',
   all_surf: 'Toutes surfaces', hard: 'Dur', clay: 'Terre battue', grass: 'Gazon', indoor: 'Indoor', search: 'Chercher un joueur…',
   t_title: 'Open d\'Australie 2026 — probabilités par tour et de titre', t_meta: 'Démo rejouée · état après les huitièmes de finale · 50 000 tableaux simulés',
-  t_note: 'Sur le vrai site, cette page a deux onglets (<b>Chances de titre</b> | <b>Tableau · Et si ?</b>) : clique sur n\'importe quel joueur du tableau pour le faire gagner, et tout le tournoi est rejoué instantanément — ouvre <a href="australian-open-2026.html">australian-open-2026.html</a> pour l\'essayer (en anglais pour l\'instant).',
+  t_note: 'Sur le vrai site, cette page a trois onglets (<b>Chances de titre</b> | <b>Tableau</b> avec les scores | <b>Et si ?</b>) : dans Et si ?, clique sur n\'importe quel joueur du tableau pour le faire gagner, et tout le tournoi est rejoué instantanément — ouvre <a href="australian-open-2026.html">australian-open-2026.html</a> pour l\'essayer (en anglais pour l\'instant).',
   atp_rk: 'Classement ATP', by_surf: 'Par surface', chart_t: 'Seeded Rating — 24 derniers mois', recent_t: 'Derniers matchs (12 mois)',
   odds_t: 'Matchs à venir · Seeded contre les bookmakers', odds_home_t: 'Seeded contre les bookmakers · plus gros désaccords',
   h_match: 'Match', h_seeded: 'Seeded', h_book: 'Bookmakers', h_gap: 'Écart', odds_dis: 'Désaccord', odds_demo: 'EXEMPLE — fausses cotes pour l\'aperçu',
@@ -819,7 +826,7 @@ const T = {
                'Madrid Masters': 'Madrid', 'Rome Masters': 'Rome', 'Canada Masters': 'Canada', 'Cincinnati Masters': 'Cincinnati',
                'Shanghai Masters': 'Shanghai', 'Monte Carlo': 'Monte-Carlo', 'Bucharest': 'Bucarest', 'Geneva': 'Genève', 'Hamburg': 'Hambourg', 'Barcelona': 'Barcelone',
                'Vienna': 'Vienne', 'Brussels': 'Bruxelles', 'Basel': 'Bâle', 'Beijing': 'Pékin', 'Kitzbuhel': 'Kitzbühel', 'Bastad': 'Båstad',
-               'Mallorca': 'Majorque', "'s-Hertogenbosch": 'Bois-le-Duc', 'Queen\'s Club': 'Queen\'s', 'Washington': 'Washington'})[x] || x,
+               'Mallorca': 'Majorque', "'s-Hertogenbosch": 'Bois-le-Duc', 'Queen\'s Club': 'Queen\'s', 'Washington': 'Washington', 'Copenhagen': 'Copenhague'})[x] || x,
   round: x => ({R128: '64es', R64: '32es', R32: '16es', R16: '8es', QF: '1/4', SF: '1/2', F: 'F', RR: 'Poules', BR: '3e place'})[x] || x,
   nav_contest: 'Concours', ct_h: 'Battez le modèle', ct_meta: "Trouve le vainqueur de chaque match. Moins Seeded croyait en ton joueur, plus ça rapporte.",
   ct_how: `<b>Comment jouer</b><ol style="margin:4px 0 0 18px;padding:0"><li>Clique sur le joueur que tu vois gagner (modifiable jusqu'au début du match).</li><li>Bon choix : tu gagnes les points affichés sur le bouton. Plus ton joueur était outsider pour Seeded, plus ça rapporte (favori à 80 % → 13 pts, outsider à 20 % → 50 pts).</li><li>Mauvais choix : 0 point. Seeded joue toujours son favori : finis devant lui !</li></ol>`,
@@ -1659,7 +1666,7 @@ const DRAWS = D.draws || [], DCACHE = {};
 let DSL = null;                                              // tableau affiché (null = démo, quand aucun tableau n'est sorti)
 const dState = x => x.final ? 'done' : x.n_played ? 'live' : 'next';
 const dName = x => { const n = x.cat === 'C' && (String(x.name).match(/ (\d+) Challenger/) || [])[1];      // « Hersonissos 5 » : le numéro distingue deux semaines de suite
-  return flagH(x.iso) + esc(t('tour', x.city)) + (n ? ' ' + n : '') + (x.cat === 'C' ? ' Challenger' : '') + ' ' + x.start.slice(0, 4); };
+  return flagH(x.iso) + esc(t('tour', x.city).replace(/ De /g, ' de ')) + (n ? ' ' + n : '') + (x.cat === 'C' ? ' Challenger' : '') + ' ' + x.start.slice(0, 4); };
 const dCat = c => `<span class="ct ${({'500': 'c5', '250': 'c2'})[c] || c}">${t('cat', c)}</span>`;
 const dDef = () => (DRAWS.find(x => !x.final) || DRAWS[0] || {}).slug || null;
 const dNorm = s => slug(String(s || '')).replace(/-(challenger|open)$/, '');
@@ -1692,13 +1699,26 @@ function dPickBar(x) {                    // bandeau « Notre favori » au-dessu
     `${p[4] && !(x.champ && x.champ[0] === p[0]) ? ` <span class="meta" style="margin:0">(${t('pick_out_' + p[4])})</span>` : x.champ ? (x.champ[0] === p[0] ? ' <span class="okm">✓</span>' : ' <span class="kom">✗</span>') : x.pick_ko ? ' <span class="kom">✗</span>' : ''}` +
     `<span class="meta" style="margin:0 0 0 6px">${t(p[3] ? 'dr_pick_pre' : 'dr_pick_late', dfmt(p[2].slice(0, 10)))}</span></div>`;
 }
+// 18/12 (point 12, maquette) : les tournois en pastilles sur une ligne (drapeau + nom court) ; « Terminés » replié ;
+// catégorie, surface et « Notre favori » seulement dans l'encadré gris du tournoi choisi
+let DFOLD = false;
+const dShort = x => { const n = x.cat === 'C' && (String(x.name).match(/ (\d+) Challenger/) || [])[1];
+  return flagH(x.iso) + esc(t('tour', x.city).replace(/ De /g, ' de ')) + (n ? ' ' + n : ''); };
 function renderDrawSel() {
   const el = $('#dsel'); if (!el) return;
   if (!DRAWS.length) { el.innerHTML = `<div class="wnote" style="max-width:none">${t('dr_demo')}</div>`; return; }
   const G = {live: [], next: [], done: []}; DRAWS.forEach(x => G[dState(x)].push(x));
-  el.innerHTML = `<h3>${t('dr_h')}</h3>` + ['live', 'next', 'done'].filter(k => G[k].length).map(k => `<div class="dgr"><div class="k">${t('dr_' + k)}</div><div class="dch">` +
-    G[k].map(x => `<a class="dc ${x.slug === DSL ? 'on' : ''}" href="#tournament/${x.slug}"><b>${dName(x)}</b>${dCat(x.cat)}<small>${dSub(x)}</small></a>`).join('') + '</div></div>').join('');
-  const on = el.querySelector('.dc.on'); if (on) on.scrollIntoView({block: 'nearest', inline: 'nearest'});
+  // 18/12 (Cyrus : « au bout d'un an y'aura un énorme nombre de terminés ») : seulement les tournois finis depuis 2 semaines,
+  // du plus récent au plus ancien (la page « Tournois passés », point 12b, prendra le reste)
+  const lim = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
+  G.done = G.done.filter(x => (x.last || x.start) >= lim || x.slug === DSL).sort((a, b) => (b.last || '').localeCompare(a.last || ''));
+  if (DSL && G.done.some(x => x.slug === DSL)) DFOLD = true;
+  const chip = x => `<a class="dp ${dState(x)}${x.slug === DSL ? ' on' : ''}" href="#tournament/${x.slug}">${dShort(x)}</a>`;
+  const grp = k => G[k].length ? `<span class="dpk-l">${t('dr_' + k)}</span>` + G[k].map(chip).join('') : '';
+  el.innerHTML = `<div class="dpr">${grp('live')}${grp('next')}` +
+    (G.done.length ? `<button class="dpf${DFOLD ? ' on' : ''}" data-dfold="1">${t('dr_done')} (${G.done.length}) ${DFOLD ? '◂' : '▸'}</button>` + (DFOLD ? G.done.map(chip).join('') : '') : '') + '</div>';
+  const b = el.querySelector('[data-dfold]'); if (b) b.onclick = () => { DFOLD = !DFOLD; renderDrawSel(); };
+  const on = el.querySelector('.dp.on'); if (on) on.scrollIntoView({block: 'nearest', inline: 'nearest'});
 }
 // 8/12 (page Tableaux plus claire) : l'en-tête du tournoi devient un encadré gris (nom, catégorie, surface, avancement,
 // mise à jour, Notre favori) affiché par le composant (window.SEEDED_HEAD) ; drapeau pour chaque joueur (window.SEEDED_FLAG)

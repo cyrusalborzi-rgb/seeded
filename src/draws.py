@@ -16,7 +16,7 @@ from pathlib import Path
 
 from paths import DATA, OUT, STATE
 
-VISIBLE_AFTER = 10      # un tableau reste sur la page Tableaux 10 jours après la finale (ensuite : page Archives)
+VISIBLE_AFTER = 14      # 18/12 (Cyrus) : un tableau reste 2 semaines sur la page Tableaux après la finale (avant : 10 jours)
 SIMS = 50_000           # simulations par tableau (comme dans la Méthodologie)
 SURF = {"hard": "Hard", "clay": "Clay", "grass": "Grass", "i.hard": "Indoor", "carpet": "Indoor", "i.carpet": "Indoor"}
 SIZE_ROUND = {64: "R128", 32: "R64", 16: "R32", 8: "R16", 4: "QF", 2: "SF", 1: "F"}

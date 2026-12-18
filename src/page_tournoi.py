@@ -58,6 +58,26 @@ CSS = r"""
 .st-nd{font-size:10.5px;margin-left:3px;font-weight:normal} .st-nd.up{color:#1a7f1a} .st-nd.down{color:#c0392b}
 .st-plus{background:#9fd36b;color:#1d3557;font-weight:bold;padding:1px 6px;font-size:11px}
 .st-how{font-size:12.5px;margin:6px 0 8px} .st-how b{color:#1d3557}
+.dv-note{font-size:12px;color:#666;margin:2px 0 8px}
+.dv-cols{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px} .dv-c{display:flex;flex-direction:column;flex:0 0 186px;min-width:0}
+.dv-h{background:#e6e6e6;border:1px solid #ccc;text-align:center;font-weight:bold;padding:3px;margin-bottom:6px;font-size:12px}
+.dv-b{display:flex;flex-direction:column;justify-content:space-around;flex:1;gap:6px}
+.dv-m{border:1px solid #c9d2de;background:#fff;font-size:12px} .dv-m.done{border-color:#bbb}
+.dv-l{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 6px;border-bottom:1px solid #eee;white-space:nowrap}
+.dv-l:last-of-type{border-bottom:none} .dv-n{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dv-l.win{font-weight:bold} .dv-l.win .dv-n{color:#1d3557} .dv-l.lose{color:#888} .dv-l.tbd{color:#999;font-style:italic} .dv-l.bye{color:#aaa}
+.dv-s{display:flex;gap:5px;font-variant-numeric:tabular-nums;flex-shrink:0}
+.dv-s i{font-style:normal;min-width:9px;text-align:center;color:#999} .dv-s i.sw{color:#222;font-weight:bold} .dv-l.lose .dv-s i.sw{color:#555}
+.dv-s sup{font-size:8px;margin-left:1px} .dv-s em{font-style:normal;font-size:10.5px;color:#b07a2a;margin-left:3px}
+.dv-p{font-size:11px;color:#555} .dv-l.fav .dv-p{color:#1a7f1a}
+.dv-f{font-size:10.5px;color:#8a8a8a;padding:2px 6px;border-top:1px solid #eee;background:#fafafa}
+.dv-ch .dv-l.win{background:#e3f1d6} .dv-l.tbd .dv-n{font-size:11px}
+.dv-rp{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px}
+.dv-r{font:inherit;font-size:12.5px;padding:5px 12px;border:1px solid #c9d2de;background:#fff;color:#1d3557;cursor:pointer;white-space:nowrap}
+.dv-r small{display:block;font-size:10px;color:#8a99ad} .dv-r.on{background:#1d3557;color:#fff;border-color:#1d3557} .dv-r.on small{color:#c9d6e8}
+.dv-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px} .dv-list .dv-m{font-size:13px} .dv-list .dv-l{padding:5px 8px}
+.dv-list .dv-s i{min-width:12px} .dv-mob{display:none}
+@media (max-width:760px){.dv-desk{display:none} .dv-mob{display:block} .dv-list{grid-template-columns:1fr}}
 """
 
 JS = r"""
@@ -67,7 +87,7 @@ function SeededTournament(root, D, lang) {
       title: n => `${n} — title & round probabilities`,
       meta: (maj, st, sims) => `Updated ${maj} · ${st} · ${sims} simulated draws`,
       st0: 'before the first ball', stN: (n, r) => `${n} matches played (through ${r})`,
-      tab0: 'Title odds', tab1: 'Draw · What if?',
+      tab0: 'Title odds', tab1: 'What if?', tab2: 'Draw', dSel: 'Round', dWin: s => `Winner of ${s}`, dTbd: 'to come', dToday: 'to play', dRet: 'ret.', dWo: 'w/o', dPlayed: n => `${n} played`, dNote: 'Seeded chances shown for matches still to play.',
       note0: '<b>Title</b> = chance to win the tournament. <b>Final</b>, <b>SF</b>, <b>QF</b> = chance to <b>reach</b> that round. Rating = current Seeded Rating /100 (10 points apart ≈ 70% chance to win). +/- = change since the previous update. Click a column to sort.',
       howl: 'How to read?', elim: n => `Knocked out (${n})`, elimH: 'Hide knocked-out players',
       search: 'Search a player…', player: 'Player', ctry: 'Ctry', rating: 'Rating', delta: '+/-', change: 'Change', court: 'Court time', courtTip: 'Total time on court in this tournament (retirements included)', durTip: 'Match length',
@@ -85,7 +105,7 @@ function SeededTournament(root, D, lang) {
       title: n => `${n} — probabilités par tour et de titre`,
       meta: (maj, st, sims) => `Mis à jour le ${maj} · ${st} · ${sims} tableaux simulés`,
       st0: 'avant le premier match', stN: (n, r) => `${n} matchs joués (jusqu'au ${r})`,
-      tab0: 'Chances de titre', tab1: 'Tableau · Et si ?',
+      tab0: 'Chances de titre', tab1: 'Et si ?', tab2: 'Tableau', dSel: 'Tour', dWin: s => `Vainqueur ${s}`, dTbd: 'à venir', dToday: 'à jouer', dRet: 'ab.', dWo: 'forfait', dPlayed: n => `${n} joués`, dNote: 'Pour les matchs à jouer : chances de chaque joueur selon Seeded.',
       note0: '<b>Titre</b> = chance de gagner le tournoi. <b>Finale</b>, <b>1/2</b>, <b>1/4</b> = chance d\'<b>atteindre</b> ce tour. Note = Seeded Rating /100 actuel (10 points d\'écart ≈ 70 % de chances de gagner). +/- = évolution depuis la dernière mise à jour. Clique sur une colonne pour trier.',
       howl: 'Comment lire ?', elim: n => `Éliminés (${n})`, elimH: 'Masquer les éliminés',
       search: 'Chercher un joueur…', player: 'Joueur', ctry: 'Pays', rating: 'Note', delta: '+/-', change: 'Écart', court: 'Temps de jeu', courtTip: 'Temps total passé sur le court dans ce tournoi (abandons compris)', durTip: 'Durée du match',
@@ -172,14 +192,15 @@ function SeededTournament(root, D, lang) {
   root.innerHTML = `<div class="st-wrap">
     <div data-r="head"></div><h1 data-r="title"></h1><div class="st-meta" data-r="meta"></div>
     <div class="st-sc" data-r="sc"></div>
-    <div class="st-tabs"><button class="st-tab on" data-tab="0"></button><button class="st-tab" data-tab="1"></button><a class="st-howl" data-r="howl" data-howl="1"></a>
+    <div class="st-tabs"><button class="st-tab on" data-tab="0"></button><button class="st-tab" data-tab="2"></button><button class="st-tab" data-tab="1"></button><a class="st-howl" data-r="howl" data-howl="1"></a>
       <span class="st-sp"></span><button class="st-share" data-r="share" data-tshare="1" style="display:none"></button></div>
     <div class="st-note" data-r="note0" style="display:none"></div>
     <div data-r="p0"><input class="st-q" data-r="q"><div class="st-tw"><table data-r="t"></table></div><div class="st-elim" data-r="elim"></div></div>
     <div data-r="p1" style="display:none"><div class="st-how" data-r="how"></div>
-      <div class="st-vbar" data-r="vbar"></div><div class="st-bwrap" data-r="bwrap"></div></div></div>`;
+      <div class="st-vbar" data-r="vbar"></div><div class="st-bwrap" data-r="bwrap"></div></div>
+    <div data-r="p2" style="display:none"><div data-r="dv"></div></div></div>`;
   const R = k => root.querySelector(`[data-r="${k}"]`);
-  let tab = 0, view = 0, sortCol = NR, sortDir = -1, help = false, showOut = false;
+  let tab = 0, view = 0, rsel = null, sortCol = NR, sortDir = -1, help = false, showOut = false;
 
   function header() {
     R('title').textContent = t().title(D.meta.nom_l?.[L] || D.meta.nom);
@@ -189,11 +210,11 @@ function SeededTournament(root, D, lang) {
     // 8/12 : sur le site, l'en-tête du tournoi est un encadré (window.SEEDED_HEAD : nom, catégorie, surface, avancement, Notre favori)
     const hd = window.SEEDED_HEAD ? window.SEEDED_HEAD(D, st, L) : '';
     R('head').innerHTML = hd || ''; R('title').style.display = R('meta').style.display = hd ? 'none' : '';
-    root.querySelectorAll('.st-tab').forEach((b, i) => { b.textContent = i ? t().tab1 : t().tab0; b.classList.toggle('on', i === tab); });
-    R('howl').textContent = (help ? '▾ ' : 'ⓘ ') + t().howl;
-    R('note0').innerHTML = tab ? t().how2 : t().note0; R('note0').style.display = help ? '' : 'none';
+    root.querySelectorAll('.st-tab').forEach(b => { const i = +b.dataset.tab; b.textContent = [t().tab0, t().tab1, t().tab2][i]; b.classList.toggle('on', i === tab); });
+    R('howl').textContent = (help ? '▾ ' : 'ⓘ ') + t().howl; R('howl').style.display = tab === 2 ? 'none' : '';
+    R('note0').innerHTML = tab ? t().how2 : t().note0; R('note0').style.display = help && tab < 2 ? '' : 'none';
     R('q').placeholder = t().search; R('q').style.display = N > 32 ? '' : 'none'; R('how').innerHTML = t().how;
-    R('p0').style.display = tab ? 'none' : ''; R('p1').style.display = tab ? '' : 'none';
+    R('p0').style.display = tab === 0 ? '' : 'none'; R('p1').style.display = tab === 1 ? '' : 'none'; R('p2').style.display = tab === 2 ? '' : 'none';
     if (window.SEEDED_SHARE) { R('share').style.display = ''; R('share').textContent = window.SEEDED_SHL ? window.SEEDED_SHL() : 'Share'; }
   }
   function shareData() {          // point 15 : visuel « chances de titre » (top 8, scénario « Et si ? » compris)
@@ -302,7 +323,69 @@ function SeededTournament(root, D, lang) {
     R('vbar').innerHTML = V.map((v, i) => `<button class="st-vb${i === view ? ' on' : ''}" data-view="${i}">${v[0]}</button>`).join('');
     R('bwrap').innerHTML = `<div class="st-bv">${V[view][1]()}</div>`;
   }
-  function render() { header(); scenario(); odds(); bracket(); }
+  // 18/12 (point 12, demande de Cyrus) : onglet « Tableau » = le vrai tableau, scores des matchs joués,
+  // chances Seeded pour les matchs à jouer ; « Et si ? » reste à part (onglet 2).
+  const MOCK = 'A';                          // 18/12 : Cyrus a choisi la version A (tableau en colonnes sur ordi)
+  const REAL = (() => {                       // qui occupe chaque case, d'après les seuls résultats réels (null = pas encore connu)
+    const out = [Array.from(B)];
+    for (let k = 0; k < NR; k++) { const prev = out[k], nx = [];
+      for (let m = 0; m < prev.length / 2; m++) { const a = prev[2 * m], b = prev[2 * m + 1];
+        nx.push(a === null || b === null ? (a === -1 ? b : b === -1 ? a : null) : a < 0 && b < 0 ? -1 : a < 0 ? b : b < 0 ? a
+          : K[a * N + b] === 1 ? a : K[a * N + b] === 0 ? b : null); }
+      out.push(nx); }
+    return out; })();
+  function setsOf(sc) {                       // « 6-7(3) 6-2 7-6(4) » → [[w, l, tb], …] du point de vue du vainqueur
+    const toks = String(sc || '').trim().split(/\s+/), sets = []; let ret = false, wo = false;
+    toks.forEach(x => { const m = /^(\d+)-(\d+)(?:\((\d+)\))?$/.exec(x); if (m) sets.push([+m[1], +m[2], m[3]]);
+      else if (/RET|ab/i.test(x)) ret = true; else if (/W\/?O|DEF/i.test(x)) wo = true; });
+    return {sets, ret, wo}; }
+  const dfm = d => d ? new Date(d + 'T12:00:00').toLocaleDateString(L === 'fr' ? 'fr-FR' : 'en-GB', {day: 'numeric', month: 'short'}) : '';
+  const DAY = {}; D.played.forEach(([w, l, sc, mn, day]) => { DAY[Math.min(w, l) + '-' + Math.max(w, l)] = day; });
+  function realMatch(k, j) {                  // case j du tour k
+    const a = REAL[k][2 * j], b = REAL[k][2 * j + 1];
+    const key = a >= 0 && b >= 0 ? Math.min(a, b) + '-' + Math.max(a, b) : null, res = key ? SCORE[key] : null;
+    return {a, b, res, day: key ? DAY[key] : null, k, j}; }
+  const prevNames = (k, j) => k === 0 ? '' : [REAL[k - 1][2 * j], REAL[k - 1][2 * j + 1]].filter(x => x !== null && x >= 0).map(short).join(' / ');
+  function dLine(m, side) {
+    const p = side ? m.b : m.a, other = side ? m.a : m.b;
+    if (p === -1) return `<div class="dv-l bye"><span class="dv-n">BYE</span></div>`;
+    if (p === null) { const k = m.k, jj = 2 * m.j + side, pn = k ? [REAL[k - 1][2 * jj], REAL[k - 1][2 * jj + 1]].filter(x => x !== null && x >= 0).map(short).join(' / ') : '';
+      return `<div class="dv-l tbd"><span class="dv-n">${pn || '?'}</span></div>`; }
+    let right = '', cls = '';
+    if (m.res) { const [w, sc] = m.res, S = setsOf(sc), won = w === p; cls = won ? 'win' : 'lose';
+      right = S.sets.map(([a, b, tb]) => { const g = won ? a : b, lostSet = won ? a < b : b < a;
+        return `<i class="${lostSet ? '' : 'sw'}">${g}${tb && lostSet ? `<sup>${tb}</sup>` : ''}</i>`; }).join('') +
+        (!won && S.ret ? `<em>${t().dRet}</em>` : '') + (!won && S.wo ? `<em>${t().dWo}</em>` : ''); }
+    else if (other !== null && other >= 0) { const v = 100 * P[p * N + other]; cls = v >= 50 ? 'fav' : '';
+      right = `<b class="dv-p">${pc(v)}</b>`; }
+    return `<div class="dv-l ${cls}"><span class="dv-n">${flag(p)}${short(p)}${tag(p)}</span><span class="dv-s">${right}</span></div>`;
+  }
+  function dBox(m, foot) {
+    const f = !foot ? '' : m.res ? [m.res[2] ? dur(m.res[2]) : '', dfm(m.day)].filter(Boolean).join(' · ')
+      : (m.a !== null && m.a >= 0 && m.b !== null && m.b >= 0) ? t().dToday : t().dTbd;
+    return `<div class="dv-m${m.res ? ' done' : ''}">${dLine(m, 0)}${dLine(m, 1)}${foot ? `<div class="dv-f">${f}</div>` : ''}</div>`; }
+  function curK() {                           // tour en cours : le premier qui a un match connu pas encore joué
+    for (let k = 0; k < NR; k++) for (let j = 0; j < SIZE >> (k + 1); j++) { const m = realMatch(k, j);
+      if (m.a !== null && m.b !== null && m.a >= 0 && m.b >= 0 && !m.res) return k; }
+    for (let k = NR - 1; k >= 0; k--) if (realMatch(k, 0).res || REAL[k + 1].some(x => x !== null && x >= 0)) return k;
+    return 0; }
+  function drawView() {
+    if (rsel === null) rsel = curK();
+    const rounds = [...Array(NR).keys()];
+    const pills = `<div class="dv-rp">` + rounds.map(k => { const n = SIZE >> (k + 1), done = [...Array(n).keys()].filter(j => realMatch(k, j).res).length;
+      return `<button class="dv-r${k === rsel ? ' on' : ''}" data-rsel="${k}">${roundName(k)}<small>${done}/${n}</small></button>`; }).join('') + `</div>`;
+    const list = `<div class="dv-list">` + [...Array(SIZE >> (rsel + 1)).keys()].map(j => dBox(realMatch(rsel, j), true)).join('') + `</div>`;
+    let cols = '';
+    if (MOCK === 'A') {
+      const champ = REAL[NR][0];
+      cols = `<div class="dv-cols">` + rounds.map(k => `<div class="dv-c"><div class="dv-h">${roundName(k)}</div><div class="dv-b">` +
+        [...Array(SIZE >> (k + 1)).keys()].map(j => dBox(realMatch(k, j), false)).join('') + `</div></div>`).join('') +
+        `<div class="dv-c dv-ch"><div class="dv-h">${t().champ}</div><div class="dv-b"><div class="dv-m">${champ !== null && champ >= 0
+          ? `<div class="dv-l win"><span class="dv-n">${flag(champ)}${short(champ)}</span><span class="dv-s">🏆</span></div>` : `<div class="dv-l tbd"><span class="dv-n">?</span></div>`}</div></div></div></div>`;
+    }
+    R('dv').innerHTML = `<div class="dv-note">${t().dNote}</div>` + (MOCK === 'A' ? `<div class="dv-desk">${cols}</div><div class="dv-mob">${pills}${list}</div>` : pills + list);
+  }
+  function render() { header(); scenario(); odds(); bracket(); drawView(); }
 
   // ------------------------------------------------------------ interactions
   // 9/12 (bug signalé par Cyrus : « Éliminés » sur Trnava ouvrait Copenhague) : le tableau est remonté dans le même cadre à
@@ -310,11 +393,12 @@ function SeededTournament(root, D, lang) {
   // → un seul écouteur par cadre, celui du tableau affiché.
   if (root._stClick) root.removeEventListener('click', root._stClick);
   root.addEventListener('click', root._stClick = e => {
-    const el = e.target.closest('[data-win],[data-undo],[data-reset],[data-tab],[data-view],[data-sort],[data-tshare],[data-howl],[data-elim]');
+    const el = e.target.closest('[data-win],[data-undo],[data-reset],[data-tab],[data-view],[data-sort],[data-tshare],[data-howl],[data-elim],[data-rsel]');
     if (!el || !root.contains(el)) return;
     if (el.dataset.tshare) { window.SEEDED_SHARE(shareData()); return; }
     if (el.dataset.howl) { help = !help; header(); return; }
     if (el.dataset.elim) { showOut = !showOut; odds(); return; }
+    if (el.dataset.rsel) { rsel = +el.dataset.rsel; drawView(); return; }
     if (el.dataset.win) { const [i, w] = el.dataset.win.split(',').map(Number); toggle(i, w); }
     else if (el.dataset.undo) setWins(+el.dataset.undo, 0);
     else if (el.dataset.reset) { FW = new Int8Array(N); CUR = BASE; render(); }
