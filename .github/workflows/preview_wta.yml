@@ -41,18 +41,21 @@ jobs:
         run: |
           python src/backtest.py | grep -E "Circuit principal" || true
           python src/backtest.py --wta | grep -E "Circuit principal" || true
-          python src/build_data.py | tail -1
+          SEEDED_FORMER_DEMO=3 python src/build_data.py | grep -E "hors top 300|^ok"
           python src/build_data.py --wta | tail -1
-          python src/build_site.py | tail -1
+          python src/build_site.py | grep -E "pages Google|ignor"
       - name: Pousser les 2 pages autonomes seulement (branche apercu)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p shots && cp outputs/seeded-standalone.html outputs/seeded-standalone-wta.html shots/
+          mkdir -p shots/seo && cp site/seo/*.css shots/seo/
+          for f in $(grep -l "fmban" site/fr/joueurs/*/index.html site/players/*/index.html | head -6); do mkdir -p shots/$(dirname ${f#site/}) && cp $f shots/${f#site/}; done
+          cp site/fr/joueurs/index.html shots/fr-joueurs-index.html
           cd shots
           git init -q -b apercu
           git config user.name "seeded-bot"; git config user.email "seeded-bot@users.noreply.github.com"
-          git add *.html
+          git add -A
           git commit -q -m "Pages autonomes (même contenu que le site public)"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" apercu:apercu
   preview:

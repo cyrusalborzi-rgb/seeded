@@ -29,6 +29,7 @@ TX = {
                      "wta": "The {n} players of the Seeded WTA ranking, from A to Z: rating out of 100, rank and profile."},
            "title": "{name} — Seeded rating {note}/100, ranking and stats | Seeded",
            "desc": "{name} ({ioc}): no. {rank} in the Seeded {circ} ranking (rating {note}/100){off}. Ratings on hard, clay, grass and indoor, latest matches, titles and 12-month record.",
+           "desc_f": "{name} ({ioc}): Seeded rating {note}/100{off}, outside the Seeded {circ} top 300. Ratings on hard, clay, grass and indoor, latest matches, titles and 12-month record.",
            "offd": ", {circ} no. {n}", "inactive": "inactive (no match for over 90 days)",
            "what": "The Seeded Rating is our estimate of a player's real level, out of 100: about 10 points apart ≈ 70% chance to win. <a href=\"{m}\">How is it calculated?</a>",
            "credit": "Data: TennisMyLife (non-commercial use) · official rankings, player cards, draws: Matchstat. Seeded is an independent project, not affiliated with the ATP or WTA. Not betting advice."},
@@ -45,6 +46,7 @@ TX = {
                      "wta": "Les {n} joueuses du classement Seeded WTA, de A à Z : note sur 100, rang et fiche."},
            "title": "{name} — note Seeded {note}/100, classement et stats | Seeded",
            "desc": "{name} ({ioc}) : n°{rank} du classement Seeded {circ} (note {note}/100){off}. Notes sur dur, terre battue, gazon et indoor, derniers matchs, titres et bilan sur 12 mois.",
+           "desc_f": "{name} ({ioc}) : note Seeded {note}/100{off}, hors du top 300 Seeded {circ}. Notes sur dur, terre battue, gazon et indoor, derniers matchs, titres et bilan sur 12 mois.",
            "offd": ", n°{n} {circ}", "inactive": "inactif (aucun match depuis plus de 90 jours)",
            "what": "La note Seeded estime le vrai niveau sur 100 : environ 10 points d'écart ≈ 70 % de chances de gagner. <a href=\"{m}\">Comment est-elle calculée ?</a>",
            "credit": "Données : TennisMyLife (usage non commercial) · classements officiels, fiches, tableaux : Matchstat. Seeded est un projet indépendant, sans lien avec l'ATP ou la WTA. Pas un conseil de pari."},
@@ -107,7 +109,9 @@ LB = {
                pal_sum="<b>{n}</b> title{s} · {l} final{s2} lost", pal_none="No title on the main tour yet.", h_year="Year", h_cat="Category", h_fin="Final against", h_surf="Surface",
                full="Interactive profile: head-to-head, all titles →", cmp="Compare with another player →", az="All players from A to Z",
                upd="Profile updated {d}", ad_lb="ADVERTISEMENT · 728×90", ad_mr="ADVERTISEMENT · 300×250",
-               hard="Hard", clay="Clay", grass="Grass", indoor="Indoor", gs="Grand Slam", oly="Olympics"),
+               hard="Hard", clay="Clay", grass="Grass", indoor="Indoor", gs="Grand Slam", oly="Olympics",
+               fm_ban="<b>Outside the Seeded top 300</b> since {d}. This profile is still updated every night.", fm_rank="outside the top 300",
+               fm_few="fewer than 15 matches in 12 months: provisional rating", fm_top="Seeded top 300 →", fm_h="Former top 300 players"),
     "fr": dict(draws="Tableaux", matches="Matchs", cal="Calendrier", rating="Seeded Rating", players="Joueurs", pred="Comparateur", contest="Concours", record="Bilan",
                off="Classement", by_surf="Par surface", sk_t="Service et retour (12 mois)", m12="12 derniers mois", chart_t="Seeded Rating — 24 derniers mois",
                recent_t="Derniers matchs (12 mois)", fi_t="Fiche du joueur", rec_t="Bilan — 12 derniers mois", best_t="Plus belle victoire — 12 derniers mois", pal_t="Palmarès",
@@ -129,7 +133,9 @@ LB = {
                pal_sum="<b>{n}</b> titre{s} · {l} finale{s2} perdue{s2}", pal_none="Pas encore de titre sur le circuit principal.", h_year="Année", h_cat="Catégorie", h_fin="Finale contre", h_surf="Surface",
                full="Fiche interactive : face-à-face, tout le palmarès →", cmp="Comparer avec un autre joueur →", az="Tous les joueurs de A à Z",
                upd="Fiche mise à jour le {d}", ad_lb="PUBLICITÉ · 728×90", ad_mr="PUBLICITÉ · 300×250",
-               hard="Dur", clay="Terre battue", grass="Gazon", indoor="Indoor", gs="Grand Chelem", oly="Jeux olympiques"),
+               hard="Dur", clay="Terre battue", grass="Gazon", indoor="Indoor", gs="Grand Chelem", oly="Jeux olympiques",
+               fm_ban="<b>Hors du top 300 Seeded</b> depuis le {d}. Cette fiche reste mise à jour chaque nuit.", fm_rank="hors top 300",
+               fm_few="moins de 15 matchs sur 12 mois : note provisoire", fm_top="Top 300 Seeded →", fm_h="Anciens du top 300"),
 }
 RD_FR = {"R128": "64es", "R64": "32es", "R32": "16es", "R16": "8es", "QF": "1/4", "SF": "1/2", "F": "F", "RR": "Poules", "BR": "3e place"}
 MOIS_L = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
@@ -266,17 +272,18 @@ def shell(lang, circ, title, desc, canon, alt, body, site_url, ctx, other_lang_u
 """
 
 
-def player_page(r, p, i, ctx, circ, lang, site_url):
+def player_page(r, p, i, ctx, circ, lang, site_url, fm=None):
     T, R, slg = LB[lang], ctx["R"], ctx["slg"]
     C = circ.upper()
     nr = "n°" if lang == "fr" else "#"
-    name, ioc, iso, slug = r["name"], r.get("ioc") or "", r.get("iso") or "", slg[i]
+    name, ioc, iso = r["name"], r.get("ioc") or "", r.get("iso") or ""
+    slug = fm["slug"] if fm else slg[i]                  # point 13 : fm = joueur sorti du top 300 (pas de rang, pas de voisins)
     folder, home = paths(circ, lang)
     off = r.get("atp")
     old_ = bool(r.get("atp_old"))
     offd = TX[lang]["offd"].format(n=off, circ=C) if off and not old_ else ""
     title = TX[lang]["title"].format(name=name, note=num(r["note"], lang))
-    desc = TX[lang]["desc"].format(name=name, ioc=ioc, rank=r["rank"], circ=C, note=num(r["note"], lang), off=offd)
+    desc = TX[lang]["desc_f" if fm else "desc"].format(name=name, ioc=ioc, rank=r.get("rank"), circ=C, note=num(r["note"], lang), off=offd)
     canon = f"https://{site_url}/{folder}/{slug}/"
     alt = [(l, f"https://{site_url}/{paths(circ, l)[0]}/{slug}/") for l in ("en", "fr")]
     other = alt[1][1] if lang == "en" else alt[0][1]
@@ -286,8 +293,10 @@ def player_page(r, p, i, ctx, circ, lang, site_url):
     b, f, rc = p.get("bio") or {}, p.get("fiche") or {}, p.get("record") or {}
     sep = " · "
     # en-tête : joueur précédent / suivant, nom, ligne d'infos
-    prev = f'◀ {nr}{i} {fl(R[i - 1].get("iso"))}{plink(i - 1)}' if i > 0 else ""
-    nxt = f'{fl(R[i + 1].get("iso"))}{plink(i + 1)} {nr}{i + 2} ▶' if i < len(R) - 1 else ""
+    prev = f'◀ {nr}{i} {fl(R[i - 1].get("iso"))}{plink(i - 1)}' if not fm and i > 0 else ""
+    nxt = f'{fl(R[i + 1].get("iso"))}{plink(i + 1)} {nr}{i + 2} ▶' if not fm and i < len(R) - 1 else ""
+    if fm:
+        nxt = f'<a href="{home}#rating">{T["fm_top"]}</a>'
     az = fem_fr(T["az"]) if circ == "wta" and lang == "fr" else T["az"]
     meta = [ioc, b.get("age") and T["age"].format(a=b["age"]), _n(b.get("ht")) and num(_n(b["ht"]) / 100, lang, 2) + " m",
             b.get("hand") in ("R", "L") and T[b["hand"]].lower(),
@@ -295,6 +304,8 @@ def player_page(r, p, i, ctx, circ, lang, site_url):
             r.get("rb") and T["rb"], r.get("n14") and T["rhythm"].format(n=r["n14"], s="s" if r["n14"] > 1 and lang == "fr" else ("es" if r["n14"] > 1 else ""))]
     head = (f'<div class="plnav"><span>{prev}</span><span class="sp"></span><a href="/{folder}/">{az}</a><span class="sp"></span><span id="pl-next">{nxt}</span></div>'
             f'<div style="margin:6px 0 10px"><h1 style="margin:0">{fl(iso)}{E(name)}</h1><div class="meta" style="margin:2px 0 0">{sep.join(x for x in meta if x)}</div></div>')
+    if fm:
+        head += f'<div class="fmban">{T["fm_ban"].format(d=d_iso(fm["out"], lang, short=False))}</div>'
     # les 5 cartes
     mv = r.get("mv")
     mvh = "" if "mv" not in r else (f'<span class="mv nw">{"nouveau" if lang == "fr" else "new"}</span>' if mv is None else
@@ -302,7 +313,8 @@ def player_page(r, p, i, ctx, circ, lang, site_url):
     d30 = r.get("d30")
     d30h = "" if d30 is None else f'<br><span class="meta">{T["d30"].format(d=f"<b class=\"{"up" if d30 > 0 else "down" if d30 < 0 else ""}\">{("+" if d30 > 0 else "") + num(d30, lang)}</b>")}</span>'
     c1 = (f'<div class="card"><div class="k">Seeded Rating</div><div class="big">{num(r["note"], lang)}</div><div style="margin-top:4px">'
-          f'Seeded <b>{nr}{r["rank"]}</b>{mvh}' + (f'<span class="tag">{T["inactive"]}</span>' if r.get("inactive") else "") + d30h + "</div></div>")
+          + (f'<span class="meta" style="margin:0">{T["fm_rank"]}</span>' + (f'<br><span class="meta" style="margin:0">{T["fm_few"]}</span>' if fm.get("few") else "") if fm else f'Seeded <b>{nr}{r["rank"]}</b>{mvh}')
+          + (f'<span class="tag">{T["inactive"]}</span>' if r.get("inactive") else "") + d30h + "</div></div>")
     gap = r.get("gap")
     gaph = ""
     if r.get("atp_off") and ctx.get("rank_off"):
@@ -312,7 +324,7 @@ def player_page(r, p, i, ctx, circ, lang, site_url):
     elif gap is not None:
         gaph += (f'<span class="up">{T["under"].format(n=gap)}</span>' if gap >= 3 else f'<span class="down">{T["over"].format(n=-gap)}</span>' if gap <= -3 else T["inline"])
     c2 = f'<div class="card"><div class="k">{T["off"]} {C}</div><div class="v">{("≈" if old_ else "") + nr + str(off) if off else "–"}</div><div>{gaph}</div></div>'
-    srows = "".join(f'<tr><td>{T[s]}</td><td class="n b">{num(r.get(s), lang)}</td><td class="n meta" style="margin:0">{nr}{sum(1 for o in R if (o.get(s) or -1) > (r.get(s) or -1)) + 1}</td></tr>'
+    srows = "".join(f'<tr><td>{T[s]}</td><td class="n b">{num(r.get(s), lang)}</td><td class="n meta" style="margin:0">{"" if fm else nr + str(sum(1 for o in R if (o.get(s) or -1) > (r.get(s) or -1)) + 1)}</td></tr>'
                     for s in SURF if r.get(s) is not None)
     c3 = f'<div class="card"><div class="k">{T["by_surf"]}</div><table style="margin-top:4px">{srows}</table></div>'
     sk = (r.get("sk") or {}).get("all")
@@ -364,7 +376,7 @@ def player_page(r, p, i, ctx, circ, lang, site_url):
              + (f'<table><tr><th>{T["h_year"]}</th><th>{T["h_tourn"]}</th><th>{T["h_cat"]}</th><th>{T["h_fin"]}</th><th>{T["h_score"]}</th><th>{T["h_surf"]}</th></tr>{prow}</table>' if prow else f'<div>{T["pal_none"]}</div>')
              + "</div></div>")
     # colonne de droite : boutons, fiche, bilan, plus belle victoire
-    right = (f'<div class="box"><div class="boxin" style="text-align:center"><a class="btn shb" style="display:inline-block;margin-bottom:6px" href="{home}#player/{slug}">{T["full"]}</a><br>'
+    right = "" if fm else (f'<div class="box"><div class="boxin" style="text-align:center"><a class="btn shb" style="display:inline-block;margin-bottom:6px" href="{home}#player/{slug}">{T["full"]}</a><br>'
              f'<a class="btn" style="display:inline-block" href="{home}#predictor/{slug}">{T["cmp"]}</a></div></div>')
     fr_ = []
     if f.get("birthday"):
@@ -425,7 +437,7 @@ def player_page(r, p, i, ctx, circ, lang, site_url):
     return shell(lang, circ, title, desc if circ == "atp" or lang == "en" else fem_fr(desc), canon, alt, body, site_url, ctx, other, jsonld), alt
 
 
-def index_page(ranking, slg, circ, lang, site_url, ctx):
+def index_page(ranking, slg, circ, lang, site_url, ctx, fms=()):
     T = TX[lang]
     folder, home = paths(circ, lang)
     order = sorted(range(len(ranking)), key=lambda i: slugify(ranking[i]["name"].split()[-1] + " " + ranking[i]["name"]))
@@ -439,11 +451,16 @@ def index_page(ranking, slg, circ, lang, site_url, ctx):
     alt = [(l, f"https://{site_url}/{paths(circ, l)[0]}/") for l in ("en", "fr")]
     other = alt[1][1] if lang == "en" else alt[0][1]
     body = f'<h1>{E(T["idx_t"][circ])}</h1><div class="meta">{E(desc)}</div><ul class="az">{rows}</ul>'
+    if fms:                                  # point 13 : joueurs sortis du top 300 (leur page reste en ligne)
+        fr_ = "".join(f'<li><a class="pl" href="/{folder}/{f["slug"]}/">{fl(f["r"])}{E(f["r"]["name"])}</a> <span class="meta">{num(f["r"]["note"], lang)}</span></li>'
+                      for f in sorted(fms, key=lambda f: slugify(f["r"]["name"].split()[-1] + " " + f["r"]["name"])))
+        body += f'<h2 style="margin-top:18px">{E(LB[lang]["fm_h"])}</h2><ul class="az">{fr_}</ul>'
     return shell(lang, circ, title, desc, canon, alt, body, site_url, ctx, other), alt
 
 
 EXTRA_CSS = """
 .az{columns:3 230px;padding-left:18px;margin:10px 0 0;font-size:13px}.az li{margin:3px 0;break-inside:avoid}.az .meta{margin:0}
+.fmban{background:#fff8e1;border:1px solid #eadfb8;padding:7px 10px;margin:0 0 10px;font-size:13px;color:#5a4a1a}
 .plnav{justify-content:space-between}
 .page{display:block}
 .chm{display:none}
@@ -451,7 +468,7 @@ EXTRA_CSS = """
 """
 
 
-def build(site_data, circ, SITE, site_url, flags_css, site_html="", theme=None):
+def build(site_data, circ, SITE, site_url, flags_css, site_html="", theme=None, former=()):
     """Écrit toutes les pages du circuit ; renvoie la liste des groupes d'adresses (pour le plan du site)."""
     R = site_data["ranking"]
     P = {p["id"]: p for p in site_data.get("players", []) if isinstance(p, dict) and p.get("id")}
@@ -470,6 +487,13 @@ def build(site_data, circ, SITE, site_url, flags_css, site_html="", theme=None):
     groups, n, bad = [], 0, 0
     used = {r.get("iso") for r in R} | {m_.get("opp_iso") for p in P.values() for m_ in (p.get("recent") or [])} \
         | {x[k] for p in P.values() for x in (p.get("pal") or []) for k in (8, 9) if len(x) > k} | {(p.get("best") or {}).get("opp_iso") for p in P.values()}
+    taken, fms = set(slg), []                 # point 13 : pages des joueurs sortis du top 300 (même adresse qu'avant)
+    for f in former or []:
+        s_ = slugify(f["r"]["name"])
+        if s_ and s_ not in taken:
+            taken.add(s_); fms.append({**f, "slug": s_})
+    used |= {f["r"].get("iso") for f in fms} | {m_.get("opp_iso") for f in fms for m_ in (f["p"].get("recent") or [])} \
+        | {x[k] for f in fms for x in (f["p"].get("pal") or []) for k in (8, 9) if len(x) > k}
     (SITE / "seo" / f"site-{circ}.css").write_text((m.group(1) if m else "") + EXTRA_CSS)
     (SITE / "seo" / f"flags-{circ}.css").write_text("\n".join(l for l in flags_css.split("\n") if not l.startswith(".fl-") or l[4:l.index("{")] in used))
     for lang in ("en", "fr"):
@@ -488,7 +512,21 @@ def build(site_data, circ, SITE, site_url, flags_css, site_html="", theme=None):
             (d / "index.html").write_text(html_, encoding="utf-8")
             if lang == "en":
                 groups.append(alt); n += 1
-        html_, alt = index_page(R, slg, circ, lang, site_url, ctx)
+        for f in fms:
+            try:
+                html_, alt = player_page(f["r"], f["p"], None, ctx, circ, lang, site_url, fm=f)
+            except Exception as e:
+                print(f"  page Google ignorée ({circ} {lang} hors top 300 {f['slug']}) : {type(e).__name__}")
+                bad += 1
+                continue
+            for a_, b_ in (theme or {}).items():
+                html_ = html_.replace(a_, b_)
+            d = SITE / folder / f["slug"]
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "index.html").write_text(html_, encoding="utf-8")
+            if lang == "en":
+                groups.append(alt)
+        html_, alt = index_page(R, slg, circ, lang, site_url, ctx, fms)
         for a_, b_ in (theme or {}).items():
             html_ = html_.replace(a_, b_)
         (SITE / folder).mkdir(parents=True, exist_ok=True)
@@ -498,7 +536,7 @@ def build(site_data, circ, SITE, site_url, flags_css, site_html="", theme=None):
     old = SITE / "seo" / "seo.css"
     if old.exists():
         old.unlink()
-    print(f"pages Google ({circ.upper()}) : {n} joueurs × 2 langues + 2 pages index" + (f" ({bad} ignorée(s))" if bad else ""))
+    print(f"pages Google ({circ.upper()}) : {n} joueurs × 2 langues + {len(fms)} hors top 300 + 2 pages index" + (f" ({bad} ignorée(s))" if bad else ""))
     return groups
 
 

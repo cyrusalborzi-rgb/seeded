@@ -230,6 +230,28 @@ calib = pd.read_csv(OUT / f"calibration_titres{SUF}.csv")
 
 # ---- comparateur : face-à-face (tous niveaux, abandons compris, forfaits exclus) + forme récente
 idx = {pid: i for i, pid in enumerate(top.id)}
+# ---- 18/12 (point 13, demande de Cyrus) : un joueur qui sort du top 300 garde sa page Google (mise à jour chaque nuit, mention
+# « hors top 300 »). state/seo_keep*.json = la liste de tous les joueurs passés par le top 300 (id, nom, dates : rien d'autre).
+_kf = STATE / f"seo_keep{SUF}.json"
+try:
+    KEEP = json.loads(_kf.read_text()) if _kf.exists() else {}
+except ValueError:
+    KEEP = {}
+_tdi = date.fromordinal(today).isoformat()
+for _r in top.itertuples(index=False):
+    _k = KEEP.setdefault(_r.id, {"n": _r.name, "in": _tdi})
+    _k["n"], _k["out"] = _r.name, None
+for _pid, _k in KEEP.items():
+    if _pid not in idx and not _k.get("out"):
+        _k["out"] = _tdi
+FORMER = [p_ for p_, k_ in KEEP.items() if k_.get("out") and p_ in sr.hist]
+FSET = set(FORMER)
+if not __import__("os").environ.get("SEEDED_TODAY"):          # aperçu à date simulée : rien n'est enregistré
+    _kf.write_text(json.dumps(KEEP, ensure_ascii=False, indent=0, sort_keys=True))
+if __import__("os").environ.get("SEEDED_FORMER_DEMO"):     # APERÇU UNIQUEMENT : les joueurs juste derrière le 300e font comme s'ils étaient sortis
+    for _pid in list(df.id[300:300 + int(__import__("os").environ["SEEDED_FORMER_DEMO"])]):
+        KEEP[_pid] = {"n": sr.names[_pid], "in": _tdi, "out": _tdi}; FORMER.append(_pid); FSET.add(_pid)
+print("fiches gardées hors top 300 :", len(FORMER))
 RAWCOLS = {"tourney_id", "tourney_name", "tourney_level", "surface", "indoor", "tourney_date", "round", "winner_id", "loser_id", "score",
            "winner_age", "winner_hand", "winner_ht", "loser_age", "loser_hand", "loser_ht", "winner_name", "loser_name", "winner_ioc", "loser_ioc", "winner_rank", "loser_rank",
            "winner_seed", "loser_seed", "winner_entry", "loser_entry"}                 # point 9 : têtes de série et statuts des tableaux passés
@@ -324,7 +346,7 @@ for r in _fin.itertuples(index=False):
          "" if pd.isna(r.score) else str(r.score), "" if pd.isna(r.surface) else str(r.surface), lv, iso, str(r.tourney_id)])
     pal_isos |= {PISO.get(r.winner_id), PISO.get(r.loser_id)}
     for me, opp, won in ((r.winner_id, r.loser_id, 1), (r.loser_id, r.winner_id, 0)):
-        if me in idx:
+        if me in idx or me in FSET:
             on = r.loser_name if won else r.winner_name
             palm.setdefault(me, []).append([f"{d[:4]}-{d[4:6]}-{d[6:8]}", tn, lv, "" if pd.isna(r.surface) else str(r.surface),
                                             "?" if pd.isna(on) else str(on), idx.get(opp), "" if pd.isna(r.score) else str(r.score), won, iso, PISO.get(opp), ("C|" if lv == "C" else "") + evkey(tn),
@@ -336,7 +358,7 @@ print("palmarès :", sum(sum(x[7] for x in v) for v in palm.values()), "titres e
 bio_rows = pd.concat([
     allm[["tourney_date", "winner_id", "winner_age", "winner_hand", "winner_ht"]].set_axis(["d", "id", "age", "hand", "ht"], axis=1),
     allm[["tourney_date", "loser_id", "loser_age", "loser_hand", "loser_ht"]].set_axis(["d", "id", "age", "hand", "ht"], axis=1)])
-bio_rows = bio_rows[bio_rows.id.isin(idx)].sort_values("d")
+bio_rows = bio_rows[bio_rows.id.isin(set(idx) | FSET)].sort_values("d")
 bio = {}
 for pid, g in bio_rows.groupby("id"):
     ag = g.dropna(subset=["age"])
@@ -354,7 +376,7 @@ _rk = pd.concat([allm_all[["tourney_date", "winner_id", "winner_rank"]].set_axis
 _rk = _rk[_rk.id.isin(idx)].dropna(subset=["rk"]).sort_values(["rk", "d"])
 BEST = {pid: (int(g.rk.iloc[0]), str(int(g.d.iloc[0]))) for pid, g in _rk.groupby("id")}
 _car = allm[(allm.tourney_level.astype(str) != "C") & ~allm["round"].astype(str).str.startswith("Q")]
-CAREER = {pid: [int((_car.winner_id == pid).sum()), int((_car.loser_id == pid).sum())] for pid in idx}
+CAREER = {pid: [int((_car.winner_id == pid).sum()), int((_car.loser_id == pid).sum())] for pid in list(idx) + FORMER}
 try:
     _pf = json.loads((DATA / f"ms_profiles_{TOUR}.json").read_text())
 except (OSError, ValueError):
@@ -371,8 +393,7 @@ def _fiche(r):
     return f
 mlabels = [date.fromordinal(d).strftime("%b %y") for d in month_marks]
 SURFS = ["Hard", "Clay", "Grass"]
-players = []
-for r in top.itertuples(index=False):
+def _pentry(r):
     pm = pmatches.get(r.id, [])
     wl = lambda ms: [sum(x["res"] == "W" for x in ms), sum(x["res"] == "L" for x in ms)]
     wins = [x for x in pm if x["res"] == "W"]
@@ -383,7 +404,7 @@ for r in top.itertuples(index=False):
                           and not (k == "tid" and v not in _PD_OK)},     # (point 9 : tid gardé seulement si le tournoi est fini → lien vers son tableau)
                        "date": date.fromordinal(x["dday"]).strftime("%d %b %y"), **({"e": 1} if x["est"] else {}), "opp_iso": PISO.get(x["opp_id"]),
                        "opp_i": idx.get(x["opp_id"])}
-    players.append({
+    return {
         "id": r.id, "bio": bio.get(r.id, {}), "fiche": _fiche(r),
         "history": [[lb, mm.get(r.id)] for lb, mm in zip(mlabels, monthly)] + [["Now", r.note]],
         "record": {"all": wl(pm), **{s.lower(): wl([x for x in pm if x["surf"] == s]) for s in SURFS}, "indoor": wl([x for x in pm if x["in"]]),
@@ -394,7 +415,8 @@ for r in top.itertuples(index=False):
         "best": None if best is None else fmt_m(best),
         "last_day": date.fromordinal(max(x["dday"] for x in pm)).strftime("%d %b %Y") if pm else None,
         "last_e": bool(pm) and max(pm, key=lambda x: x["dday"])["est"],
-        "recent": [fmt_m(x) for x in rec]})
+        "recent": [fmt_m(x) for x in rec]}
+players = [_pentry(r) for r in top.itertuples(index=False)]
 # ---- point 6a : Service / Retour (12 mois, corrigés du niveau de l'adversaire ; hors note Seeded)
 import skills, flags
 _skf = [f for y in (YEAR - 1, YEAR) for f in RAW_FILES(y)] + ONGOING
@@ -881,13 +903,30 @@ try:
     fresh = _fr.get(ONGOING[0].name)          # même fichier que le bandeau « En cours » (circuit principal)
 except Exception:
     fresh = None
+# point 13 : données des joueurs sortis du top 300 (seulement pour leurs pages Google, pas dans la page du site)
+from types import SimpleNamespace as _NS
+former_out = []
+for _pid in FORMER:
+    try:
+        _nm, _nt = sr.names[_pid], round(sr.note(_pid, today), 1)
+        _ioc = flags.fix_ioc(_nm, str(last.at[_pid, "ioc"]) if _pid in last.index else "")
+        _row = {"id": _pid, "name": _nm, "ioc": _ioc, "iso": flags.iso_player(_ioc), "note": _nt, "rank": None,
+                **{s_: round(sr.note(_pid, today, S_), 1) for s_, S_ in (("hard", "Hard"), ("clay", "Clay"), ("grass", "Grass"), ("indoor", "Indoor"))},
+                "atp": int(last_rk.at[_pid, "rank"]) if _pid in last_rk.index else None,
+                "atp_d": date.fromordinal(int(last_rk.at[_pid, "day"])).isoformat() if _pid in last_rk.index else None,
+                "atp_old": bool(_pid in last_rk.index and DATA_DAY - int(last_rk.at[_pid, "day"]) > RANK_STALE),
+                "inactive": bool(today - sr.last_day(_pid) > 90), "n14": sr.n_rhythm(_pid, today), **avg_min(pmatches.get(_pid, []))}
+        former_out.append({"r": _row, "p": _pentry(_NS(id=_pid, name=_nm, note=_nt)), "out": KEEP[_pid]["out"],
+                           "few": sr.n_recent(_pid, today) < RELIABLE_MIN})
+    except Exception as e:                                 # jamais bloquant
+        print("  fiche hors top 300 ignorée :", _pid, type(e).__name__)
 out = {"date": date.fromordinal(today).strftime("%d %b %Y"), "live": live, "fresh": fresh, "rank_off": RANK_OFF,
        "built": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(timespec="minutes"),
        "next": {"en": nxt["next"]["en"], "fr": nxt["next"]["fr"]} if nxt else None,
        "ranking": [{**r_, "ioc": flags.fix_ioc(r_["name"], r_.get("ioc")), "sk": _skrow(r_["id"]), "iso": flags.iso_player(flags.fix_ioc(r_["name"], r_.get("ioc")))} for r_ in json.loads(top.to_json(orient="records"))],
        "tflags": flags.TOURNEYS, "wx": int(TOUR == "wta" and sm.WTA_EXTRA > 0), "pal_isos": sorted(i for i in pal_isos | {i for v in EVH.values() for x in v for i in (x[3], x[6], x[10])} if i),
        "evh": EVH, "evk": {k: 1 for k in EVH}, "pslope": __import__("seeded_model").PROB_SLOPE.get(TOUR, 1.0), "ueff": round(float(1 / np.sqrt(1 + 2 * df["u"].head(100).median())), 4), "retback": __import__("seeded_model").RET_BACK.get(TOUR, 0.0), "ties": ties, "tnext": TNEXT,   # point 10 : drapeaux des tournois du palmarès              # point 1 : nom de tournoi → pays (drapeaux)
-       "circuit": TOUR, "players": players, "season": season, "season_year": YEAR, "cal": CAL, "odds": odds_out, "odds_record": odds_record, "archive": archive_out,
+       "circuit": TOUR, "players": players, "former": former_out, "season": season, "season_year": YEAR, "cal": CAL, "odds": odds_out, "odds_record": odds_record, "archive": archive_out,
        "ao": json.loads(ao.to_json(orient="records")),
        "bilan": json.loads(bilan.to_json(orient="records")),
        "calib": json.loads(calib.to_json(orient="records")),
