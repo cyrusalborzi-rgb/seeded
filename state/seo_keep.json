@@ -322,7 +322,7 @@
 "D0LJ": {
 "in": "2026-12-14",
 "n": "Diego Dedura",
-"out": null
+"out": "2026-12-14"
 },
 "D643": {
 "in": "2026-12-14",
@@ -707,6 +707,11 @@
 "KC12": {
 "in": "2026-12-14",
 "n": "Mitchell Krueger",
+"out": null
+},
+"KC29": {
+"in": "2026-12-14",
+"n": "Nicolas Kicker",
 "out": null
 },
 "KC33": {
