@@ -17,6 +17,14 @@ DATA, SHOTS = ROOT / "data", ROOT / "shots"
 SHIFT = 364                                     # un an plus tard, même jour de la semaine
 
 
+def _cf_noise(m):
+    """20/12 : le compteur Cloudflare (v0.67) refuse les pages servies depuis localhost (CORS) et
+    son envoi échoue alors : c'est normal en répétition, pas une erreur du site → ignoré."""
+    t = m.text or ""
+    loc = (m.location or {}).get("url", "") if hasattr(m, "location") else ""
+    return "cloudflareinsights" in t or "cloudflareinsights" in loc or (t.startswith("Failed to load resource: net::ERR_FAILED") and not loc.startswith("http://localhost"))
+
+
 def fake(day):
     d = dt.date.fromisoformat(day)
     if d < dt.date(2027, 1, 4):
@@ -62,7 +70,7 @@ async def check(day):
                 await pg.clock.install(time=when)
                 errs = []
                 pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)[:160]))
-                pg.on("console", lambda m, errs=errs: errs.append("console: " + m.text[:160]) if m.type == "error" else None)
+                pg.on("console", lambda m, errs=errs: errs.append("console: " + m.text[:160]) if m.type == "error" and not _cf_noise(m) else None)
                 try:
                     await pg.goto(f"http://localhost:8765{path}{hash_}", wait_until="load", timeout=60000)
                     await pg.clock.run_for(4000)
