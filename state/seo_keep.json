@@ -502,7 +502,7 @@
 "GB93": {
 "in": "2026-12-14",
 "n": "Norbert Gombos",
-"out": null
+"out": "2026-12-14"
 },
 "GC88": {
 "in": "2026-12-14",
@@ -602,6 +602,11 @@
 "HG86": {
 "in": "2026-12-14",
 "n": "Lloyd Harris",
+"out": null
+},
+"HG94": {
+"in": "2026-12-14",
+"n": "Benjamin Hassan",
 "out": null
 },
 "HH06": {
