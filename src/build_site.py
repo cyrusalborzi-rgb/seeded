@@ -588,6 +588,7 @@ const T = {
   um_pnone: 'No finished match on that day in our draws.',
   um_t_all: 'All', um_t_res: n => `Finished (${n})`, um_t_up: n => `To play (${n})`, um_h_res: n => `Finished today (${n})`, um_rnone: 'No finished match yet today.',
   um_upnote: 'No order of play for the Challengers: some of these matches will be played tomorrow.',
+  um_late: n => `Result pending (${n})`, um_latenote: 'The tournament should be over, but our source has not sent the result yet: it usually arrives overnight.',
   hm_t: 'Upcoming matches', hm_more: 'All upcoming matches →', home_next_t: 'Next tournaments',
   cal_sum_next: (n, b, nx) => `<b>${n}</b> tournaments, including <b>${b}</b> Grand Slams &amp; Masters 1000.` + (nx ? `<br>Next: <b>${nx}</b>.` : '') + '<br>Seeded title odds are published as soon as each draw is out.',
   cal_sum_past: (n, f, t3) => `<b>${n}</b> tournaments completed.<br>Our pre-tournament favourite won <b>${f}</b> of them; the champion was in our top 3 in <b>${t3}</b>.<br><span class="meta">A 250 or 500 favourite usually has only a 20–35% title chance: a few wins out of many is expected.</span>`,
@@ -789,6 +790,7 @@ const T = {
   um_pnone: 'Aucun match terminé ce jour-là dans nos tableaux.',
   um_t_all: 'Tout', um_t_res: n => `Terminés (${n})`, um_t_up: n => `À jouer (${n})`, um_h_res: n => `Terminés aujourd'hui (${n})`, um_rnone: 'Aucun match terminé pour l\'instant aujourd\'hui.',
   um_upnote: 'Pas d\'ordre de jeu pour les Challengers : certains de ces matchs se joueront demain.',
+  um_late: n => `Résultat en attente (${n})`, um_latenote: 'Le tournoi devrait être fini, mais notre source n\'a pas encore envoyé le résultat : il arrive en général dans la nuit.',
   hm_t: 'Matchs à venir', hm_more: 'Tous les matchs à venir →', home_next_t: 'Prochains tournois',
   cal_sum_next: (n, b, nx) => `<b>${n}</b> tournois, dont <b>${b}</b> Grands Chelems et Masters 1000.` + (nx ? `<br>Prochain : <b>${nx}</b>.` : '') + '<br>Les chances de titre Seeded sont publiées dès la sortie de chaque tableau.',
   cal_sum_past: (n, f, t3) => `<b>${n}</b> tournois terminés.<br>Notre favori d\'avant-tournoi en a gagné <b>${f}</b> ; le vainqueur était dans notre top 3 pour <b>${t3}</b> d\'entre eux.<br><span class="meta">Le favori d\'un 250 ou d\'un 500 n\'a souvent que 20 à 35 % de chances de titre : quelques victoires sur beaucoup de tournois, c\'est normal.</span>`,
@@ -1038,7 +1040,7 @@ function renderC3() {
   } catch (e) {}
   // 3. Le match du jour : le match à venir le plus serré selon Seeded
   try {
-    const m = ((D.upc && D.upc.items) || []).filter(m => m.p != null).sort((a, b) => Math.abs(a.p - .5) - Math.abs(b.p - .5))[0];
+    const m = ((D.upc && D.upc.items) || []).filter(m => m.p != null && !umLate(m)).sort((a, b) => Math.abs(a.p - .5) - Math.abs(b.p - .5))[0];
     if (m) { const x = umDraw(m), p = m.p, last = n => esc(String(n).split(' ').slice(-1)[0]);
       const side = (y, al) => `<div style="display:flex;align-items:center;gap:5px;justify-content:${al}">${flagH(y[1])}<b>${last(y[0])}</b></div>`;
       S.push({k: t('r_match'), h: `<div class="meta" style="margin:0 0 4px">${x ? flagH(x.iso) + esc(x.city) + (x.cat === 'C' ? ' Challenger' : '') + ' · ' : ''}${esc(t('rd_long', m.rd))}</div>` +
@@ -1933,6 +1935,12 @@ const UP = (D.upc && D.upc.items) || [];
 let UMF = 'all', UMD = null;
 const PAST = (D.past && D.past.items) || [];   // point 14 : matchs passés
 const umDraw = m => m.s ? DRAWS.find(x => x.slug === m.s) : null;
+// 21/12 (Cyrus : finale de Guanzate jouée la veille, encore « à jouer ») : quand le tournoi est censé être fini
+// (Challenger : 6 jours après le début ; Grand Chelem : 14 ; Masters à 96 places et plus : 12 ; autres : 7) et que
+// Matchstat n'a pas encore envoyé le résultat, le match n'est plus « à jouer » mais « résultat en attente ».
+const umLate = m => { const x = umDraw(m); if (!x || !x.start) return false;
+  const n = x.cat === 'C' ? 6 : x.cat === 'G' ? 14 : x.cat === 'M' && x.size >= 96 ? 12 : 7;
+  return new Date(Date.parse(x.start + 'T12:00') + n * 864e5).toISOString().slice(0, 10) < new Date().toLocaleDateString('sv-SE'); };
 const umName = sd => sd[5] != null ? plink(sd[5]) : flagH(sd[1]) + (/^Qualifier \d+$/.test(sd[0]) ? `<i>${t('um_q')}</i>` : esc(sd[0]));
 const umTag = sd => sd[2] ? ` <span class="st-sd">[${sd[2]}]</span>` : sd[3] ? ` <span class="st-sd">(${esc(sd[3])})</span>` : '';
 const umWhen = m => m.time ? oWhen(m.time) : t('um_tbd');
@@ -2002,7 +2010,8 @@ function renderMatches() {
   const since = D.past && D.past.since;
   $('#um-meta').innerHTML = PAST.length || !UP.length ? t('um_pmeta', since ? new Date(since + 'T12:00:00').toLocaleDateString(L === 'fr' ? 'fr-FR' : 'en-GB', {day: 'numeric', month: 'long'}) : '') : t('um_meta');
   const isCh = m => { const x = umDraw(m); return x ? x.cat === 'C' : false; };
-  const up = UMD === TD ? UP.filter(m => UMF === 'all' || (UMF === 'C') === isCh(m)) : [];
+  const up0 = UMD === TD ? UP.filter(m => UMF === 'all' || (UMF === 'C') === isCh(m)) : [];
+  const up = up0.filter(m => !umLate(m)), late = up0.filter(umLate);
   const past = PAST.filter(m => m.d === UMD && (UMF === 'all' || (UMF === 'C') === (m.x.cat === 'C')));
   const isTd = UMD === TD && UP.length > 0;
   if (!isTd) UMT = 'all';
@@ -2011,7 +2020,8 @@ function renderMatches() {
   $('#um-f').innerHTML = tabs + ['all', 'main', 'C'].map(k => `<button class="btn${UMF === k ? ' on' : ''}" data-umf="${k}">${t(k === 'all' ? 'um_all' : k === 'C' ? 'um_ch' : 'um_main')}</button>`).join(' ');
   $('#um-sum').innerHTML = '';
   if (!isTd) { $('#um-list').innerHTML = umPastHtml(past, UMD); return; }
-  const secUp = umSec(t('um_t_up', up.length), t('um_upnote')) + umUpHtml(up);
+  const secUp = (up.length || !late.length ? umSec(t('um_t_up', up.length), t('um_upnote')) + umUpHtml(up) : '') +
+    (late.length ? umSec(t('um_late', late.length), t('um_latenote')) + umUpHtml(late) : '');
   const secRes = umSec(t('um_h_res', past.length)) + (past.length ? umPastHtml(past, UMD) : `<p>${t('um_rnone')}</p>`);
   $('#um-list').innerHTML = UMT === 'up' ? secUp : UMT === 'res' ? secRes : secUp + secRes;
 }
