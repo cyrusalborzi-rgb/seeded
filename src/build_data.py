@@ -804,6 +804,44 @@ for e in CAL["events"] + CAL["ch"]:
     e.update({"fav": f_["fav"], "fav_i": idx.get(by_norm.get(_nrm(f_["fav"]))), "fav_at": f_["at"], "repl_of": f_.get("repl_of"),
               "win": w_["win"] if w_ else None, "win_i": w_.get("win_i") if w_ else None, "fav_out": fo_, "fav_ko": fko_})
     cal_favs.append({k2: e[k2] for k2 in ("d", "name", "cat", "surf", "fav", "fav_i", "fav_at", "win", "win_i", "fav_out", "fav_ko", "repl_of")})
+# 21/12 (Cyrus : « dans les tournois passés je retrouve pas notre favori ») : les Challengers de fin de saison ne sont pas dans
+# le calendrier (CAL) → leur « Notre favori » (figé dans state/draw_picks.json) n'arrivait ni dans les Archives ni dans
+# « Tournois passés ». On les ajoute ici, résultat tiré du journal public des matchs (state/match_log*.json) :
+# ✓ titre, ✗ battu sur le court, « non compté » si forfait / abandon (règle B), rien tant qu'il est encore en lice.
+try:
+    _dp = json.loads((STATE / "draw_picks.json").read_text()) if (STATE / "draw_picks.json").exists() else {}
+    _ml = json.loads((STATE / f"match_log{SUF}.json").read_text()).get("m", {}) if (STATE / f"match_log{SUF}.json").exists() else {}
+    _ml = list(_ml.values()) if isinstance(_ml, dict) else _ml
+    _have = {(f["d"], _nrm(f["name"])) for f in cal_favs}
+    for _slug, _p in _dp.items():
+        _rows = [v for v in _ml if (v.get("x") or {}).get("slug") == _slug]
+        if not _rows:
+            continue
+        _x0 = _rows[0]["x"]
+        _nm = re.sub(r"\s*Challenger\s*\d{4}$", "", _x0.get("name") or _x0.get("city") or "").strip()
+        if any(d_ == _x0["start"] and (n_ in _nrm(_nm) or _nrm(_nm) in n_) for d_, n_ in _have):
+            continue
+        _act = _p.get("repl") or _p
+        _fav = _act["fav"]
+        _who = lambda v: (v["a"][0] if v["w"] == "a" else v["b"][0], v["b"][0] if v["w"] == "a" else v["a"][0])
+        _done = [v for v in _rows if v.get("w") in ("a", "b")]
+        _fin = next((v for v in _done if v.get("rd") == "F"), None)
+        _win = _who(_fin)[0] if _fin else None
+        _lost = [v for v in _done if _who(v)[1] == _fav]
+        _fo = ("ret" if _lost[0].get("ret") else None) if _lost else None
+        _ko = 1 if _lost and not _fo else 0
+        _xd = next((x for x in _DI if x.get("slug") == _slug), None)
+        if _xd and _xd.get("pick") and _xd["pick"][0] == _fav and _xd["pick"][4]:
+            _fo, _ko = _xd["pick"][4], 0                                   # même règle que la page Tableaux
+        if _fin and not _lost and _win != _fav and not any(_fav in (v["a"][0], v["b"][0]) for v in _done):
+            _fo = "wo"                                                     # jamais entré sur le court (cas Cazaux à Guanzate)
+        cal_favs.append({"d": _x0["start"], "name": _nm, "cat": _x0.get("cat", "C"), "surf": str(_x0.get("surface", "")).lower(),
+                         "fav": _fav, "fav_i": idx.get(by_norm.get(_nrm(_fav))), "fav_at": _act.get("at"),
+                         "win": _win, "win_i": idx.get(by_norm.get(_nrm(_win))) if _win else None,
+                         "fav_out": _fo, "fav_ko": _ko, "repl_of": _p["fav"] if "repl" in _p else None})
+    cal_favs.sort(key=lambda f: f["d"])
+except Exception as e:                                                     # jamais bloquant
+    print("  favoris des Challengers (draw_picks) ignorés :", type(e).__name__, e)
 print("favoris du calendrier :", len(cal_favs), "(dont", _new, "nouveau(x))", "— date simulée " + _sim_day if _sim_day else "")
 
 # ---- point 18 : Coupe Davis / Billie Jean King Cup
