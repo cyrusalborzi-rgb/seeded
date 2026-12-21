@@ -471,6 +471,8 @@ EXTRA_UNC = {
         ("<tr><td>v0.58</td><td>", "<tr><td>v0.59</td><td>WTA : les pourcentages tiennent maintenant compte de la fiabilité de chaque note (peu de matchs récents ou longue pause → pourcentages plus prudents, notes bien établies un peu plus nettes) ; modèle plus précis</td></tr>\n<tr><td>v0.58</td><td>")],
 }
 
+V0682 = {"en": "<tr><td>v0.68.2</td><td>Player profiles (age, height, plays, coach…): extended to the 300 WTA players (previously 150), and up to about 30 a night once the match-date catch-up is finished (12 before)</td></tr>",
+         "fr": "<tr><td>v0.68.2</td><td>Fiches joueurs (âge, taille, jeu, entraîneur…) : étendues aux 300 joueuses WTA (150 avant), et jusqu'à environ 30 par nuit dès que le rattrapage des dates des matchs est fini (12 avant)</td></tr>"}
 V0681 = {"en": "<tr><td>v0.68.1</td><td>Matches page: when a tournament should be over but the result has not arrived yet, its match shows as “Result pending” (no longer “Upcoming”, nor as Match of the day)</td></tr>",
          "fr": "<tr><td>v0.68.1</td><td>Page Matchs : quand un tournoi devrait être fini mais que le résultat n'est pas encore arrivé, le match s'affiche en « Résultat en attente » (plus en « À jouer », ni en « match du jour »)</td></tr>"}
 V068 = {"en": "<tr><td>v0.68</td><td>Home page: the “Last 12 Grand Slams” card is replaced by a rotating card (Next Grand Slam, Hot / cold, Match of the day, Stat of the day): a different one on each visit, dots or a swipe to see the others</td></tr>",
@@ -566,6 +568,6 @@ def render(lang, f, tour="atp"):
             for a, b in EXTRA_UNC[lang]:
                 assert a in text, ("phrase v0.59 introuvable", lang, a[:60])
                 text = text.replace(a, b, 1)
-            text = text.replace("<tr><td>v0.59</td><td>", V0681[lang] + "\n" + V068[lang] + "\n" + V067[lang] + "\n" + V066[lang] + "\n" + V065[lang] + "\n" + V064[lang] + "\n" + V063[lang] + "\n" + V062[lang] + "\n" + V061[lang] + "\n" + V060[lang] + "\n<tr><td>v0.59</td><td>", 1)   # points 12 et 11
+            text = text.replace("<tr><td>v0.59</td><td>", V0682[lang] + "\n" + V0681[lang] + "\n" + V068[lang] + "\n" + V067[lang] + "\n" + V066[lang] + "\n" + V065[lang] + "\n" + V064[lang] + "\n" + V063[lang] + "\n" + V062[lang] + "\n" + V061[lang] + "\n" + V060[lang] + "\n<tr><td>v0.59</td><td>", 1)   # points 12 et 11
     text = text.format(**vals)
     return _fem(text, lang) if wta else text.replace("A_T_P", "ATP")

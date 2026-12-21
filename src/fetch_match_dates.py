@@ -20,7 +20,8 @@ HOST = "tennis-api-atp-wta-itf.p.rapidapi.com"
 KEY = os.environ.get("MATCHSTAT_KEY", "").strip()
 MAX_CALLS = 42          # par passage (fiches joueurs + dates des matchs)
 PROFILE_MAX = 12        # point 20 : fiches joueurs relevées par passage (le reste du quota va aux dates des matchs)
-PROFILE_TOP = {"atp": 300, "wta": 150}   # fiches des joueurs/joueuses du classement officiel jusqu'à ce rang
+PROFILE_MAX_FREE = 30   # 21/12 (go de Cyrus) : dès que le rattrapage des dates est fini, le quota libéré va aux fiches
+PROFILE_TOP = {"atp": 300, "wta": 300}   # fiches jusqu'à ce rang (21/12 : WTA 150 → 300, comme les 300 joueuses du site depuis v0.58)
 PROFILE_DAYS = 90       # une fiche est relevée à nouveau après 90 jours (entraîneur, poids… peuvent changer)
 RESERVE = 6             # appels gardés pour le classement du lendemain et les relances
 WINDOW = 380            # jours de rattrapage (pages joueurs = 12 mois)
@@ -83,7 +84,7 @@ def _prof(d):
             "residence": inf.get("residence"), "plays": inf.get("plays"), "coach": inf.get("coach") or d.get("coach")}
 
 
-def profiles(today, now):
+def profiles(today, now, cap=PROFILE_MAX):
     """Point 20 : fiches joueurs (date de naissance, jeu, entraîneur, pro depuis…), du n°1 vers le bas, PROFILE_MAX par passage."""
     import urllib.parse
     todo = []
@@ -106,7 +107,7 @@ def profiles(today, now):
     todo.sort(key=lambda t: (t[0], t[1]))
     got, names = 0, []
     for _, tour, x in todo:
-        if got >= PROFILE_MAX or not can_call():
+        if got >= cap or not can_call():
             break
         key = x.get("id") or urllib.parse.quote(x["name"])
         try:
@@ -336,7 +337,11 @@ def main():
         wta_extra(today, now)                    # point 10 : WTA 125 + W100/W75 (priorité de Cyrus avant fiches et dates)
     except Exception as ex:                      # jamais bloquant
         print("WTA 125/ITF : erreur inattendue", ex)
-    profiles(today, now)
+    catch = sum(1 for x in todo if x[0] >= 1)     # tournois passés encore à dater (hors semaine en cours)
+    live = sum(1 for x in todo if x[0] == 0)      # tournois en cours : leurs dates passent avant (place gardée)
+    cap = PROFILE_MAX if catch else max(PROFILE_MAX, PROFILE_MAX_FREE - live)
+    print(f"fiches joueurs : jusqu'à {cap} cette nuit" + (f" (rattrapage des dates en cours : {catch} tournoi(s))" if catch else " (rattrapage des dates fini : quota libéré pour les fiches)"))
+    profiles(today, now, cap)
     got = {"atp": 0, "wta": 0}
     saved = 0
     for _, _, tour, e in todo:
