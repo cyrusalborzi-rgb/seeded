@@ -197,7 +197,7 @@ a.pl{color:#1d3557}
 #p-past .dpr button.dp{font:inherit;font-size:12.5px;cursor:pointer}
 .ps-wk{font-size:11px;font-weight:bold;color:#6f86a3;text-transform:uppercase;letter-spacing:.5px;margin:14px 0 4px}
 .ps-t{width:100%;border-collapse:collapse;font-size:12.5px} .ps-t th{text-align:left;font-size:11px;color:#666;font-weight:normal;padding:2px 6px;border-bottom:1px solid #ddd}
-.ps-t{table-layout:fixed} .ps-t th:nth-child(1){width:27%} .ps-t th:nth-child(2){width:10%} .ps-t th:nth-child(3),.ps-t th:nth-child(4){width:21%}
+.ps-t{table-layout:fixed} .ps-t th:nth-child(1){width:27%} .ps-t th:nth-child(2){width:10%} .ps-t th:nth-child(3),.ps-t th:nth-child(4){width:19%} .ps-t td.ps-fv{white-space:normal}
 .ps-t td{padding:6px;border-bottom:1px solid #eee;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} @media (hover:hover){.ps-t tr:hover td{background:#f6f8fb}}
 .ps-t .ps-nm a{font-weight:bold;color:#1d3557} .ps-t .ct{font-size:10px;padding:0 4px;margin-left:5px;vertical-align:1px} .ps-t .sf{font-size:10px}
 .ps-t .ps-sc{color:#555;white-space:nowrap} .ps-new{font-size:10px;color:#2e7d32;border:1px solid #9ccf9f;padding:0 4px;margin-left:4px}
@@ -1754,10 +1754,12 @@ const psCat = lv => ({G: 'G', M: 'M', c5: '500', c2: '250', C: 'C'})[PCLS[lv]] |
 const psSame = (a, b) => { const x = dNorm(a), y = dNorm(b); return !!x && !!y && (x === y || x.includes(y) || y.includes(x)); };
 function psFav(r) {                                          // « Notre favori » (fichier public des favoris du Calendrier)
   return ((D.archive && D.archive.cal_favs) || []).find(f => Math.abs(new Date(f.d) - new Date(r.d)) <= 3 * 864e5 && psSame(f.name, r.n)) || null; }
-function psFavH(f) {
+function psFavH(f, r) {
   if (!f || !f.fav) return '';
-  const res = f.fav_out && f.win !== f.fav ? ` <span class="meta" style="margin:0">(${t('pick_outs_' + f.fav_out)})</span>`
-    : f.win ? (f.win === f.fav ? ' <span class="okm">✓</span>' : ' <span class="kom">✗</span>') : f.fav_ko ? ' <span class="kom">✗</span>' : '';
+  // 21/12 : vainqueur absent du journal des matchs (finale non relevée) → celui de l'historique du tournoi (r.ch)
+  const win = f.win || (r && r.ch && r.ch[0]) || null;
+  const res = f.fav_out && win !== f.fav ? ` <span class="meta" style="margin:0">(${t('pick_outs_' + f.fav_out)})</span>`
+    : win ? (win === f.fav ? ' <span class="okm">✓</span>' : ' <span class="kom">✗</span>') : f.fav_ko ? ' <span class="kom">✗</span>' : '';
   return (f.fav_i != null ? plink(f.fav_i, f.fav) : esc(f.fav)) + res; }
 const psWho = p => p ? (p[2] != null && R[p[2]] ? plink(p[2], p[0]) : flagH(p[1]) + esc(p[0])) : '–';
 function psRows(list) {                                      // index de la saison + tournois Seeded terminés pas encore dans l'historique
@@ -1800,7 +1802,7 @@ function psList() {
       const nm = t('tour', r.n).replace(/ De /g, ' de ') + (r.num ? ' ' + r.num : '');
       return `<tr><td class="ps-nm"><a href="${href}">${flagH(r.iso || tIso(r.n))}${esc(nm)}</a><span class="ct ${PCLS[r.lv] || ''}">${catLbl(r.lv, r.n, 0)}</span>${r.fresh ? `<span class="ps-new">${t('ps_new')}</span>` : ''}</td>` +
         `<td>${sf ? sfChip(sf) : ''}</td><td data-k="${t('ps_win')}"><b>${psWho(r.ch)}</b></td><td data-k="${t('ps_run')}">${psWho(r.ru)}</td>` +
-        `<td data-k="${t('ps_fin')}" class="ps-sc">${r.sc ? esc(L === 'fr' ? scT(r.sc) : r.sc) : '–'}</td>${anyFav ? `<td data-k="${t('ps_fav')}">${psFavH(f) || '–'}</td>` : ''}</tr>`; };
+        `<td data-k="${t('ps_fin')}" class="ps-sc">${r.sc ? esc(L === 'fr' ? scT(r.sc) : r.sc) : '–'}</td>${anyFav ? `<td class="ps-fv" data-k="${t('ps_fav')}">${psFavH(f, r) || '–'}</td>` : ''}</tr>`; };
     const dl = d => new Date(d + 'T12:00:00').toLocaleDateString(L === 'fr' ? 'fr-FR' : 'en-GB', {day: 'numeric', month: 'short'});
     $('#ps-list').innerHTML = `<div class="meta" style="margin:6px 0 0">${t('ps_n', rows.length)}</div>` +
       Object.keys(W).map(w => `<div class="ps-wk">${t('ps_week', dl(w), W[w].length)}</div><table class="ps-t">${head}<tbody>${W[w].map(row).join('')}</tbody></table>`).join('') +
