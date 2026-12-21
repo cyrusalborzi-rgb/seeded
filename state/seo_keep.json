@@ -24,6 +24,11 @@
 "n": "Luis Carlos Alvarez",
 "out": null
 },
+"A0JW": {
+"in": "2026-12-21",
+"n": "Joaquin Aguilar Cardozo",
+"out": null
+},
 "AE14": {
 "in": "2026-12-14",
 "n": "Daniel Altmaier",
@@ -167,6 +172,11 @@
 "BU13": {
 "in": "2026-12-14",
 "n": "Zizou Bergs",
+"out": null
+},
+"BU70": {
+"in": "2026-12-21",
+"n": "Remy Bertola",
 "out": null
 },
 "BV16": {
@@ -514,6 +524,11 @@
 "n": "Cristian Garin",
 "out": null
 },
+"GF95": {
+"in": "2026-12-21",
+"n": "Hugo Grenier",
+"out": null
+},
 "GH92": {
 "in": "2026-12-14",
 "n": "Borna Gojo",
@@ -642,6 +657,11 @@
 "J0DZ": {
 "in": "2026-12-14",
 "n": "Rafael Jodar",
+"out": null
+},
+"J0F2": {
+"in": "2026-12-21",
+"n": "Spencer Johnson",
 "out": null
 },
 "J551": {
@@ -937,7 +957,7 @@
 "MJ98": {
 "in": "2026-12-14",
 "n": "Facundo Mena",
-"out": null
+"out": "2026-12-21"
 },
 "MK66": {
 "in": "2026-12-14",
@@ -1057,7 +1077,7 @@
 "O660": {
 "in": "2026-12-14",
 "n": "Genaro Alberto Olivieri",
-"out": null
+"out": "2026-12-21"
 },
 "P09O": {
 "in": "2026-12-14",
@@ -1322,7 +1342,7 @@
 "SN54": {
 "in": "2026-12-14",
 "n": "Frederico Ferreira Silva",
-"out": null
+"out": "2026-12-21"
 },
 "SS25": {
 "in": "2026-12-14",
@@ -1417,7 +1437,7 @@
 "U134": {
 "in": "2026-12-14",
 "n": "Yasutaka Uchiyama",
-"out": null
+"out": "2026-12-21"
 },
 "U182": {
 "in": "2026-12-14",
