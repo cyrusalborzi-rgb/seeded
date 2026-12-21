@@ -80,7 +80,7 @@ h1{font-size:19px;margin:10px 0 2px} h2{font-size:14px;margin:0;padding:5px 8px;
 .grid{display:grid;grid-template-columns:1fr 300px;gap:14px}
 .box{margin-bottom:14px} .boxin{border:1px solid #ccc;padding:8px}
 .dpk{display:block;color:#1d3557;font-weight:bold} .dpkb{border:1px solid #c9d3df;background:#f4f7fb;padding:7px 10px;margin:0 0 10px;font-size:14px;max-width:900px}
-.dpkb .okm,.dc .okm{color:#2e7d32;font-weight:bold} .dpkb .kom,.dc .kom{color:#c62828;font-weight:bold}
+.okm{color:#2e7d32;font-weight:bold} .kom{color:#c62828;font-weight:bold}   /* 21/12 (Cyrus) : ✓ vert / ✗ rouge partout */
 .um-box{border:1px solid #ccc;margin:0 0 14px;background:#fff;max-width:900px}
 .um-g{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#eef2f7;border-bottom:1px solid #ccc;padding:7px 10px;font-size:14px}
 .um-g b{color:#1d3557} .um-gm{color:#666;font-size:12px} .um-gl{margin-left:auto;font-size:12.5px}
