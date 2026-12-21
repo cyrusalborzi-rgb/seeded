@@ -128,6 +128,7 @@ __FLAGS_CSS__
 .card .v{font-size:22px;font-weight:bold;color:#1d3557;margin:3px 0}
 .big{font-size:40px;font-weight:bold;color:#1d3557;line-height:1}
 table.fiche{width:100%} table.fiche td{border:0;padding:3px 6px 3px 0;vertical-align:top;white-space:normal !important} table.fiche td:first-child{color:#666;white-space:nowrap !important;width:1%} table.fiche tr{border-bottom:1px solid #f0f0f0}
+.c3r{display:flex;flex-direction:column} .c3d{margin-top:auto;padding-top:8px;display:flex;justify-content:center;gap:2px} .c3d button{width:22px;height:22px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center} .c3d span{width:8px;height:8px;border-radius:50%;background:#c5cdd8;display:block} .c3d button[aria-selected=true] span{background:#1d3557} .c3bar{flex:1;height:7px;background:#dfe5ee;border-radius:4px;overflow:hidden;display:flex} .c3bar>div{background:#1d3557;height:100%}
 .uo{display:flex;gap:7px;align-items:flex-start;margin:3px 0} .uo>span{font-size:14px;line-height:22px} .uo b{font-size:16px}
 .na-row{margin:0 0 6px} .na-row select{max-width:46%} .na-teams{display:flex;gap:10px;margin:6px 0} .na-teams>div{flex:1;border:1px solid #ddd;padding:6px 8px;font-size:13px}
 .na-teams select{width:100%;margin:2px 0;font-size:12px} .na-tie{border-top:1px solid #eee;padding:6px 0} .na-tie:first-child{border-top:0}
@@ -280,7 +281,7 @@ __TCSS__
   <div class="hero">
     <div class="card"><div class="k" data-i="c1k"></div><div class="v" id="h1"></div><div id="h1s"></div></div>
     <div class="card"><div class="k" data-i="c2k"></div><div class="v" id="c2v"></div><div data-i="c2s"></div></div>
-    <div class="card"><div class="k" data-i="c3k"></div><div class="v" id="c3v"></div><div data-i="c3s"></div></div>
+    <div class="card c3r" id="c3card"><div class="k" id="c3k"></div><div id="c3b"></div><div class="c3d" id="c3d"></div></div>
     <div class="card"><div class="k" data-i="c4k"></div><div id="h4"></div></div>
   </div>
   <div class="grid"><div>
@@ -509,8 +510,17 @@ const T = {
   upd_at: w => `updated ${w}`,
   lag: (h, w) => `⚠ No new result from our data source for ${h} h (last one received ${w}): the latest matches may be missing. <a href="#method/9">Why?</a>`,
   ad_lb: 'ADVERTISEMENT · 728×90', ad_mr: 'ADVERTISEMENT · 300×250',
-  c1k: 'Seeded #1', c2k: () => `Model accuracy (ATP, ${F.first_test_year}–${String(F.last_year).slice(2)})`, c2s: () => `vs ${pct(F.main.atp)} for the ATP ranking`, c3k: () => `Last ${F.top3.n} Grand Slams`,
-  c3s: 'champion was in our pre-tournament top 3', c4k: 'Underrated / overrated', uo_up: 'most underrated', uo_down: 'most overrated', uo_more: 'Ranking by gap →',
+  c1k: 'Seeded #1', c2k: () => `Model accuracy (ATP, ${F.first_test_year}–${String(F.last_year).slice(2)})`, c2s: () => `vs ${pct(F.main.atp)} for the ATP ranking`, 
+  r_gs: 'Next Grand Slam', r_gs_live: 'Grand Slam in progress', r_gs_from: d => `from ${d}`, r_gs_odds: (d, p) => `our title odds once the draw is out, around ${d} · our #1: ${p}`,
+  r_gs_fav: (p, v) => `our favourite: ${p} · ${v} to win the title`, r_gs_see: 'Title odds and draw →', r_gs_cal: 'Calendar →',
+  r_form: 'Hot / cold', r_form_s: (v, r) => `${v} pts in 30 days · Seeded #${r}`, r_form_more: 'Seeded rating →',
+  r_match: 'Match of the day', r_match_s: 'the tightest match of the day according to Seeded', r_match_more: "Today's matches →",
+  r_fact: 'Stat of the day', r_more: 'Player page →', rd_long: x => ({F: 'final', SF: 'semi-final', QF: 'quarter-final'})[x] || x,
+  f_streak: p => `straight wins for ${p}, the longest current run`,
+  f_upset: (w, l, tr) => `chance Seeded gave ${w} before beating ${l} (${tr}): the biggest upset of the week`,
+  f_titles: (y, p) => `titles in ${y} for ${p}: nobody has won more this season`,
+  f_young: (p, r) => `years old: ${p} is the youngest player in the Seeded top 100 (#${r})`,
+  c4k: 'Underrated / overrated', uo_up: 'most underrated', uo_down: 'most overrated', uo_more: 'Ranking by gap →',
   ao_mini_t: 'Australian Open 2026 — replay demo (after round 3)', ao_more: 'Full title odds &amp; draw →',
   n1_30: 'in 30 days', n1_off: tl => `Official ${tl} ranking:`, n1_lead: (g, p) => `${g} points ahead of ${p}`,
   ao_s_live: 'live title odds', ao_s_next: 'title odds before the first ball', ao_s_done: 'final odds',
@@ -701,8 +711,17 @@ const T = {
   upd_at: w => `mis à jour le ${w}`,
   lag: (h, w) => `⚠ Aucun nouveau résultat reçu de notre source depuis ${h} h (dernier reçu le ${w}) : les derniers matchs peuvent manquer. <a href="#method/9">Pourquoi ?</a>`,
   ad_lb: 'PUBLICITÉ · 728×90', ad_mr: 'PUBLICITÉ · 300×250',
-  c1k: 'N°1 Seeded', c2k: () => `Précision du modèle (ATP, ${F.first_test_year}-${String(F.last_year).slice(2)})`, c2s: () => `contre ${pct(F.main.atp)} pour le classement ATP`, c3k: () => `${F.top3.n} derniers Grands Chelems`,
-  c3s: 'le vainqueur était dans notre top 3 avant le tournoi', c4k: 'Sous-coté / sur-coté', uo_up: 'le plus sous-coté', uo_down: 'le plus sur-coté', uo_more: 'Classement par écart →',
+  c1k: 'N°1 Seeded', c2k: () => `Précision du modèle (ATP, ${F.first_test_year}-${String(F.last_year).slice(2)})`, c2s: () => `contre ${pct(F.main.atp)} pour le classement ATP`, 
+  r_gs: 'Prochain Grand Chelem', r_gs_live: 'Grand Chelem en cours', r_gs_from: d => `à partir du ${d}`, r_gs_odds: (d, p) => `nos chances de titre dès le tirage, vers le ${d} · notre n°1 : ${p}`,
+  r_gs_fav: (p, v) => `notre favori : ${p} · ${v} de chances de titre`, r_gs_see: 'Chances de titre et tableau →', r_gs_cal: 'Calendrier →',
+  r_form: 'En forme / en panne', r_form_s: (v, r) => `${v} pts en 30 jours · Seeded n°${r}`, r_form_more: 'Classement Seeded →',
+  r_match: 'Le match du jour', r_match_s: 'le match le plus serré du jour selon Seeded', r_match_more: 'Voir les matchs du jour →',
+  r_fact: 'Le chiffre du jour', r_more: 'Sa fiche →', rd_long: x => ({F: 'finale', SF: 'demi-finale', QF: 'quart de finale'})[x] || t('round', x),
+  f_streak: p => `victoires de suite pour ${p} : la plus longue série en cours`,
+  f_upset: (w, l, tr) => `de chances pour ${w} selon Seeded avant sa victoire contre ${l} (${tr}) : la plus grosse surprise de la semaine`,
+  f_titles: (y, p) => `titres en ${y} pour ${p} : personne n'a fait mieux cette saison`,
+  f_young: (p, r) => `ans : ${p} est le plus jeune du top 100 Seeded (n°${r})`,
+  c4k: 'Sous-coté / sur-coté', uo_up: 'le plus sous-coté', uo_down: 'le plus sur-coté', uo_more: 'Classement par écart →',
   ao_mini_t: 'Open d\'Australie 2026 — démo rejouée (après le 3e tour)', ao_more: 'Toutes les probabilités et le tableau →',
   n1_30: 'en 30 jours', n1_off: tl => `Classement officiel ${tl} :`, n1_lead: (g, p) => `${g} points d'avance sur ${p}`,
   ao_s_live: 'chances de titre en direct', ao_s_next: 'chances de titre avant le premier match', ao_s_done: 'chances finales',
@@ -987,7 +1006,81 @@ function renderStatic() {
       $('#dd').insertAdjacentHTML('beforeend', ` <span class="lag">${t('lag', Math.round(h), w)}</span>`); } } catch (e) {}
   $('#rq').placeholder = t('search');
   $('#c2v').innerHTML = `<a class="ql" href="#method/5">${pct(F.main.seeded)}</a>`;
-  $('#c3v').innerHTML = `<a class="ql" href="#method/5">${F.top3.in_top3} / ${F.top3.n}</a>`;
+  renderC3();
+}
+
+// 21/12 (Cyrus) : la carte « 12 derniers Grands Chelems » ne disait pas grand-chose → carte en rotation (mode A) :
+// une carte différente à chaque visite, 4 points pour passer de l'une à l'autre (ou glisser au doigt) ; une carte sans contenu est sautée ;
+// pendant un Grand Chelem, la carte du Grand Chelem s'affiche en premier à la première visite du jour.
+let C3I = null;
+function renderC3() {
+  const box = $('#c3card'); if (!box) return;
+  const td = new Date().toLocaleDateString('sv-SE'), dl = d => new Date(d + 'T12:00').toLocaleDateString(L === 'fr' ? 'fr-FR' : 'en-GB', {day: 'numeric', month: 'short'});
+  const lk = (h, x) => `<div style="margin-top:4px"><a class="ql" href="${h}" style="font-size:12px">${x}</a></div>`;
+  const pn = (n, iso) => { const i = R.findIndex(r => r.name === n); return i >= 0 ? plink(i) : flagH(iso) + esc(n); };
+  const add = d => new Date(Date.parse(d + 'T12:00') + d2 * 864e5).toISOString().slice(0, 10); let d2 = 0;
+  const S = [];
+  // 1. Grand Chelem : en cours (tableau sorti) ou le prochain
+  try {
+    const live = (D.draws || []).find(x => x.cat === 'G' && !x.champ && x.start <= td);
+    if (live) S.push({k: t('r_gs_live'), gs: 1, h: `<div class="v"><a class="ql" href="#tournament/${live.slug}">${esc(dName(live))}</a></div>` +
+      (live.fav ? `<div>${t('r_gs_fav', pn(live.fav[0], (live.fav[1] || '').toLowerCase()), pct(live.fav[2], 0))}</div>` : '') + lk('#tournament/' + live.slug, t('r_gs_see'))});
+    else { const g = (D.cal.events || []).filter(e => e.cat === 'G' && e.d >= td).sort((a, b) => a.d < b.d ? -1 : 1)[0];
+      if (g) { const j = Math.round((Date.parse(g.d) - Date.parse(td)) / 864e5); d2 = -3;
+        S.push({k: t('r_gs'), h: `<div class="v"><a class="ql" href="#calendar">${j ? (L === 'fr' ? 'J-' : 'D-') + j : (L === 'fr' ? 'Aujourd\'hui' : 'Today')}</a></div>` +
+          `<div><b>${esc(t('tour', g.name))}</b> · ${t('r_gs_from', dl(g.d))}</div><div class="meta" style="margin:2px 0 0">${t('r_gs_odds', dl(add(g.d)), plink(0))}</div>`}); } }
+  } catch (e) {}
+  // 2. En forme / en panne : plus forte hausse et plus forte baisse de la note sur 30 jours (joueurs qui ont joué ces 2 dernières semaines)
+  try {
+    const act = R.filter(r => !r.inactive && r.d30 != null && r.n14 > 0), u = [...act].sort((a, b) => b.d30 - a.d30)[0], d = [...act].sort((a, b) => a.d30 - b.d30)[0];
+    const line = (r, up) => `<div class="uo"><span class="${up ? 'up' : 'down'}">${up ? '▲' : '▼'}</span><div><b>${plink(r.rank - 1)}</b><div class="meta" style="margin:0">${t('r_form_s', (r.d30 > 0 ? '+' : '') + fmt(r.d30), r.rank)}</div></div></div>`;
+    if (u && d && u.d30 > 0 && d.d30 < 0) S.push({k: t('r_form'), h: line(u, true) + line(d, false) + lk('#rating', t('r_form_more'))});
+  } catch (e) {}
+  // 3. Le match du jour : le match à venir le plus serré selon Seeded
+  try {
+    const m = ((D.upc && D.upc.items) || []).filter(m => m.p != null).sort((a, b) => Math.abs(a.p - .5) - Math.abs(b.p - .5))[0];
+    if (m) { const x = umDraw(m), p = m.p, last = n => esc(String(n).split(' ').slice(-1)[0]);
+      const side = (y, al) => `<div style="display:flex;align-items:center;gap:5px;justify-content:${al}">${flagH(y[1])}<b>${last(y[0])}</b></div>`;
+      S.push({k: t('r_match'), h: `<div class="meta" style="margin:0 0 4px">${x ? esc(dName(x)) + ' · ' : ''}${esc(t('rd_long', m.rd))}</div>` +
+        `<div style="display:flex;justify-content:space-between;font-size:15px">${side(m.a, 'flex-start')}${side(m.b, 'flex-end')}</div>` +
+        `<div style="display:flex;align-items:center;gap:6px;margin:4px 0"><b style="font-size:13px">${pct(100 * p, 0)}</b><div class="c3bar">${favBar(p)}</div><b style="font-size:13px">${pct(100 * (1 - p), 0)}</b></div>` +
+        `<div class="meta" style="margin:0">${t('r_match_s')}</div>` + lk('#matches', t('r_match_more'))}); }
+  } catch (e) {}
+  // 4. Le chiffre du jour : un type de stat différent chaque jour (parmi ceux qui ont du contenu)
+  try {
+    const F4 = [];
+    const fm = D.form || {}; let bs = 0, bi = null, cap = false;
+    Object.keys(fm).forEach(k => { const f = fm[k] || []; let n = 0; for (const m of f) { if (m[5] === 'W') n++; else break; } if (n > bs) { bs = n; bi = +k; cap = n === f.length; } });
+    if (bs >= 5 && R[bi]) F4.push({v: bs + (cap ? '+' : ''), x: t('f_streak', plink(bi)), h: '#player/' + R[bi].slug});
+    const wk = new Date(Date.parse(td) - 7 * 864e5).toISOString().slice(0, 10);
+    const up = PAST.filter(m => m.d >= wk && !m.ret && m.p != null).map(m => ({m, pw: m.w === 'a' ? m.p : 1 - m.p})).sort((a, b) => a.pw - b.pw)[0];
+    if (up && up.pw < .35) { const m = up.m, W = m.w === 'a' ? m.a : m.b, Lo = m.w === 'a' ? m.b : m.a;
+      F4.push({v: pct(100 * up.pw, 0), x: t('f_upset', pn(W[0], W[1]), pn(Lo[0], Lo[1]), esc(dName(m.x)))}); }
+    const yr = String(D.season_year), idx = (D.pdi || {})[yr] || [], cnt = {};
+    idx.forEach(a => { if (a[7] && a[7][0]) cnt[a[7][0]] = (cnt[a[7][0]] || 0) + 1; });
+    const tb = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
+    if (tb[0] && tb[0][1] >= 2 && (!tb[1] || tb[1][1] < tb[0][1])) F4.push({v: tb[0][1], x: t('f_titles', yr, pn(tb[0][0], (idx.find(a => a[7] && a[7][0] === tb[0][0]) || [])[7][1]))});
+    const pl = D.players || [], yg = R.filter(r => r.rank <= 100).map(r => ({r, a: ((pl.find(q => q.id === r.id) || {}).bio || {}).age})).filter(o => o.a).sort((a, b) => a.a - b.a)[0];
+    if (yg) F4.push({v: yg.a, x: t('f_young', plink(yg.r.rank - 1), yg.r.rank), h: '#player/' + yg.r.slug});
+    if (F4.length) { const f = F4[Math.floor(Date.parse(td) / 864e5) % F4.length];
+      S.push({k: t('r_fact'), h: `<div class="v">${f.v}</div><div>${f.x}</div>` + (f.h ? lk(f.h, t('r_more')) : '')}); }
+  } catch (e) {}
+  if (!S.length) { box.style.display = 'none'; return; }
+  box.style.display = '';
+  if (C3I == null) {
+    let i = 0; try { i = (+(localStorage.getItem('seeded_c3') || -1) + 1) % S.length; localStorage.setItem('seeded_c3', i);
+      if (S[0].gs && localStorage.getItem('seeded_c3gs') !== td) { localStorage.setItem('seeded_c3gs', td); i = 0; } } catch (e) {}
+    C3I = i;
+  }
+  C3I = ((C3I % S.length) + S.length) % S.length;
+  const dots = $('#c3d');
+  dots.style.display = S.length > 1 ? '' : 'none';
+  dots.innerHTML = S.map((s, j) => `<button type="button" aria-label="${esc(s.k)}" title="${esc(s.k)}" aria-selected="${j === C3I}" data-j="${j}"><span></span></button>`).join('');
+  $('#c3k').textContent = S[C3I].k; $('#c3b').innerHTML = S[C3I].h;
+  dots.onclick = e => { const b = e.target.closest('button'); if (b) { C3I = +b.dataset.j; renderC3(); } };
+  if (!box.dataset.sw) { box.dataset.sw = 1; let x0 = null;
+    box.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, {passive: true});
+    box.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) { C3I += dx < 0 ? 1 : -1; renderC3(); } }); }
 }
 
 // ---- mini-courbe de tendance (note relevée chaque semaine sur 6 mois)
