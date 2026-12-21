@@ -237,7 +237,8 @@ try:
     KEEP = json.loads(_kf.read_text()) if _kf.exists() else {}
 except ValueError:
     KEEP = {}
-_tdi = date.fromordinal(today).isoformat()
+# 21/12 : date de sortie = jour réel du passage du robot (pas le dernier jour des données, qui peut dater de plusieurs jours)
+_tdi = date.fromordinal(today).isoformat() if __import__("os").environ.get("SEEDED_TODAY") else date.today().isoformat()
 for _r in top.itertuples(index=False):
     _k = KEEP.setdefault(_r.id, {"n": _r.name, "in": _tdi})
     _k["n"], _k["out"] = _r.name, None
