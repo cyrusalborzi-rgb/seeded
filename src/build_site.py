@@ -1023,7 +1023,7 @@ function renderC3() {
   // 1. Grand Chelem : en cours (tableau sorti) ou le prochain
   try {
     const live = (D.draws || []).find(x => x.cat === 'G' && !x.champ && x.start <= td);
-    if (live) S.push({k: t('r_gs_live'), gs: 1, h: `<div class="v"><a class="ql" href="#tournament/${live.slug}">${esc(dName(live))}</a></div>` +
+    if (live) S.push({k: t('r_gs_live'), gs: 1, h: `<div class="v"><a class="ql" href="#tournament/${live.slug}">${esc(t('tour', live.name.replace(/ \d{4}$/, '')))}</a></div>` +
       (live.fav ? `<div>${t('r_gs_fav', pn(live.fav[0], (live.fav[1] || '').toLowerCase()), pct(live.fav[2], 0))}</div>` : '') + lk('#tournament/' + live.slug, t('r_gs_see'))});
     else { const g = (D.cal.events || []).filter(e => e.cat === 'G' && e.d >= td).sort((a, b) => a.d < b.d ? -1 : 1)[0];
       if (g) { const j = Math.round((Date.parse(g.d) - Date.parse(td)) / 864e5); d2 = -3;
@@ -1041,7 +1041,7 @@ function renderC3() {
     const m = ((D.upc && D.upc.items) || []).filter(m => m.p != null).sort((a, b) => Math.abs(a.p - .5) - Math.abs(b.p - .5))[0];
     if (m) { const x = umDraw(m), p = m.p, last = n => esc(String(n).split(' ').slice(-1)[0]);
       const side = (y, al) => `<div style="display:flex;align-items:center;gap:5px;justify-content:${al}">${flagH(y[1])}<b>${last(y[0])}</b></div>`;
-      S.push({k: t('r_match'), h: `<div class="meta" style="margin:0 0 4px">${x ? esc(dName(x)) + ' · ' : ''}${esc(t('rd_long', m.rd))}</div>` +
+      S.push({k: t('r_match'), h: `<div class="meta" style="margin:0 0 4px">${x ? flagH(x.iso) + esc(x.city) + (x.cat === 'C' ? ' Challenger' : '') + ' · ' : ''}${esc(t('rd_long', m.rd))}</div>` +
         `<div style="display:flex;justify-content:space-between;font-size:15px">${side(m.a, 'flex-start')}${side(m.b, 'flex-end')}</div>` +
         `<div style="display:flex;align-items:center;gap:6px;margin:4px 0"><b style="font-size:13px">${pct(100 * p, 0)}</b><div class="c3bar">${favBar(p)}</div><b style="font-size:13px">${pct(100 * (1 - p), 0)}</b></div>` +
         `<div class="meta" style="margin:0">${t('r_match_s')}</div>` + lk('#matches', t('r_match_more'))}); }
@@ -1055,7 +1055,7 @@ function renderC3() {
     const wk = new Date(Date.parse(td) - 7 * 864e5).toISOString().slice(0, 10);
     const up = PAST.filter(m => m.d >= wk && !m.ret && m.p != null).map(m => ({m, pw: m.w === 'a' ? m.p : 1 - m.p})).sort((a, b) => a.pw - b.pw)[0];
     if (up && up.pw < .35) { const m = up.m, W = m.w === 'a' ? m.a : m.b, Lo = m.w === 'a' ? m.b : m.a;
-      F4.push({v: pct(100 * up.pw, 0), x: t('f_upset', pn(W[0], W[1]), pn(Lo[0], Lo[1]), esc(dName(m.x)))}); }
+      F4.push({v: pct(100 * up.pw, 0), x: t('f_upset', pn(W[0], W[1]), pn(Lo[0], Lo[1]), esc(m.x.city))}); }
     const yr = String(D.season_year), idx = (D.pdi || {})[yr] || [], cnt = {};
     idx.forEach(a => { if (a[7] && a[7][0]) cnt[a[7][0]] = (cnt[a[7][0]] || 0) + 1; });
     const tb = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
