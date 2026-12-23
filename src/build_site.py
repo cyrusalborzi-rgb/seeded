@@ -817,7 +817,7 @@ const T = {
   na_next_t: 'Coupe Davis 2027 — qualifications', na_next_m: '1er tour · 5-7 février 2027 · jours exacts (5-6 ou 6-7) et surface choisis par le pays qui reçoit, à confirmer · le pays qui reçoit est cité en premier',
   na_next_note: 'Chances Seeded sur dur avec les deux meilleurs joueurs de chaque pays : les équipes (annoncées environ 28 jours avant) et la surface peuvent beaucoup changer la donne. « pas assez de données » : moins de deux joueurs classés chez nous pour l\'un des pays. Touche une rencontre pour l\'ouvrir dans le simulateur.',
   na_next_na: 'pas assez de données', na_next_bye: c => `${c} : exemptée du 1er tour, entre au 2e tour (17-19 sept. 2027) contre le vainqueur de Japon–Hongrie.`,
-  na_next_wc: c => `${c} : déjà qualifiée pour le Final 8, en tant que pays hôte.`,
+  na_next_wc: c => `${c} : équipe déjà qualifiée pour le Final 8, en tant que pays hôte.`,
   na_r2_t: d => `2e tour · ${d}`, na_r2_m: c => `Affiches fixées par le tirage ; pays qui reçoit pas encore connu (il choisira les jours exacts). ${c}, finaliste 2026, est exemptée du 1er tour. Les 7 vainqueurs rejoignent l'Italie au Final 8 à Bologne (dates à confirmer).`, cal_tbcd: 'jours exacts à confirmer',
   na_ties_note: 'Simples seulement (notre source n\'a pas les doubles) : une rencontre à 1-1 s\'est jouée au double.', na_none: 'Aucune rencontre dans nos données sur les 12 derniers mois.',
   na_singles: (a, b) => `${a}-${b} en simples`, na_bt: 'bat',
@@ -941,7 +941,7 @@ if (CIRCUIT === 'wta') {
               .replace(/Le plus sous-coté/g, 'La plus sous-cotée').replace(/le plus sous-coté/g, 'la plus sous-cotée').replace(/le plus sur-coté/g, 'la plus sur-cotée').replace(/Ceux qui/g, 'Celles qui').replace(/le mieux classé\b/g, 'la mieux classée')
               .replace(/un autre joueur/g, 'une autre joueuse').replace(/le 1er joueur/g, 'la 1re joueuse').replace(/du joueur/g, 'de la joueuse')
               .replace(/\b([Tt])on joueur\b/g, (m, x) => x + 'a joueuse').replace(/\b([Ss])on favori\b/g, (m, x) => x + 'a favorite').replace(/au joueur/g, 'à la joueuse').replace(/\b([Ll])e joueur\b/g, (m, l) => (l === 'L' ? 'L' : 'l') + 'a joueuse')
-              .replace(/\b([Uu])n joueur\b/g, (m, u) => u + 'ne joueuse').replace(/\bjoueurs\b/g, 'joueuses').replace(/\bJoueurs\b/g, 'Joueuses')
+              .replace(/\b([Uu])n joueur\b/g, (m, u) => u + 'ne joueuse').replace(/\bjoueurs\b/g, 'joueuses').replace(/\bmeilleurs joueuses\b/g, 'meilleures joueuses').replace(/\bJoueurs\b/g, 'Joueuses')
               .replace(/\bjoueur\b/g, 'joueuse').replace(/\bJoueur\b/g, 'Joueuse')
               .replace(/\b([Ll])e favori\b/g, (m, l) => (l === 'L' ? 'L' : 'l') + 'a favorite').replace(/\bun favori\b/g, 'une favorite')
               .replace(/\b([Ff])avoris\b/g, '$1avorites').replace(/\b([Ff])avori\b/g, '$1avorite')
