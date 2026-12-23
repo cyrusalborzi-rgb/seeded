@@ -852,8 +852,11 @@ TEAM_EV = ([("2027-02-05", "Davis Cup — Qualifiers, 1st round", "Coupe Davis �
              ["Spain (2026 finalist) starts here, against Japan or Hungary", "L'Espagne (finaliste 2026) entre ici, contre le Japon ou la Hongrie"]),
             ("2027-11-22", "Davis Cup — Final 8 (Bologna)", "Coupe Davis — Final 8 (Bologne)", None,
              ["Italy already qualified as host", "L'Italie est déjà qualifiée, en tant que pays hôte"])] if TOUR != "wta" else
-           [("2027-04-05", "Billie Jean King Cup — Qualifiers", "Billie Jean King Cup — qualifications", None, None),
-            ("2027-09-20", "Billie Jean King Cup — Finals (Shenzhen)", "Billie Jean King Cup — Finals (Shenzhen)", None, None),
+           [("2027-04-09", "Billie Jean King Cup — Qualifiers", "Billie Jean King Cup — qualifications", ["9–10 Apr", "9-10 avr."],
+             ["7 ties drawn on 21 Dec: see the Billie Jean King Cup page", "7 rencontres tirées le 21 déc. : voir la page Billie Jean King Cup"]),
+            # 21/12 : les Finales 2027 passent aux États-Unis (ville et dates à annoncer) ; la date reste une estimation
+            ("2027-09-20", "Billie Jean King Cup — Finals (USA)", "Billie Jean King Cup — Finals (États-Unis)", None,
+             ["USA already qualified as host · city and dates to be announced", "Les États-Unis sont déjà qualifiés, en tant que pays hôte · ville et dates à annoncer"]),
             ("2027-11-15", "Billie Jean King Cup — Play-offs", "Billie Jean King Cup — play-offs", None, None)])
 for d_, n_, f_, dl_, sub_ in TEAM_EV:
     CAL["events"].append({"d": d_, "name": n_, "fr": f_, "cat": "T", "surf": "", "sure": False, "team": 1, "dl": dl_, "sub": sub_})
@@ -865,7 +868,16 @@ TNEXT = ({"d1": "2027-02-05", "d2": "2027-02-07",
           "bye": "es", "wc": "it",
           # 2e tour (17-19 sept.) fixé par le tableau du tirage : un pays (exempté) ou l'indice d'une rencontre du 1er tour
           "r2d": ["17–19 Sep 2027", "17-19 sept. 2027"],
-          "r2": [["es", 0], [1, 2], [3, 4], [5, 6], [7, 8], [9, 10], [11, 12]]} if TOUR != "wta" else None)
+          "r2": [["es", 0], [1, 2], [3, 4], [5, 6], [7, 8], [9, 10], [11, 12]],
+          # 23/12 : lieux connus (annonces officielles des fédérations) — indice de la rencontre → [EN, FR]
+          "v": {"7": ["London, Copper Box Arena · 5–6 Feb", "Londres, Copper Box Arena · 5-6 févr."]}} if TOUR != "wta" else
+         # 23/12 : Billie Jean King Cup 2027, qualifications (tirage du 21/12, World Tennis) ; vainqueurs → Final 8 aux États-Unis
+         {"d1": "2027-04-09", "d2": "2027-04-10",
+          "ties": [["be", "it"], ["cz", "th"], ["ua", "cn"], ["gb", "br"], ["es", "si"], ["kz", "au"], ["jp", "pl"]],
+          "wc": "us",
+          "t": ["Billie Jean King Cup 2027 — Qualifiers", "Billie Jean King Cup 2027 — qualifications"],
+          "m": ["9–10 April 2027 · the 7 winners join the USA (hosts) in the Final 8 · venues and surfaces to be announced · home nation first (Ukraine–China: host drawn by lot)",
+                "9-10 avril 2027 · les 7 vainqueurs rejoignent les États-Unis (pays hôte) au Final 8 · lieux et surfaces à annoncer · le pays qui reçoit est cité en premier (Ukraine–Chine : pays hôte tiré au sort)"]})
 CAL["events"].sort(key=lambda e: e["d"])
 # (2) rencontres des 12 derniers mois (simples seulement : la source n'a pas les doubles), pays déduits des joueurs
 _tm = allm_all[(allm_all.tourney_level.astype(str) == "D")].copy()

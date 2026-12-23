@@ -606,7 +606,7 @@ const T = {
   recent_note: 'Points won = share of all points won in the match (the core of the Seeded Rating). ≈ = date estimated from the round (our source sometimes only gives the start date of the tournament).',
   d_est: 'Date estimated from the round: our source only gives the start date of this tournament',
   na_h: c => c === 'wta' ? 'Billie Jean King Cup' : 'Davis Cup', na_btn: c => c === 'wta' ? '🏆 Billie Jean King Cup' : '🏆 Davis Cup',
-  na_meta: c => c === 'wta' ? '2027: Qualifiers in April, Finals in Shenzhen in September, Play-offs in November (exact dates to be confirmed).' : '2027: Qualifiers in February and September, Final 8 in Bologna in November (exact dates to be confirmed).',
+  na_meta: c => c === 'wta' ? '2027: Qualifiers on 9–10 April, Final 8 in the USA (city and dates to be announced), Play-offs in November.' : '2027: Qualifiers in February and September, Final 8 in Bologna in November (exact dates to be confirmed).',
   na_sim_t: 'Simulate a tie', na_f_fin: 'Finals (2 singles + 1 doubles)', na_f_qual: 'Qualifiers (4 singles + 1 doubles)',
   na_s1: 'Singles No. 1', na_s2: 'Singles No. 2', na_dbl: 'Doubles', na_rub_t: 'Rubber', na_dbl_lbl: 'Doubles',
   na_note: 'Each rubber uses the Seeded Rating on the chosen surface; the doubles uses the average rating of the two players who play it (we have no doubles ratings). Players are picked by default as the two best of each country on the surface; change them once the teams are announced.',
@@ -808,7 +808,7 @@ const T = {
   recent_note: 'Points gagnés = part de tous les points du match remportés par le joueur (le cœur du Seeded Rating). ≈ = date estimée d\'après le tour (notre source ne donne parfois que la date de début du tournoi).',
   d_est: 'Date estimée d\'après le tour : notre source ne donne que la date de début de ce tournoi',
   na_h: c => c === 'wta' ? 'Billie Jean King Cup' : 'Coupe Davis', na_btn: c => c === 'wta' ? '🏆 Billie Jean King Cup' : '🏆 Coupe Davis',
-  na_meta: c => c === 'wta' ? '2027 : qualifications en avril, Finals à Shenzhen en septembre, play-offs en novembre (dates exactes à confirmer).' : '2027 : qualifications en février et en septembre, Final 8 à Bologne en novembre (dates exactes à confirmer).',
+  na_meta: c => c === 'wta' ? '2027 : qualifications les 9 et 10 avril, Final 8 aux États-Unis (ville et dates à annoncer), play-offs en novembre.' : '2027 : qualifications en février et en septembre, Final 8 à Bologne en novembre (dates exactes à confirmer).',
   na_sim_t: 'Simuler une rencontre', na_f_fin: 'Phase finale (2 simples + 1 double)', na_f_qual: 'Qualifications (4 simples + 1 double)',
   na_s1: 'Simple n°1', na_s2: 'Simple n°2', na_dbl: 'Double', na_rub_t: 'Match', na_dbl_lbl: 'Double',
   na_note: 'Chaque simple utilise le Seeded Rating sur la surface choisie ; le double utilise la moyenne des notes des deux joueurs qui le jouent (nous n\'avons pas de note de double). Par défaut, les deux meilleurs joueurs du pays sur la surface ; change-les quand les équipes sont annoncées.',
@@ -1425,7 +1425,8 @@ function renderNations() {
   // point 16 : Coupe Davis 2027, 1er tour des qualifications (tirage officiel ; chances sur dur avec les 2 meilleurs de chaque pays)
   const TN = D.tnext; $('#na-next-b').style.display = TN ? '' : 'none';
   if (TN) {
-    $('#na-next-m').textContent = t('na_next_m');
+    $('#na-next-m').textContent = TN.m ? TN.m[+(L === 'fr')] : t('na_next_m');
+    if (TN.t) $('#na-next-b h2').textContent = TN.t[+(L === 'fr')];   // 23/12 : titre propre à la BJK Cup côté WTA
     const bh = naCountries('hard'), vh = i => R[i].hard;
     const pp = x => x >= .995 ? '>' + pct(99, 0) : x <= .005 ? '<' + pct(1, 0) : pct(100 * x, 0);   // jamais « 100 % » : rien n'est joué d'avance
     const tieP = (a, b) => { const A = bh[a], B = bh[b]; if (!A || !B || A.length < 2 || B.length < 2) return null;
@@ -1435,11 +1436,12 @@ function renderNations() {
       if (!x || x.w[0] === x.w[1] || Math.max(...x.w) < 3) return null; const k = x.w[0] > x.w[1] ? 0 : 1; return {win: x.c[k], s: `${x.w[k]}–${x.w[1 - k]}`}; };
     const side = v => { if (typeof v === 'string') return `${flagH(v)}<b>${ctryName(v)}</b>`;
       const [a, b] = TN.ties[v], r = tieRes(a, b); return r ? `${flagH(r.win)}<b>${ctryName(r.win)}</b>` : `${flagH(a)}${ctryName(a)} / ${flagH(b)}${ctryName(b)}`; };
-    $('#na-next').innerHTML = TN.ties.map(([a, b]) => { const r = tieRes(a, b);
-      if (r) return `<div class="na-tie na-nx off"><div class="na-nxr"><span>${r.win === a ? '<b>' : ''}${flagH(a)}${ctryName(a)}${r.win === a ? '</b>' : ''} – ${r.win === b ? '<b>' : ''}${flagH(b)}${ctryName(b)}${r.win === b ? '</b>' : ''}</span><span class="p"><b>${r.s}</b></span></div></div>`;
+    const vn = i => TN.v && TN.v[i] ? `<div class="meta" style="margin:2px 0 0">${esc(TN.v[i][+(L === 'fr')])}</div>` : '';   // 23/12 : lieu, quand il est officiel
+    $('#na-next').innerHTML = TN.ties.map(([a, b], i) => { const r = tieRes(a, b);
+      if (r) return `<div class="na-tie na-nx off"><div class="na-nxr"><span>${r.win === a ? '<b>' : ''}${flagH(a)}${ctryName(a)}${r.win === a ? '</b>' : ''} – ${r.win === b ? '<b>' : ''}${flagH(b)}${ctryName(b)}${r.win === b ? '</b>' : ''}</span><span class="p"><b>${r.s}</b></span></div>${vn(i)}</div>`;
       const p = tieP(a, b), fa = p != null && p >= .5;
       return `<div class="na-tie na-nx${p == null ? ' off' : ''}" data-ta="${a}" data-tb="${b}"><div class="na-nxr"><span>${fa ? '<b>' : ''}${flagH(a)}${ctryName(a)}${fa ? '</b>' : ''} – ${p != null && !fa ? '<b>' : ''}${flagH(b)}${ctryName(b)}${p != null && !fa ? '</b>' : ''}</span>
-        <span class="p">${p == null ? t('na_next_na') : `${pp(p)} – ${pp(1 - p)}`}</span></div>${p == null ? '' : `<div class="na-nxb">${favBar(p)}</div>`}</div>`; }).join('');
+        <span class="p">${p == null ? t('na_next_na') : `${pp(p)} – ${pp(1 - p)}`}</span></div>${p == null ? '' : `<div class="na-nxb">${favBar(p)}</div>`}${vn(i)}</div>`; }).join('');
     $('#na-next-x').innerHTML = (TN.r2 ? `<div class="na-r2h">${t('na_r2_t', TN.r2d[+(L === 'fr')])}</div><div class="meta" style="margin:0 0 4px">${t('na_r2_m', ctryName(TN.bye))}</div>` +
       TN.r2.map(([u, v]) => `<div class="na-tie na-r2">${side(u)} <span class="meta" style="margin:0">–</span> ${side(v)}</div>`).join('') : '') + `<div class="na-nxx" style="margin-top:8px">${flagH(TN.wc)}${t('na_next_wc', '<b>' + ctryName(TN.wc) + '</b>')}</div>`;
     document.querySelectorAll('.na-nx:not(.off)').forEach(el => el.onclick = () => {
