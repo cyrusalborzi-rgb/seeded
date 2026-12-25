@@ -471,6 +471,8 @@ EXTRA_UNC = {
         ("<tr><td>v0.58</td><td>", "<tr><td>v0.59</td><td>WTA : les pourcentages tiennent maintenant compte de la fiabilité de chaque note (peu de matchs récents ou longue pause → pourcentages plus prudents, notes bien établies un peu plus nettes) ; modèle plus précis</td></tr>\n<tr><td>v0.58</td><td>")],
 }
 
+V0684 = {"en": "<tr><td>v0.68.4</td><td>Match dates: since 25 December our match source (TennisMyLife) gives the real day of every ATP match, so the catch-up through Matchstat stops; its daily quota now goes to player profiles (about 30 a night)</td></tr>",
+         "fr": "<tr><td>v0.68.4</td><td>Dates des matchs : depuis le 25 décembre, notre source (TennisMyLife) donne le vrai jour de chaque match ATP ; le rattrapage via Matchstat s'arrête et son quota quotidien va aux fiches joueurs (environ 30 par nuit)</td></tr>"}
 V0683 = {"en": "<tr><td>v0.68.3</td><td>Billie Jean King Cup 2027: the 7 Qualifiers ties (9–10 April, draw of 21 December) with our chances, and the Finals moved to the USA in the Calendar; Davis Cup: Great Britain–Peru venue (London, Copper Box Arena, 5–6 February)</td></tr>",
          "fr": "<tr><td>v0.68.3</td><td>Billie Jean King Cup 2027 : les 7 rencontres des qualifications (9-10 avril, tirage du 21 décembre) avec nos chances, et les Finales passées aux États-Unis dans le Calendrier ; Coupe Davis : lieu de Grande-Bretagne–Pérou (Londres, Copper Box Arena, 5-6 février)</td></tr>"}
 V0682 = {"en": "<tr><td>v0.68.2</td><td>Player profiles (age, height, plays, coach…): extended to the 300 WTA players (previously 150), and up to about 30 a night once the match-date catch-up is finished (12 before)</td></tr>",
@@ -570,6 +572,6 @@ def render(lang, f, tour="atp"):
             for a, b in EXTRA_UNC[lang]:
                 assert a in text, ("phrase v0.59 introuvable", lang, a[:60])
                 text = text.replace(a, b, 1)
-            text = text.replace("<tr><td>v0.59</td><td>", V0683[lang] + "\n" + V0682[lang] + "\n" + V0681[lang] + "\n" + V068[lang] + "\n" + V067[lang] + "\n" + V066[lang] + "\n" + V065[lang] + "\n" + V064[lang] + "\n" + V063[lang] + "\n" + V062[lang] + "\n" + V061[lang] + "\n" + V060[lang] + "\n<tr><td>v0.59</td><td>", 1)   # points 12 et 11
+            text = text.replace("<tr><td>v0.59</td><td>", V0684[lang] + "\n" + V0683[lang] + "\n" + V0682[lang] + "\n" + V0681[lang] + "\n" + V068[lang] + "\n" + V067[lang] + "\n" + V066[lang] + "\n" + V065[lang] + "\n" + V064[lang] + "\n" + V063[lang] + "\n" + V062[lang] + "\n" + V061[lang] + "\n" + V060[lang] + "\n<tr><td>v0.59</td><td>", 1)   # points 12 et 11
     text = text.format(**vals)
     return _fem(text, lang) if wta else text.replace("A_T_P", "ATP")

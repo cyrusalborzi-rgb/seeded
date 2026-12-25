@@ -326,6 +326,10 @@ def main():
                 age = (today - d0).days
                 if age < 0 or age > WINDOW:
                     continue
+                if tour == "atp" and age >= LIVE_DAYS:
+                    # 26/12 (go de Cyrus) : depuis le 25/12, TennisMyLife donne la vraie date de chaque match ATP
+                    # (Challengers compris) → plus de rattrapage des tournois passés ; le quota va aux fiches joueurs
+                    continue
                 sv = seasons.get(str(e["id"]))
                 if not sv or (not sv.get("final") and sv.get("fetched", "")[:10] < today.isoformat()):
                     # ordre : tournois en cours (les deux circuits), puis rattrapage WTA (aucune date par match dans
