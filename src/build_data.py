@@ -72,6 +72,9 @@ if TNAME:
 import match_dates
 _recent = m[m.day >= m.day.max() - 400]
 EST = match_dates.estimate(zip(_recent.tourney_id, _recent["round"], _recent.day, _recent.tourney_level), wta=(TOUR == "wta"))
+import sys as _s; _top = m.sort_values("day").tail(5)
+print("DBG max day", int(m.day.max()), "recent", len(_recent), "EST", len(EST), file=_s.stderr)
+print("DBG top", [(str(x.tourney_id), str(x.tourney_name), int(x.day), str(getattr(x, "source", ""))) for x in _top.itertuples()], file=_s.stderr)
 # vraies dates relevées chez Matchstat (fetch_match_dates.py, cache privé) : (vainqueur, perdant) → dates des matchs
 MSD = match_dates.load_real(DATA / f"match_dates_{TOUR}.json")
 _msd_hit = _msd_try = 0
