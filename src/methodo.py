@@ -471,8 +471,8 @@ EXTRA_UNC = {
         ("<tr><td>v0.58</td><td>", "<tr><td>v0.59</td><td>WTA : les pourcentages tiennent maintenant compte de la fiabilité de chaque note (peu de matchs récents ou longue pause → pourcentages plus prudents, notes bien établies un peu plus nettes) ; modèle plus précis</td></tr>\n<tr><td>v0.58</td><td>")],
 }
 
-V0685 = {"en": "<tr><td>v0.68.5</td><td>Calendar: 2027 Challengers up to the week of 5 April (62 events, official ATP version of 9 December 2026), previously up to 1 February</td></tr>",
-         "fr": "<tr><td>v0.68.5</td><td>Calendrier : Challengers 2027 jusqu'à la semaine du 5 avril (62 tournois, version officielle ATP du 9 décembre 2026), contre le 1er février avant</td></tr>"}
+V0685 = {"en": "<tr><td>v0.68.5</td><td>Calendar: 2027 Challengers up to the week of 5 April (62 events, official ATP version of 9 December 2026), previously up to 1 February; WTA Calendar: first 2027 WTA 125 tournaments (official WTA calendar), with a “WTA 125” filter</td></tr>",
+         "fr": "<tr><td>v0.68.5</td><td>Calendrier : Challengers 2027 jusqu'à la semaine du 5 avril (62 tournois, version officielle ATP du 9 décembre 2026), contre le 1er février avant ; calendrier WTA : premiers WTA 125 de 2027 (calendrier officiel WTA), avec un filtre « WTA 125 »</td></tr>"}
 V0684 = {"en": "<tr><td>v0.68.4</td><td>Match dates: since 25 December our match source (TennisMyLife) gives the real day of every ATP match, so the catch-up through Matchstat stops; its daily quota now goes to player profiles (about 30 a night)</td></tr>",
          "fr": "<tr><td>v0.68.4</td><td>Dates des matchs : depuis le 25 décembre, notre source (TennisMyLife) donne le vrai jour de chaque match ATP ; le rattrapage via Matchstat s'arrête et son quota quotidien va aux fiches joueurs (environ 30 par nuit)</td></tr>"}
 V0683 = {"en": "<tr><td>v0.68.3</td><td>Billie Jean King Cup 2027: the 7 Qualifiers ties (9–10 April, draw of 21 December) with our chances, and the Finals moved to the USA in the Calendar; Davis Cup: Great Britain–Peru venue (London, Copper Box Arena, 5–6 February)</td></tr>",

@@ -1,0 +1,118 @@
+{
+ "source": "Calendrier WTA 125 officiel (wtatennis.com, page « WTA 125 Tournaments », relevé à la main par Cyrus le 2026-12-26). La WTA le publie en plusieurs fois : compléter ce fichier à chaque nouvelle publication.",
+ "asof": "2026-12-26",
+ "events": [
+  {
+   "d": "2027-01-04",
+   "name": "Canberra",
+   "ctry": "AUS",
+   "lvl": 125,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-01-25",
+   "name": "Manila",
+   "ctry": "PHI",
+   "lvl": 125,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-02-01",
+   "name": "Pune",
+   "ctry": "IND",
+   "lvl": 125,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-02-01",
+   "name": "Perth 1",
+   "ctry": "AUS",
+   "lvl": 125,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-02-08",
+   "name": "Oeiras 1",
+   "ctry": "POR",
+   "lvl": 125,
+   "surf": "IH",
+   "sure": true
+  },
+  {
+   "d": "2027-02-08",
+   "name": "Perth 2",
+   "ctry": "AUS",
+   "lvl": 125,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-02-08",
+   "name": "Hua Hin",
+   "ctry": "THA",
+   "lvl": 125,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-02-15",
+   "name": "Oeiras 2",
+   "ctry": "POR",
+   "lvl": 125,
+   "surf": "IH",
+   "sure": true
+  },
+  {
+   "d": "2027-02-22",
+   "name": "Les Sables d'Olonne",
+   "ctry": "FRA",
+   "lvl": 125,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-02-22",
+   "name": "Antalya 1",
+   "ctry": "TUR",
+   "lvl": 125,
+   "surf": "CL",
+   "sure": true
+  },
+  {
+   "d": "2027-03-01",
+   "name": "Antalya 2",
+   "ctry": "TUR",
+   "lvl": 125,
+   "surf": "CL",
+   "sure": true
+  },
+  {
+   "d": "2027-03-08",
+   "name": "Austin",
+   "ctry": "USA",
+   "lvl": 125,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-03-22",
+   "name": "Dubrovnik",
+   "ctry": "CRO",
+   "lvl": 125,
+   "surf": "CL",
+   "sure": true
+  },
+  {
+   "d": "2027-12-27",
+   "name": "Austin 2",
+   "ctry": "USA",
+   "lvl": 125,
+   "surf": "H",
+   "sure": true
+  }
+ ]
+}

@@ -577,6 +577,8 @@ const T = {
   cal_none: 'The 2027 calendar is coming very soon.',
   cal_chNote: (upto, v) => `The ATP releases the 2027 Challenger calendar in several parts: tournaments up to the week of ${upto} so far${v ? ' (ATP version of ' + v + ')' : ''}. More will be added as they are announced.`,
   cal_sum_ch: n => `<b>${n}</b> Challengers announced so far for 2027.`,
+  cal_sum_chW: n => `<b>${n}</b> WTA 125 tournaments announced so far for 2027.`, cal_noCW: 'The 2027 WTA 125 calendar is released by the WTA in several parts: coming soon.',
+  cal_chNoteW: (upto, v) => `The WTA releases its 2027 WTA 125 calendar in several parts: tournaments up to the week of ${upto} so far (official WTA calendar${v ? ', as of ' + v : ''}). More will be added as they are announced.`,
   surf2: c => ({H: 'Hard', IH: 'Indoor', CL: 'Clay', G: 'Grass'})[c], cal_more: 'Full calendar →',
   um_t: 'Matches', um_meta: 'Every match whose two players are known, in the draws we follow (main tour and Challengers), with the Seeded chance of each player. The bookmakers\' figure is shown when we have it, for information. Days and times are not known yet for the Challengers. Updated with every new result we receive (usually a few hours after the match).',
   um_none: 'No upcoming match in our draws right now. They appear as soon as a draw is made (the 2027 season starts in the last days of December).',
@@ -779,6 +781,8 @@ const T = {
   cal_none: 'Le calendrier 2027 arrive très bientôt.',
   cal_chNote: (upto, v) => `L'ATP publie le calendrier Challenger 2027 en plusieurs fois : pour l'instant, les tournois jusqu'à la semaine du ${upto}${v ? ' (version ATP du ' + v + ')' : ''}. La suite sera ajoutée au fur et à mesure.`,
   cal_sum_ch: n => `<b>${n}</b> Challengers annoncés pour l'instant en 2027.`,
+  cal_sum_chW: n => `<b>${n}</b> tournois WTA 125 annoncés pour l'instant en 2027.`, cal_noCW: 'Le calendrier WTA 125 2027 est publié par la WTA en plusieurs fois : bientôt ici.',
+  cal_chNoteW: (upto, v) => `La WTA publie le calendrier WTA 125 2027 en plusieurs fois : pour l'instant, les tournois jusqu'à la semaine du ${upto} (calendrier officiel WTA${v ? ', relevé le ' + v : ''}). La suite sera ajoutée dès sa publication.`,
   surf2: c => ({H: 'Dur', IH: 'Indoor', CL: 'Terre battue', G: 'Gazon'})[c], cal_more: 'Tout le calendrier →',
   um_t: 'Matchs', um_meta: 'Tous les matchs dont les deux joueurs sont connus, dans les tableaux que nous suivons (circuit principal et Challengers), avec les chances Seeded de chacun. Le chiffre des bookmakers est affiché quand on l\'a, pour info. Jours et heures pas encore connus pour les Challengers. Mis à jour à chaque nouveau résultat reçu (en général quelques heures après le match).',
   um_none: 'Aucun match à venir dans nos tableaux pour l\'instant. Ils apparaissent dès qu\'un tableau est tiré (la saison 2027 démarre dans les derniers jours de décembre).',
@@ -1169,7 +1173,8 @@ const inSf = (c, sf) => sf === 'hard' ? ['H', 'IH'].includes(c) : SFKEY[c] === s
 const sfChip = c => `<a class="sf ${c}" href="#surface/${SFKEY[c]}">${t('surf2', c)}</a>`;
 const CATF = {G: 'big', M: 'big', F: 'big', '500': '500', '250': '250', C: 'C'};
 const catChip = (c, lvl) => c === 'T' ? `<a class="ct T" href="#nations">${D.circuit === 'wta' ? 'BJK Cup' : (L === 'fr' ? 'Coupe Davis' : 'Davis Cup')}</a>` : catChip0(c, lvl);
-const catChip0 = (c, lvl) => CATF[c] ? `<a class="ct ${({'500': 'c5', '250': 'c2'})[c] || c}" href="#calendar/${CATF[c]}">${t('cat', c)}${lvl ? ' ' + lvl : ''}</a>` : `<span class="ct ${c}">${t('cat', c)}${lvl ? ' ' + lvl : ''}</span>`;
+// 26/12 : côté WTA, la catégorie « C » du calendrier = WTA 125
+const catChip0 = (c, lvl) => c === 'C' && CIRCUIT === 'wta' ? `<a class="ct C" href="#calendar/C">WTA 125</a>` : CATF[c] ? `<a class="ct ${({'500': 'c5', '250': 'c2'})[c] || c}" href="#calendar/${CATF[c]}">${t('cat', c)}${lvl ? ' ' + lvl : ''}</a>` : `<span class="ct ${c}">${t('cat', c)}${lvl ? ' ' + lvl : ''}</span>`;
 const dfmt = (iso, sure = true) => { const d = new Date(iso + 'T12:00:00');
   return sure ? d.toLocaleDateString(L === 'fr' ? 'fr-FR' : 'en-GB', {day: 'numeric', month: 'short'}) : t('tbc'); };
 const monthName = iso => { const s = new Date(iso + 'T12:00:00').toLocaleDateString(L === 'fr' ? 'fr-FR' : 'en-GB', {month: 'long', year: 'numeric'}); return s[0].toUpperCase() + s.slice(1); };
@@ -1180,7 +1185,7 @@ const nextEv = () => D.cal.events.find(e => e.d >= today && !e.team);
 let calCat = 'all';
 const catOk = c => calCat === 'all' ? true : calCat === 'big' ? ['G', 'M', 'F'].includes(c) : c === calCat;
 function renderCalendar() {
-  document.querySelectorAll('[data-cc]').forEach(b => { b.classList.toggle('on', b.dataset.cc === calCat); b.style.display = b.dataset.cc === 'C' && CIRCUIT === 'wta' ? 'none' : ''; b.innerHTML = /^\d+$/.test(b.dataset.cc) ? TL + ' ' + b.dataset.cc : b.dataset.cc === 'C' ? 'Challenger' : t('cc_' + b.dataset.cc); });
+  document.querySelectorAll('[data-cc]').forEach(b => { b.classList.toggle('on', b.dataset.cc === calCat); b.style.display = b.dataset.cc === 'C' && CIRCUIT === 'wta' && !(D.cal.ch || []).length ? 'none' : ''; b.innerHTML = /^\d+$/.test(b.dataset.cc) ? TL + ' ' + b.dataset.cc : b.dataset.cc === 'C' ? (CIRCUIT === 'wta' ? 'WTA 125' : 'Challenger') : t('cc_' + b.dataset.cc); });
   const nx = nextEv();
   {
     $('#cal-h').textContent = t('cal_h', CALY); $('#cal-meta').textContent = t('cal_meta'); $('#cal-na').textContent = t('na_btn', D.circuit);
@@ -1195,12 +1200,13 @@ function renderCalendar() {
       h += `<tr class="${nx && e === nx ? 'nx' : ''}"><td class="${e.sure ? '' : 'tbc'}">${e.dl ? e.dl[+(L === 'fr')] : dfmt(e.d, e.sure)}</td><td>${e.team ? `<a class="ql" href="#nations"><b>${esc(L === 'fr' && e.fr ? e.fr : e.name)}</b></a>` + (e.sub ? `<div class="meta" style="margin:1px 0 0;white-space:normal">${esc(e.sub[+(L === 'fr')])}${e.dl ? ' · ' + t('cal_tbcd') : ''}</div>` : '') : evA(e.hk, ['G', 'M', 'F'].includes(e.cat) ? '<b>' + tf(e.name) + '</b>' : e.iso ? flagH(e.iso) + t('tour', e.name) : tf(e.name))}${e.ctry && !e.iso ? ` <span class="meta" style="margin:0">${e.ctry}</span>` : ''}${dLink(e)}${fv}</td>
         <td>${catChip(e.cat, e.lvl)}</td><td>${e.surf ? sfChip(e.surf) : '–'}</td></tr>`;
     });
-    if (calCat === 'C' && !CH.length) h += `<tr><td colspan="4" class="z">${t('cal_noC')}</td></tr>`;
+    const W = CIRCUIT === 'wta' ? 'W' : '';   // 26/12 : textes propres aux WTA 125
+    if (calCat === 'C' && !CH.length) h += `<tr><td colspan="4" class="z">${t('cal_noC' + W)}</td></tr>`;
     if (!rows.length && calCat !== 'C') h += `<tr><td colspan="4" class="z" style="white-space:normal">${t('cal_none')}</td></tr>`;
     $('#cal-t').innerHTML = h;
     const ev = rows;
-    const chNote = CH.length && ['all', 'C'].includes(calCat) ? '<br><span class="meta">' + t('cal_chNote', dfmt(CH[CH.length - 1].d), D.cal.ch_asof ? dfmt(D.cal.ch_asof) : '') + '</span>' : '';
-    $('#cal-sum').innerHTML = calCat === 'C' ? t('cal_sum_ch', CH.length) + chNote : t('cal_sum_next', ev.filter(e => !e.team).length, ev.filter(e => ['G', 'M'].includes(e.cat)).length, nx ? `${t('tour', nx.name)} (${nx.sure ? dfmt(nx.d) : monthName(nx.d)})` : '') + chNote;
+    const chNote = CH.length && ['all', 'C'].includes(calCat) ? '<br><span class="meta">' + t('cal_chNote' + W, dfmt(CH[CH.length - 1].d), D.cal.ch_asof ? dfmt(D.cal.ch_asof) : '') + '</span>' : '';
+    $('#cal-sum').innerHTML = calCat === 'C' ? t('cal_sum_ch' + W, CH.length) + chNote : t('cal_sum_next', ev.filter(e => !e.team).length, ev.filter(e => ['G', 'M'].includes(e.cat)).length, nx ? `${t('tour', nx.name)} (${nx.sure ? dfmt(nx.d) : monthName(nx.d)})` : '') + chNote;
   }
 }
 let SF = 'hard';
