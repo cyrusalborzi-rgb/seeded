@@ -14,9 +14,15 @@ SURF = {"H": "H", "HI": "IH", "IH": "IH", "C": "CL", "CL": "CL", "IC": "CL", "G"
 ROW = re.compile(r"^(?:(\d{1,2}) (\d{1,2})-([A-Z][a-z]{2}) )?(.+?) ([A-Z]{3}) (50|75|100|125|175) (?:USD|EUR) [\d,]+ (IH|HI|IC|H|CL|C|G)\b(.*)$")
 text, published = "", None
 with pdfplumber.open(pdf) as p:
+    prev = False
     for pg in p.pages:
         t = pg.extract_text() or ""
-        if f"{year} Calendar Revised" in t:            # pages Challenger de l'année voulue
+        # pages Challenger de l'année voulue ; 26/12 : la dernière page d'une version n'a parfois pas le pied
+        # « 20xx Calendar Revised » → on garde aussi la page qui suit une page de l'année (« Page n of m »)
+        other = re.search(r"(\d{4}) Calendar Revised", t)
+        keep = f"{year} Calendar Revised" in t or (prev and "Published:" in t and not other)
+        prev = keep
+        if keep:
             text += t + "\n"
             m = re.search(r"Published: (\d{2})/(\d{2})/(\d{4})", t)
             if m:
@@ -33,6 +39,7 @@ for line in text.splitlines():
         continue
     city = re.sub(r",\s*[A-Z]{2}$", "", city).strip()            # « Baton Rouge, LA » -> « Baton Rouge »
     city = re.sub(r"\s+(\d)(,|$)", r" \1", city).strip()          # « San Diego 1 »
+    city = {"Cherbourg-en-Corentin": "Cherbourg-en-Cotentin"}.get(city, city)   # coquille du PDF ATP (9/12/2026)
     events.append({"d": cur, "name": city, "ctry": ctry, "lvl": int(lvl), "surf": SURF[surf], "sure": True})
 out = Path(__file__).resolve().parents[1] / "tournaments" / f"challenger_{year}.json"
 old = json.loads(out.read_text()) if out.exists() else {"events": []}

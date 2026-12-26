@@ -448,8 +448,9 @@ season.sort(key=lambda x: x["d"])
 _calf = TOURNAMENTS / f"calendar_2027{SUF}.json"
 CAL = json.loads(_calf.read_text()) if _calf.exists() else {"events": [], "source": None}
 # point 30 : Challengers 2027, publiés par l'ATP en plusieurs fois (tools/import_challengers.py)
-_chf = TOURNAMENTS / "challenger_2027.json"
-_ch = json.loads(_chf.read_text()) if (_chf.exists() and TOUR == "atp") else {"events": [], "asof": None}
+# 26/12 : côté WTA, même liste pour les WTA 125 (calendrier officiel WTA, tournaments/wta125_2027.json)
+_chf = TOURNAMENTS / ("challenger_2027.json" if TOUR == "atp" else "wta125_2027.json")
+_ch = json.loads(_chf.read_text()) if _chf.exists() else {"events": [], "asof": None}
 CAL["ch"], CAL["ch_asof"] = _ch["events"], _ch.get("asof")
 for e in CAL["ch"]:
     e["iso"] = flags.IOC.get(e.get("ctry"))          # point 1 : drapeau du pays du Challenger
