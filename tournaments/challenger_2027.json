@@ -1,6 +1,6 @@
 {
- "source": "Calendrier Challenger officiel ATP (PDF « 2026-27 ATP Challenger calendar », pages 2027 publiées le 2026-11-13). L'ATP le publie en plusieurs fois : relancer tools/import_challengers.py avec chaque nouvelle version.",
- "asof": "2026-11-13",
+ "source": "Calendrier Challenger officiel ATP (PDF « 2026-27 ATP Challenger calendar », pages 2027 publiées le 2026-12-09). L'ATP le publie en plusieurs fois : relancer tools/import_challengers.py avec chaque nouvelle version.",
+ "asof": "2026-12-09",
  "events": [
   {
    "d": "2027-01-04",
@@ -176,6 +176,326 @@
    "ctry": "USA",
    "lvl": 75,
    "surf": "IH",
+   "sure": true
+  },
+  {
+   "d": "2027-02-08",
+   "name": "Pau",
+   "ctry": "FRA",
+   "lvl": 125,
+   "surf": "IH",
+   "sure": true
+  },
+  {
+   "d": "2027-02-08",
+   "name": "Brisbane 2",
+   "ctry": "AUS",
+   "lvl": 75,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-02-08",
+   "name": "Monastir 1",
+   "ctry": "TUN",
+   "lvl": 50,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-02-08",
+   "name": "Chennai",
+   "ctry": "IND",
+   "lvl": 50,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-02-15",
+   "name": "Lille",
+   "ctry": "FRA",
+   "lvl": 125,
+   "surf": "IH",
+   "sure": true
+  },
+  {
+   "d": "2027-02-15",
+   "name": "Monastir 2",
+   "ctry": "TUN",
+   "lvl": 50,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-02-15",
+   "name": "Pune 1",
+   "ctry": "IND",
+   "lvl": 50,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-02-22",
+   "name": "Saint-Brieuc",
+   "ctry": "FRA",
+   "lvl": 100,
+   "surf": "IH",
+   "sure": true
+  },
+  {
+   "d": "2027-02-22",
+   "name": "Pune 2",
+   "ctry": "IND",
+   "lvl": 50,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-03-01",
+   "name": "Thionville",
+   "ctry": "FRA",
+   "lvl": 100,
+   "surf": "IH",
+   "sure": true
+  },
+  {
+   "d": "2027-03-01",
+   "name": "Brasilia",
+   "ctry": "BRA",
+   "lvl": 75,
+   "surf": "CL",
+   "sure": true
+  },
+  {
+   "d": "2027-03-01",
+   "name": "Kigali 1",
+   "ctry": "RWA",
+   "lvl": 75,
+   "surf": "CL",
+   "sure": true
+  },
+  {
+   "d": "2027-03-01",
+   "name": "Lugano",
+   "ctry": "SUI",
+   "lvl": 75,
+   "surf": "IH",
+   "sure": true
+  },
+  {
+   "d": "2027-03-01",
+   "name": "New Delhi",
+   "ctry": "IND",
+   "lvl": 50,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-03-08",
+   "name": "Cap Cana",
+   "ctry": "DOM",
+   "lvl": 175,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-03-08",
+   "name": "Phoenix",
+   "ctry": "USA",
+   "lvl": 175,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-03-08",
+   "name": "Kigali 2",
+   "ctry": "RWA",
+   "lvl": 100,
+   "surf": "CL",
+   "sure": true
+  },
+  {
+   "d": "2027-03-08",
+   "name": "Cherbourg-en-Cotentin",
+   "ctry": "FRA",
+   "lvl": 75,
+   "surf": "IH",
+   "sure": true
+  },
+  {
+   "d": "2027-03-08",
+   "name": "Santiago",
+   "ctry": "CHI",
+   "lvl": 75,
+   "surf": "CL",
+   "sure": true
+  },
+  {
+   "d": "2027-03-08",
+   "name": "Hersonissos 1",
+   "ctry": "GRE",
+   "lvl": 50,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-03-15",
+   "name": "Cuernavaca",
+   "ctry": "MEX",
+   "lvl": 75,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-03-15",
+   "name": "Murcia",
+   "ctry": "ESP",
+   "lvl": 75,
+   "surf": "CL",
+   "sure": true
+  },
+  {
+   "d": "2027-03-15",
+   "name": "Zadar",
+   "ctry": "CRO",
+   "lvl": 75,
+   "surf": "CL",
+   "sure": true
+  },
+  {
+   "d": "2027-03-15",
+   "name": "Hersonissos 2",
+   "ctry": "GRE",
+   "lvl": 50,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-03-22",
+   "name": "Morelia",
+   "ctry": "MEX",
+   "lvl": 125,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-03-22",
+   "name": "Naples",
+   "ctry": "ITA",
+   "lvl": 125,
+   "surf": "CL",
+   "sure": true
+  },
+  {
+   "d": "2027-03-22",
+   "name": "Alicante (Montemar)",
+   "ctry": "ESP",
+   "lvl": 100,
+   "surf": "CL",
+   "sure": true
+  },
+  {
+   "d": "2027-03-22",
+   "name": "Sao Paulo",
+   "ctry": "BRA",
+   "lvl": 100,
+   "surf": "CL",
+   "sure": true
+  },
+  {
+   "d": "2027-03-22",
+   "name": "San Luis Potosi",
+   "ctry": "MEX",
+   "lvl": 75,
+   "surf": "CL",
+   "sure": true
+  },
+  {
+   "d": "2027-03-22",
+   "name": "Bucaramanga",
+   "ctry": "COL",
+   "lvl": 50,
+   "surf": "CL",
+   "sure": true
+  },
+  {
+   "d": "2027-03-22",
+   "name": "Yokkaichi",
+   "ctry": "JPN",
+   "lvl": 50,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-03-29",
+   "name": "Mexico City",
+   "ctry": "MEX",
+   "lvl": 125,
+   "surf": "CL",
+   "sure": true
+  },
+  {
+   "d": "2027-03-29",
+   "name": "Barletta",
+   "ctry": "ITA",
+   "lvl": 75,
+   "surf": "CL",
+   "sure": true
+  },
+  {
+   "d": "2027-03-29",
+   "name": "Campinas",
+   "ctry": "BRA",
+   "lvl": 75,
+   "surf": "CL",
+   "sure": true
+  },
+  {
+   "d": "2027-03-29",
+   "name": "Madrid",
+   "ctry": "ESP",
+   "lvl": 50,
+   "surf": "CL",
+   "sure": true
+  },
+  {
+   "d": "2027-03-29",
+   "name": "Miyazaki",
+   "ctry": "JPN",
+   "lvl": 50,
+   "surf": "H",
+   "sure": true
+  },
+  {
+   "d": "2027-04-05",
+   "name": "Monza",
+   "ctry": "ITA",
+   "lvl": 125,
+   "surf": "CL",
+   "sure": true
+  },
+  {
+   "d": "2027-04-05",
+   "name": "Menorca",
+   "ctry": "ESP",
+   "lvl": 100,
+   "surf": "CL",
+   "sure": true
+  },
+  {
+   "d": "2027-04-05",
+   "name": "Santa Cruz de la Sierra 1",
+   "ctry": "BOL",
+   "lvl": 75,
+   "surf": "CL",
+   "sure": true
+  },
+  {
+   "d": "2027-04-05",
+   "name": "Savannah",
+   "ctry": "USA",
+   "lvl": 75,
+   "surf": "CL",
    "sure": true
   }
  ]
