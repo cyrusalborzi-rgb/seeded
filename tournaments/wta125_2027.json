@@ -1,5 +1,5 @@
 {
- "source": "Calendrier WTA 125 officiel (wtatennis.com, page « WTA 125 Tournaments », relevé à la main par Cyrus le 2026-12-26). La WTA le publie en plusieurs fois : compléter ce fichier à chaque nouvelle publication.",
+ "source": "Calendrier WTA 125 officiel (wtatennis.com, page « WTA 125 Tournaments », relevé à la main par Cyrus le 2026-12-26). La WTA le publie en plusieurs fois : compléter ce fichier à chaque nouvelle publication. Le WTA 125 d'Austin du 27 déc. 2027 (ouverture de la saison 2028) n'est pas repris.",
  "asof": "2026-12-26",
  "events": [
   {
@@ -104,14 +104,6 @@
    "ctry": "CRO",
    "lvl": 125,
    "surf": "CL",
-   "sure": true
-  },
-  {
-   "d": "2027-12-27",
-   "name": "Austin 2",
-   "ctry": "USA",
-   "lvl": 125,
-   "surf": "H",
    "sure": true
   }
  ]
