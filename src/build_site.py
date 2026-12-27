@@ -1851,7 +1851,8 @@ function psData(y) {
   if (!PSD[y]) PSD[y] = fetch(`data/${CIRCUIT === 'wta' ? 'pdw' : 'pd'}/idx-${y}.json` + VQ).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   return PSD[y];
 }
-const psMon = d => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x.toLocaleDateString('sv-SE'); };
+// 27/12 : un tournoi qui commence le dimanche compte dans la semaine du lendemain
+const psMon = d => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + (x.getDay() === 0 ? 1 : 1 - x.getDay())); return x.toLocaleDateString('sv-SE'); };
 const psSf = s => { s = String(s || '').toLowerCase(); return /clay/.test(s) ? 'CL' : /grass/.test(s) ? 'G' : /indoor|carpet/.test(s) ? 'IH' : /hard/.test(s) ? 'H' : ''; };
 const psCat = lv => ({G: 'G', M: 'M', c5: '500', c2: '250', C: 'C'})[PCLS[lv]] || 'x';
 const psSame = (a, b) => { const x = dNorm(a), y = dNorm(b); return !!x && !!y && (x === y || x.includes(y) || y.includes(x)); };

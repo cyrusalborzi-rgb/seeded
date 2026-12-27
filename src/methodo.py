@@ -471,6 +471,8 @@ EXTRA_UNC = {
         ("<tr><td>v0.58</td><td>", "<tr><td>v0.59</td><td>WTA : les pourcentages tiennent maintenant compte de la fiabilité de chaque note (peu de matchs récents ou longue pause → pourcentages plus prudents, notes bien établies un peu plus nettes) ; modèle plus précis</td></tr>\n<tr><td>v0.58</td><td>")],
 }
 
+V0686 = {"en": "<tr><td>v0.68.6</td><td>Past tournaments: correct start dates again (our source now dates every match, which had shifted some tournaments by 1 to 4 days); a tournament starting on a Sunday is listed in the week that follows</td></tr>",
+         "fr": "<tr><td>v0.68.6</td><td>Tournois passés : dates de début de nouveau justes (notre source date maintenant chaque match, ce qui avait décalé certains tournois de 1 à 4 jours) ; un tournoi qui commence un dimanche est classé dans la semaine qui suit</td></tr>"}
 V0685 = {"en": "<tr><td>v0.68.5</td><td>Calendar: 2027 Challengers up to the week of 5 April (62 events, official ATP version of 9 December 2026), previously up to 1 February; WTA Calendar: first 2027 WTA 125 tournaments (official WTA calendar), with a “WTA 125” filter</td></tr>",
          "fr": "<tr><td>v0.68.5</td><td>Calendrier : Challengers 2027 jusqu'à la semaine du 5 avril (62 tournois, version officielle ATP du 9 décembre 2026), contre le 1er février avant ; calendrier WTA : premiers WTA 125 de 2027 (calendrier officiel WTA), avec un filtre « WTA 125 »</td></tr>"}
 V0684 = {"en": "<tr><td>v0.68.4</td><td>Match dates: since 25 December our match source (TennisMyLife) gives the real day of every ATP match, so the catch-up through Matchstat stops; its daily quota now goes to player profiles (about 30 a night)</td></tr>",
@@ -574,6 +576,6 @@ def render(lang, f, tour="atp"):
             for a, b in EXTRA_UNC[lang]:
                 assert a in text, ("phrase v0.59 introuvable", lang, a[:60])
                 text = text.replace(a, b, 1)
-            text = text.replace("<tr><td>v0.59</td><td>", V0685[lang] + "\n" + V0684[lang] + "\n" + V0683[lang] + "\n" + V0682[lang] + "\n" + V0681[lang] + "\n" + V068[lang] + "\n" + V067[lang] + "\n" + V066[lang] + "\n" + V065[lang] + "\n" + V064[lang] + "\n" + V063[lang] + "\n" + V062[lang] + "\n" + V061[lang] + "\n" + V060[lang] + "\n<tr><td>v0.59</td><td>", 1)   # points 12 et 11
+            text = text.replace("<tr><td>v0.59</td><td>", V0686[lang] + "\n" + V0685[lang] + "\n" + V0684[lang] + "\n" + V0683[lang] + "\n" + V0682[lang] + "\n" + V0681[lang] + "\n" + V068[lang] + "\n" + V067[lang] + "\n" + V066[lang] + "\n" + V065[lang] + "\n" + V064[lang] + "\n" + V063[lang] + "\n" + V062[lang] + "\n" + V061[lang] + "\n" + V060[lang] + "\n<tr><td>v0.59</td><td>", 1)   # points 12 et 11
     text = text.format(**vals)
     return _fem(text, lang) if wta else text.replace("A_T_P", "ATP")

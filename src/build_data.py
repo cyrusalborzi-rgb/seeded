@@ -600,7 +600,9 @@ for tid, g in _pd_m.groupby(_pd_m.tourney_id.astype(str)):
     rr = [[pidx(r.winner_id), pidx(r.loser_id), 0, "" if pd.isna(r.score) else str(r.score)]
           for r in g[g["round"] == "RR"].itertuples(index=False)]
     fi = _fin_info.get(tid)
-    d0 = str(g.tourney_date.iloc[0])
+    # 27/12 : la source donne maintenant la date de chaque match (avant : celle du tournoi) → début du tournoi = 1er match du
+    # tableau principal (poules comprises), pas la 1re ligne lue (décalait ~400 tournois de 1 à 4 jours dans « Tournois passés »)
+    d0 = str(min(int(x) for x in pd.to_numeric(g[g["round"].isin(set(PD_R) | {"RR"})].tourney_date, errors="coerce").dropna()))
     tn_, lv_, iso_ = _pd_meta.get(tid, (str(g.tourney_name.iloc[0]), "", None))
     out = {"id": tid, "n": tn_, "lv": lv_, "iso": iso_, "d": f"{d0[:4]}-{d0[4:6]}-{d0[6:8]}", "s": str(g.surface.iloc[0]) if pd.notna(g.surface.iloc[0]) else "",
            "p": P, "r": rounds, "rr": rr}
