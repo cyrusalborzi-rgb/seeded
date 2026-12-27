@@ -2401,7 +2401,7 @@ function route() {
   if (id === 'tournament') { const sl = arg && DRAWS.some(x => x.slug === arg) ? arg : dDef(); if (sl !== DSL || !TOUR) showDraw(sl); }
   if (id === 'calendar') { calCat = ['big', '500', '250', 'C'].includes(arg) ? arg : 'all'; renderCalendar(); }
   if (id === 'predictor' && arg && SLUG[arg] != null) {           // « Comparer » depuis une page joueur
-    const k = SLUG[arg]; $('#pa').value = k; if (+$('#pb').value === k) $('#pb').value = k === 0 ? 1 : 0; renderPredictor(); }
+    const k = SLUG[arg]; $('#pa').value = k; if (arg2 && SLUG[arg2] != null && SLUG[arg2] !== k) $('#pb').value = SLUG[arg2]; else if (+$('#pb').value === k) $('#pb').value = k === 0 ? 1 : 0; renderPredictor(); }
   document.querySelectorAll('.page').forEach(p => p.style.display = p.id === 'p-' + id ? 'block' : 'none');
   document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (['surface', 'event', 'nations', 'pdraw'].includes(id) ? 'calendar' : id === 'archives' ? 'record' : id === 'past' ? 'tournament' : id)));
   window.scrollTo(0, 0);
@@ -2537,7 +2537,7 @@ def page(data_obj, facts, tour, circ="atp", files=True, lang=None):
 
 (SITE / "data").mkdir(exist_ok=True)
 import seo_pages
-SEO_GROUPS = []
+SEO_GROUPS, WIDGET_IN = [], {}
 for circ, html_name, pdir, h2h_name, alone in (("atp", "index.html", "p", "h2h.json", "seeded-standalone.html"),
                                                 ("wta", "wta.html", "w", "h2h_wta.json", "seeded-standalone-wta.html")):
     site_data, facts, tour = load_circuit(circ)
@@ -2602,6 +2602,7 @@ for circ, html_name, pdir, h2h_name, alone in (("atp", "index.html", "p", "h2h.j
     print(f"  tournois passés : {sum(map(len, PDY.values()))} sur {len(PDY)} saisons")
     want = {x[11] for p in site_data["players"][:10] for x in p.get("pal", []) if len(x) > 11}
     site_data["pdd"] = {i: json.loads((pdsrc / f"{i}.json").read_text()) for i in want if (pdsrc / f"{i}.json").exists()}
+    WIDGET_IN[circ] = {k: site_data.get(k) for k in ("ranking", "draws", "drawd", "pslope", "retback")}     # point 3c
     former = site_data.pop("former", None) or []           # point 13 : seulement pour les pages Google, jamais dans la page du site
     light = {k: v for k, v in site_data.items() if k not in ("h2h", "players", "evh", "drawd", "pdd")}
     (SITE / html_name).write_text(page(light, facts, tour, circ, lang="en"), encoding="utf-8")
@@ -2612,6 +2613,8 @@ for circ, html_name, pdir, h2h_name, alone in (("atp", "index.html", "p", "h2h.j
                                   theme=WTA_THEME if circ == "wta" else None, former=former)
     # 2) version tout-en-un (fichier unique, pour l'ouvrir sans serveur)
     (OUT / alone).write_text(page(site_data, facts, tour, circ, files=False), encoding="utf-8")
+import widget
+widget.build(WIDGET_IN, SITE)                    # point 3c : widget partenaires, écrit seulement si SEEDED_WIDGET=1 (accord écrit de Matchstat attendu)
 (SITE / ".nojekyll").write_text("")
 # point 12 : plan du site (4 adresses, chacune avec sa version dans l'autre langue) + robots.txt qui le signale
 _u = lambda l, f: f"https://{SITE_URL}/" + ("fr/" if l == "fr" else "") + f
