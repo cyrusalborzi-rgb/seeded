@@ -614,8 +614,8 @@ const T = {
   na_note: 'Each rubber uses the Seeded Rating on the chosen surface; the doubles uses the average rating of the two players who play it (we have no doubles ratings). Players are picked by default as the two best of each country on the surface; change them once the teams are announced.',
   na_rank_t: 'Strongest nations (Seeded)', na_rank_note: n => `Team rating = average of the two best players of the country on the surface (Seeded top ${n} only). Russia and Belarus are suspended from team competitions.`,
   na_team: 'Team', na_p1: 'No. 1', na_p2: 'No. 2', na_ties_t: 'Ties of the last 12 months',
-  na_next_t: 'Davis Cup 2027 — Qualifiers', na_next_m: '1st round · 5–7 February 2027 · exact days (5–6 or 6–7) and surface chosen by the home nation, to be confirmed · home nation first',
-  na_next_note: 'Seeded chances on hard court with the two best players of each country: the teams (announced about 28 days before) and the surface can change a lot. « not enough data »: fewer than two ranked players for one of the countries. Tap a tie to open it in the simulator.',
+  na_next_t: 'Davis Cup 2027 — Qualifiers', na_next_m: '1st round · 5–7 February 2027 · exact days (5–6 or 6–7) and surface chosen by the home nation, shown once announced · home nation first',
+  na_next_note: 'Seeded chances on the surface announced by the home nation (hard court until it is known), with the two best players of each country: the teams (announced about 28 days before) can change a lot. « not enough data »: fewer than two ranked players for one of the countries. Tap a tie to open it in the simulator.',
   na_next_na: 'not enough data', na_next_bye: c => `${c}: exempt from the 1st round, starts in the 2nd round (17–19 Sep 2027) against the winner of Japan–Hungary.`,
   na_next_wc: c => `${c}: already qualified for the Final 8 as host nation.`,
   na_r2_t: d => `2nd round · ${d}`, na_r2_m: c => `Set by the draw; home nations not known yet (exact days chosen by them). ${c}, 2026 finalist, is exempt from the 1st round. The 7 winners join Italy at the Final 8 in Bologna (dates to be confirmed).`, cal_tbcd: 'exact days to be confirmed',
@@ -818,8 +818,8 @@ const T = {
   na_note: 'Chaque simple utilise le Seeded Rating sur la surface choisie ; le double utilise la moyenne des notes des deux joueurs qui le jouent (nous n\'avons pas de note de double). Par défaut, les deux meilleurs joueurs du pays sur la surface ; change-les quand les équipes sont annoncées.',
   na_rank_t: 'Les nations les plus fortes (Seeded)', na_rank_note: n => `Note d'équipe = moyenne des deux meilleurs joueurs du pays sur la surface (top ${n} Seeded seulement). La Russie et la Biélorussie sont suspendues des compétitions par équipes.`,
   na_team: 'Équipe', na_p1: 'N°1', na_p2: 'N°2', na_ties_t: 'Rencontres des 12 derniers mois',
-  na_next_t: 'Coupe Davis 2027 — qualifications', na_next_m: '1er tour · 5-7 février 2027 · jours exacts (5-6 ou 6-7) et surface choisis par le pays qui reçoit, à confirmer · le pays qui reçoit est cité en premier',
-  na_next_note: 'Chances Seeded sur dur avec les deux meilleurs joueurs de chaque pays : les équipes (annoncées environ 28 jours avant) et la surface peuvent beaucoup changer la donne. « pas assez de données » : moins de deux joueurs classés chez nous pour l\'un des pays. Touche une rencontre pour l\'ouvrir dans le simulateur.',
+  na_next_t: 'Coupe Davis 2027 — qualifications', na_next_m: '1er tour · 5-7 février 2027 · jours exacts (5-6 ou 6-7) et surface choisis par le pays qui reçoit, affichés dès l\'annonce · le pays qui reçoit est cité en premier',
+  na_next_note: 'Chances Seeded sur la surface annoncée par le pays qui reçoit (sur dur tant qu\'elle n\'est pas connue), avec les deux meilleurs joueurs de chaque pays : les équipes (annoncées environ 28 jours avant) peuvent beaucoup changer la donne. « pas assez de données » : moins de deux joueurs classés chez nous pour l\'un des pays. Touche une rencontre pour l\'ouvrir dans le simulateur.',
   na_next_na: 'pas assez de données', na_next_bye: c => `${c} : exemptée du 1er tour, entre au 2e tour (17-19 sept. 2027) contre le vainqueur de Japon–Hongrie.`,
   na_next_wc: c => `${c} : équipe déjà qualifiée pour le Final 8, en tant que pays hôte.`,
   na_r2_t: d => `2e tour · ${d}`, na_r2_m: c => `Affiches fixées par le tirage ; pays qui reçoit pas encore connu (il choisira les jours exacts). ${c}, finaliste 2026, est exemptée du 1er tour. Les 7 vainqueurs rejoignent l'Italie au Final 8 à Bologne (dates à confirmer).`, cal_tbcd: 'jours exacts à confirmer',
@@ -1433,9 +1433,9 @@ function renderNations() {
   if (TN) {
     $('#na-next-m').textContent = TN.m ? TN.m[+(L === 'fr')] : t('na_next_m');
     if (TN.t) $('#na-next-b h2').textContent = TN.t[+(L === 'fr')];   // 23/12 : titre propre à la BJK Cup côté WTA
-    const bh = naCountries('hard'), vh = i => R[i].hard;
+    const tsf = i => (TN.s && TN.s[i]) || 'hard', by_ = {};      // 27/12 : surface choisie par le pays qui reçoit (dur tant qu'elle n'est pas annoncée)
     const pp = x => x >= .995 ? '>' + pct(99, 0) : x <= .005 ? '<' + pct(1, 0) : pct(100 * x, 0);   // jamais « 100 % » : rien n'est joué d'avance
-    const tieP = (a, b) => { const A = bh[a], B = bh[b]; if (!A || !B || A.length < 2 || B.length < 2) return null;
+    const tieP = (a, b, sf) => { const bh = by_[sf] = by_[sf] || naCountries(sf), vh = i => R[i][sf], A = bh[a], B = bh[b]; if (!A || !B || A.length < 2 || B.length < 2) return null;
       const r = [[A[0], B[1]], [A[1], B[0]], 'D', [A[0], B[0]], [A[1], B[1]]], dA = (vh(A[0]) + vh(A[1])) / 2, dB = (vh(B[0]) + vh(B[1])) / 2;
       return naAtLeastK(r.map(x => x === 'D' ? naP(dA, dB) : naP(vh(x[0]), vh(x[1]))), 3); };
     const tieRes = (a, b) => { const x = (D.ties || []).find(y => y.d >= TN.d1 && y.d <= TN.d2.slice(0, 8) + '20' && y.c.includes(a) && y.c.includes(b));
@@ -1445,13 +1445,13 @@ function renderNations() {
     const vn = i => TN.v && TN.v[i] ? `<div class="meta" style="margin:2px 0 0">${esc(TN.v[i][+(L === 'fr')])}</div>` : '';   // 23/12 : lieu, quand il est officiel
     $('#na-next').innerHTML = TN.ties.map(([a, b], i) => { const r = tieRes(a, b);
       if (r) return `<div class="na-tie na-nx off"><div class="na-nxr"><span>${r.win === a ? '<b>' : ''}${flagH(a)}${ctryName(a)}${r.win === a ? '</b>' : ''} – ${r.win === b ? '<b>' : ''}${flagH(b)}${ctryName(b)}${r.win === b ? '</b>' : ''}</span><span class="p"><b>${r.s}</b></span></div>${vn(i)}</div>`;
-      const p = tieP(a, b), fa = p != null && p >= .5;
-      return `<div class="na-tie na-nx${p == null ? ' off' : ''}" data-ta="${a}" data-tb="${b}"><div class="na-nxr"><span>${fa ? '<b>' : ''}${flagH(a)}${ctryName(a)}${fa ? '</b>' : ''} – ${p != null && !fa ? '<b>' : ''}${flagH(b)}${ctryName(b)}${p != null && !fa ? '</b>' : ''}</span>
+      const p = tieP(a, b, tsf(i)), fa = p != null && p >= .5;
+      return `<div class="na-tie na-nx${p == null ? ' off' : ''}" data-ta="${a}" data-tb="${b}" data-ts="${tsf(i)}"><div class="na-nxr"><span>${fa ? '<b>' : ''}${flagH(a)}${ctryName(a)}${fa ? '</b>' : ''} – ${p != null && !fa ? '<b>' : ''}${flagH(b)}${ctryName(b)}${p != null && !fa ? '</b>' : ''}</span>
         <span class="p">${p == null ? t('na_next_na') : `${pp(p)} – ${pp(1 - p)}`}</span></div>${p == null ? '' : `<div class="na-nxb">${favBar(p)}</div>`}${vn(i)}</div>`; }).join('');
     $('#na-next-x').innerHTML = (TN.r2 ? `<div class="na-r2h">${t('na_r2_t', TN.r2d[+(L === 'fr')])}</div><div class="meta" style="margin:0 0 4px">${t('na_r2_m', ctryName(TN.bye))}</div>` +
       TN.r2.map(([u, v]) => `<div class="na-tie na-r2">${side(u)} <span class="meta" style="margin:0">–</span> ${side(v)}</div>`).join('') : '') + `<div class="na-nxx" style="margin-top:8px">${flagH(TN.wc)}${t('na_next_wc', '<b>' + ctryName(TN.wc) + '</b>')}</div>`;
     document.querySelectorAll('.na-nx:not(.off)').forEach(el => el.onclick = () => {
-      naSel.a = el.dataset.ta; naSel.b = el.dataset.tb; $('#na-s').value = 'hard'; naSf = 'hard'; $('#na-f').value = 'qual';
+      naSel.a = el.dataset.ta; naSel.b = el.dataset.tb; $('#na-s').value = naSf = el.dataset.ts; $('#na-f').value = 'qual';
       renderNations(); $('#na-sim-b').scrollIntoView({behavior: 'smooth', block: 'start'}); });
   }
   // rencontres récentes
