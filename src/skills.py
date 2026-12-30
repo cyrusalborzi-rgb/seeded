@@ -36,7 +36,14 @@ def load(files, today):
                         dtype={"winner_id": str, "loser_id": str})
         if not set(STAT) <= set(d.columns):
             continue
-        d = d[(pd.to_numeric(d.tourney_date, errors="coerce") >= lim)].dropna(subset=STAT + ["surface"])
+        d = d[(pd.to_numeric(d.tourney_date, errors="coerce") >= lim)].copy()
+        for c in STAT:                                   # 30/12 : une case de texte dans la source a bloqué 4 mises à jour → match ignoré ici, sans tout arrêter
+            v = pd.to_numeric(d[c], errors="coerce")
+            bad = int((v.isna() & d[c].notna()).sum())
+            if bad:
+                print(f"service/retour : {bad} valeur(s) illisible(s) dans {f.name}, colonne {c} → ignorée(s)")
+            d[c] = v
+        d = d.dropna(subset=STAT + ["surface"])
         d = d[(d.w_svpt > 10) & (d.l_svpt > 10)].copy()
         d["wta"] = "wta" in f.name
         out.append(d)
