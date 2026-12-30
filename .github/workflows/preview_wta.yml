@@ -39,10 +39,12 @@ jobs:
           restore-keys: tml-
       - name: Construire comme le site en ligne (mêmes réglages par défaut)
         run: |
+          set -o pipefail
+          python src/fetch_data.py | tail -3
           python src/backtest.py | grep -E "Circuit principal" || true
           python src/backtest.py --wta | grep -E "Circuit principal" || true
-          python src/build_data.py | tail -1
-          python src/build_data.py --wta | tail -1
+          python src/build_data.py | grep -E 'illisible|retour|fiches joueurs' | cut -c1-200
+          python src/build_data.py --wta | grep -E 'illisible|retour|fiches joueurs' | cut -c1-200
           python src/build_site.py | tail -1
       - name: Pousser les 2 pages autonomes seulement (branche apercu)
         env:
