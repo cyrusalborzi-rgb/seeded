@@ -716,7 +716,7 @@
 },
 "216133": {
 "in": "2026-11-30",
-"n": "Xinyu Wang",
+"n": "Xin Yu Wang",
 "out": null
 },
 "216139": {
@@ -1382,7 +1382,7 @@
 "264959": {
 "in": "2026-11-30",
 "n": "Laura Samson",
-"out": null
+"out": "2026-12-31"
 },
 "266376": {
 "in": "2026-11-30",
@@ -1392,16 +1392,26 @@
 "266642": {
 "in": "2026-11-30",
 "n": "Kristina Liutova",
-"out": null
+"out": "2026-12-31"
 },
 "266648": {
 "in": "2026-11-30",
 "n": "Caroline Werner",
-"out": null
+"out": "2026-12-31"
 },
 "267020": {
 "in": "2026-11-30",
 "n": "Teodora Kostovic",
+"out": null
+},
+"269714": {
+"in": "2026-12-31",
+"n": "Kristina Liutova",
+"out": null
+},
+"270585": {
+"in": "2026-12-31",
+"n": "Caroline Werner",
 "out": null
 },
 "331290": {
@@ -1502,6 +1512,11 @@
 "MS82044": {
 "in": "2026-11-30",
 "n": "Elizara Yaneva",
+"out": null
+},
+"MS87187": {
+"in": "2026-12-31",
+"n": "Laura Samson",
 "out": null
 },
 "MS87418": {
