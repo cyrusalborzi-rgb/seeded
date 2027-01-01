@@ -24,6 +24,9 @@ PROFILE_MAX_FREE = 30   # 21/12 (go de Cyrus) : dès que le rattrapage des dates
 PROFILE_TOP = {"atp": 300, "wta": 300}   # fiches jusqu'à ce rang (21/12 : WTA 150 → 300, comme les 300 joueuses du site depuis v0.58)
 PROFILE_DAYS = 90       # une fiche est relevée à nouveau après 90 jours (entraîneur, poids… peuvent changer)
 DRAW_RESERVE = 1        # 1/1 : les tableaux peuvent utiliser presque tout le quota (tirages publiés dans la journée)
+DRAW_AGAIN = 3          # 1/1 (point 5, go de Cyrus) : une fois les fiches rattrapées, un tableau est relu dès que son relevé a 3 h (3 passages par jour)
+AGAIN_RESERVE = 3       # ces relectures laissent quelques appels aux tableaux pas encore tirés
+PROFILE_LATE = 20       # « fiches rattrapées » = au plus 20 fiches jamais relevées (le top 300 bouge un peu chaque semaine)
 CAL_V = 2               # 1/1 : version du calendrier gardé (2 = avec les Challengers 125)
 RESERVE = 6             # appels gardés pour le classement du lendemain et les relances
 WINDOW = 380            # jours de rattrapage (pages joueurs = 12 mois)
@@ -86,6 +89,21 @@ def _prof(d):
             "residence": inf.get("residence"), "plays": inf.get("plays"), "coach": inf.get("coach") or d.get("coach")}
 
 
+def profiles_missing():
+    """Nombre de joueurs du top 300 (ATP + WTA) dont la fiche n'a jamais été relevée ; None si le classement manque."""
+    n, seen = 0, 0
+    for tour in ("atp", "wta"):
+        try:
+            rows = json.loads((DATA / f"rankings_{tour}.json").read_text())["rows"]
+        except (OSError, ValueError, KeyError):
+            return None
+        f = DATA / f"ms_profiles_{tour}.json"
+        st = json.loads(f.read_text()) if f.exists() else {}
+        n += sum(1 for x in rows if x["pos"] <= PROFILE_TOP[tour] and (x["name"] not in st or st[x["name"]].get("error") == 429))
+        seen += len(rows)
+    return n if seen else None
+
+
 def profiles(today, now, cap=PROFILE_MAX, pending=0):
     """Point 20 : fiches joueurs (date de naissance, jeu, entraîneur, pro depuis…), du n°1 vers le bas, PROFILE_MAX par passage."""
     import urllib.parse
@@ -109,7 +127,7 @@ def profiles(today, now, cap=PROFILE_MAX, pending=0):
     todo.sort(key=lambda t: (t[0], t[1]))
     got, names = 0, []
     for _, tour, x in todo:
-        if got >= cap or not can_call(RESERVE + min(pending, 10)):       # 1/1 : on garde de quoi redemander les tableaux pas encore tirés aux passages de 11 h et 15 h
+        if got >= cap or not can_call(RESERVE + pending):       # 1/1 : on garde de quoi redemander les tableaux pas encore tirés aux passages de 11 h et 15 h
             break
         key = x.get("id") or urllib.parse.quote(x["name"])
         try:
@@ -208,9 +226,10 @@ def _side(p, seed, entry):
             (entry or (s.upper() if s and not s.isdigit() else "")) or None, p.get("countryAcr"), bool(p.get("tbd"))]
 
 
-def draws(today, now, cals):
+def draws(today, now, cals, again=False):
     """Point 17 : tableau de chaque tournoi en cours ou à venir (GET /tennis/v2/tournament/{tour}/{id}/{année}/draws).
     Circuit principal ATP et WTA d'abord, puis Challengers ATP. Une fois par passage tant que le tournoi n'est pas fini.
+    again (fiches rattrapées) : un tableau déjà sorti est relu à chaque passage (forfaits et remplaçants le jour même).
     Ne garde que le simple : position, tour, joueurs (nom, id, tête de série, statut Q/WC/LL…, pays), vainqueur, score, date.
     Fichiers data/draws_{tour}.json : cache privé du robot, JAMAIS commités."""
     todo = []
@@ -230,15 +249,19 @@ def draws(today, now, cals):
                 if dd < -DRAW_BEFORE or dd > DRAW_AFTER:
                     continue
                 old = st[tour].get(str(e["id"]))
-                if old and (old.get("final") or _hours(old.get("fetched"), now) < (20 if old.get("rows") else 3)):
+                age = _hours(old.get("fetched"), now) if old else 999
+                if old and (old.get("final") or age < (3 if not old.get("rows") else DRAW_AGAIN if again else 20)):
                     continue      # chaque mise en ligne relance le robot : pas deux relevés du même tableau dans la journée
                 chal = (e.get("rank") or 0) <= 1 and tour == "atp" and "grand slam" not in tier
-                todo.append((1 if chal else 0, abs(dd), tour, e))
-    todo.sort(key=lambda x: (x[0], x[1]))
+                relit = bool(old and old.get("rows") and age < 20)        # déjà relevé il y a moins de 20 h : passe après les autres
+                todo.append((1 if chal else 0, relit, abs(dd), tour, e))
+    todo.sort(key=lambda x: x[:3])
     n = 0
-    for _, _, tour, e in todo:
+    for _, relit, _, tour, e in todo:
         if n >= DRAW_MAX or not can_call(DRAW_RESERVE):
             break
+        if relit and not can_call(AGAIN_RESERVE):
+            continue
         try:
             body = get(f"/tennis/v2/tournament/{tour}/{e['id']}/{e['d'][:4]}/draws?fullBracket=true")
         except (urllib.error.URLError, ValueError, TimeoutError) as ex:
@@ -259,12 +282,17 @@ def draws(today, now, cals):
         r1 = [r for r in rows if r[1] == min((r[1] for r in rows if r[1] is not None), default=None)]
         real = sum(1 for r in r1 for s in (r[2], r[3]) if s[0] and not s[5] and s[0] != "TBA")
         fin = [r for r in rows if r[1] == 12 and r[4]]
+        prev = st[tour].get(str(e["id"])) or {}
+        if prev.get("rows") and not real:              # réponse vide alors que le tableau était sorti : on garde l'ancien
+            print(f"tableau {tour.upper()} : {e['name']} → réponse vide, on garde le relevé précédent"); continue
+        was = {(r[0], r[1], i): r[i][1] for r in prev.get("rows", []) for i in (2, 3) if r[i][1] and not r[i][5]}
+        moved = sum(1 for r in r1 for i in (2, 3) if was.get((r[0], r[1], i)) and r[i][1] and was[(r[0], r[1], i)] != r[i][1])
         dd = (today - date.fromisoformat(e["d"])).days
         st[tour][str(e["id"])] = {"name": e["name"], "d": e["d"], "tier": e.get("tier"), "court": e.get("court"),
                                   "rank": e.get("rank"), "cc": e.get("cc"), "fetched": now,
                                   "final": bool(fin) or dd > DRAW_AFTER, "rows": rows if real else [], "dm": dm}
         print(f"tableau {tour.upper()} : {e['name']} ({e['d']}) → " +
-              (f"{len(r1) * 2} places, {real} joueurs connus" + (" · terminé" if fin else "") if real else "pas encore tiré"))
+              (f"{len(r1) * 2} places, {real} joueurs connus" + (f" · {moved} place(s) changée(s)" if moved else "") + (" · terminé" if fin else "") if real else "pas encore tiré"))
     for tour in ("atp", "wta"):
         keep_ = {k: v for k, v in st[tour].items()
                  if (today - date.fromisoformat(v["d"])).days <= 60}                   # on oublie les tableaux de plus de 2 mois
@@ -339,7 +367,10 @@ def main():
                     # notre source), puis rattrapage ATP (Challengers et saisons passées), du plus récent au plus ancien
                     todo.append((0 if age < LIVE_DAYS else (1 if tour == "wta" else 2), -d0.toordinal(), tour, e))
     todo.sort(key=lambda x: (x[0], x[1]))
-    covered = draws(today, now, {tour: states[tour].get("cal", {}) for tour in states})   # point 17 : tableaux d'abord (calendrier à jour)
+    miss = profiles_missing()
+    again = miss is not None and miss <= PROFILE_LATE      # point 5 : les appels libérés par les fiches vont aux tableaux
+    print("tableaux : " + ("relus à chaque passage (fiches rattrapées)" if again else f"relus une fois par jour (encore {miss} fiches à relever)"))
+    covered = draws(today, now, {tour: states[tour].get("cal", {}) for tour in states}, again)   # point 17 : tableaux d'abord (calendrier à jour)
     try:
         wta_extra(today, now)                    # point 10 : WTA 125 + W100/W75 (priorité de Cyrus avant fiches et dates)
     except Exception as ex:                      # jamais bloquant
@@ -353,7 +384,12 @@ def main():
         f = DATA / f"draws_{tour}.json"
         for v in (json.loads(f.read_text()) if f.exists() else {}).values():
             pending += not v.get("rows") and not v.get("final") and -4 <= (today - date.fromisoformat(v["d"])).days <= 1
-    profiles(today, now, cap, pending)
+    keep_calls = min(pending, 10)                  # 1/1 : de quoi redemander les tableaux pas encore tirés vers 12 h et 16 h
+    if again:                                      # … et de quoi relire deux fois les tableaux en cours
+        on = sum(1 for tour in ("atp", "wta") for v in json.loads((DATA / f"draws_{tour}.json").read_text() if (DATA / f"draws_{tour}.json").exists() else "{}").values()
+                 if v.get("rows") and not v.get("final") and (today - date.fromisoformat(v["d"])).days <= DRAW_AFTER)
+        cap, keep_calls = min(cap, PROFILE_MAX), min(pending + 2 * on, 32)
+    profiles(today, now, cap, keep_calls)
     got = {"atp": 0, "wta": 0}
     saved = 0
     for _, _, tour, e in todo:
