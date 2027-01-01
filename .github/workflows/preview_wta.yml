@@ -37,24 +37,16 @@ jobs:
             outputs
           key: tml-nightly-none
           restore-keys: tml-
-      - name: Construire comme le site en ligne (mêmes réglages par défaut)
+      - name: Calendrier en cache, semaine du 4 janvier (lecture seule)
         run: |
-          python src/backtest.py | grep -E "Circuit principal" || true
-          python src/backtest.py --wta | grep -E "Circuit principal" || true
-          python src/build_data.py | tail -1
-          python src/build_data.py --wta | tail -1
-          python src/build_site.py | tail -1
-      - name: Pousser les 2 pages autonomes seulement (branche apercu)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          mkdir -p shots && cp outputs/seeded-standalone.html outputs/seeded-standalone-wta.html shots/
-          cd shots
-          git init -q -b apercu
-          git config user.name "seeded-bot"; git config user.email "seeded-bot@users.noreply.github.com"
-          git add *.html
-          git commit -q -m "Pages autonomes (même contenu que le site public)"
-          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" apercu:apercu
+          python - <<'PY'
+          import json
+          for t in ("atp","wta"):
+              c=json.load(open(f"data/match_dates_{t}.json"))["cal"]["2027"]
+              print("SEM",t,c.get("fetched","?")[:16],[(e["d"][5:],e["name"],e.get("tier")) for e in c["events"] if "2026-12-28"<=e["d"]<="2027-01-13"])
+          x=json.load(open("data/ms_wta_extra.json"))
+          print("SEM wta125",[(e["d"][5:],e["name"],e.get("tier")) for e in x.get("cal",{}).get("2027",{}).get("events",[]) if e["d"]<="2027-01-13"])
+          PY
   preview:
     if: ${{ inputs.action == 'apercu' }}
     runs-on: ubuntu-latest
