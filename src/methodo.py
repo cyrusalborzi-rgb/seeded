@@ -471,6 +471,8 @@ EXTRA_UNC = {
         ("<tr><td>v0.58</td><td>", "<tr><td>v0.59</td><td>WTA : les pourcentages tiennent maintenant compte de la fiabilité de chaque note (peu de matchs récents ou longue pause → pourcentages plus prudents, notes bien établies un peu plus nettes) ; modèle plus précis</td></tr>\n<tr><td>v0.58</td><td>")],
 }
 
+V06813 = {"en": "<tr><td>v0.68.13</td><td>Davis Cup 2027: 3 more venues (Varaždin for Croatia–Germany, Hillerød for Denmark–Korea, the Monte-Carlo Country Club, on clay, for Monaco–Belgium)</td></tr>",
+          "fr": "<tr><td>v0.68.13</td><td>Coupe Davis 2027 : 3 lieux de plus (Varaždin pour Croatie–Allemagne, Hillerød pour Danemark–Corée, le Monte-Carlo Country Club, sur terre battue, pour Monaco–Belgique)</td></tr>"}
 V06812 = {"en": "<tr><td>v0.68.12</td><td>Withdrawals show up faster: from mid-January 2027, current draws are read again up to three times a day instead of once (main tour first); if a source reply comes back empty, the previous draw is kept</td></tr>",
           "fr": "<tr><td>v0.68.12</td><td>Forfaits plus vite à jour : à partir de mi-janvier 2027, les tableaux en cours sont relus jusqu'à trois fois par jour au lieu d'une (circuit principal d'abord) ; si la source renvoie une réponse vide, le tableau précédent est gardé</td></tr>"}
 V06811 = {"en": "<tr><td>v0.68.11</td><td>Fix: in the draws, two players with the same initial and surname are no longer mixed up (Leylah Fernandez was shown as Lya Fernandez in Brisbane on 1 January); flags updated for Potapova (Austria), Kasatkina (Australia) and Rakhimova (Uzbekistan)</td></tr>",
@@ -588,6 +590,6 @@ def render(lang, f, tour="atp"):
             for a, b in EXTRA_UNC[lang]:
                 assert a in text, ("phrase v0.59 introuvable", lang, a[:60])
                 text = text.replace(a, b, 1)
-            text = text.replace("<tr><td>v0.59</td><td>", V06812[lang] + "\n" + V06811[lang] + "\n" + V06810[lang] + "\n" + V0689[lang] + "\n" + V0688[lang] + "\n" + V0687[lang] + "\n" + V0686[lang] + "\n" + V0685[lang] + "\n" + V0684[lang] + "\n" + V0683[lang] + "\n" + V0682[lang] + "\n" + V0681[lang] + "\n" + V068[lang] + "\n" + V067[lang] + "\n" + V066[lang] + "\n" + V065[lang] + "\n" + V064[lang] + "\n" + V063[lang] + "\n" + V062[lang] + "\n" + V061[lang] + "\n" + V060[lang] + "\n<tr><td>v0.59</td><td>", 1)   # points 12 et 11
+            text = text.replace("<tr><td>v0.59</td><td>", V06813[lang] + "\n" + V06812[lang] + "\n" + V06811[lang] + "\n" + V06810[lang] + "\n" + V0689[lang] + "\n" + V0688[lang] + "\n" + V0687[lang] + "\n" + V0686[lang] + "\n" + V0685[lang] + "\n" + V0684[lang] + "\n" + V0683[lang] + "\n" + V0682[lang] + "\n" + V0681[lang] + "\n" + V068[lang] + "\n" + V067[lang] + "\n" + V066[lang] + "\n" + V065[lang] + "\n" + V064[lang] + "\n" + V063[lang] + "\n" + V062[lang] + "\n" + V061[lang] + "\n" + V060[lang] + "\n<tr><td>v0.59</td><td>", 1)   # points 12 et 11
     text = text.format(**vals)
     return _fem(text, lang) if wta else text.replace("A_T_P", "ATP")

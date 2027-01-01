@@ -874,6 +874,10 @@ TNEXT = ({"d1": "2027-02-05", "d2": "2027-02-07",
           "r2": [["es", 0], [1, 2], [3, 4], [5, 6], [7, 8], [9, 10], [11, 12]],
           # 23/12 : lieux connus (annonces officielles des fédérations) — indice de la rencontre → [EN, FR]
           "v": {"0": ["Tokyo, Ariake Coliseum · indoor hard · 5–6 Feb", "Tokyo, Ariake Coliseum · dur en salle · 5-6 févr."],
+                # 1/1 : 3 lieux de plus (fédérations croate et danoise, presse belge pour Monaco) ; manque USA–Taipei
+                "1": ["Varaždin, Arena Varaždin · 5–6 or 6–7 Feb", "Varaždin, Arena Varaždin · 5-6 ou 6-7 févr."],
+                "2": ["Hillerød, Royal Stage · 5–6 Feb", "Hillerød, Royal Stage · 5-6 févr."],
+                "5": ["Roquebrune-Cap-Martin (France), Monte-Carlo Country Club · outdoor clay · 5–6 Feb", "Roquebrune-Cap-Martin (France), Monte-Carlo Country Club · terre battue en extérieur · 5-6 févr."],
                 "3": ["Jihlava, Horácká aréna · indoor hard · 6–7 Feb", "Jihlava, Horácká aréna · dur en salle · 6-7 févr."],
                 "4": ["Florianópolis, Costão do Santinho · outdoor clay · 5–6 Feb", "Florianópolis, Costão do Santinho · terre battue en extérieur · 5-6 févr."],
                 "6": ["Neuquén, Ruca Che · indoor clay · 5–6 Feb", "Neuquén, Ruca Che · terre battue en salle · 5-6 févr."],
@@ -883,7 +887,7 @@ TNEXT = ({"d1": "2027-02-05", "d2": "2027-02-07",
                 "10": ["Adelaide, Memorial Drive · 5–6 Feb", "Adélaïde, Memorial Drive · 5-6 févr."],
                 "12": ["Bengaluru, SM Krishna Stadium · hard · 6–7 Feb", "Bangalore, SM Krishna Stadium · dur · 6-7 févr."]},
           # 27/12 : surface annoncée → utilisée pour les chances (sinon : dur)
-          "s": {"0": "indoor", "3": "indoor", "4": "clay", "6": "clay", "8": "indoor", "12": "hard"}} if TOUR != "wta" else
+          "s": {"0": "indoor", "3": "indoor", "4": "clay", "5": "clay", "6": "clay", "8": "indoor", "12": "hard"}} if TOUR != "wta" else
          # 23/12 : Billie Jean King Cup 2027, qualifications (tirage du 21/12, World Tennis) ; vainqueurs → Final 8 aux États-Unis
          {"d1": "2027-04-09", "d2": "2027-04-10",
           "ties": [["be", "it"], ["cz", "th"], ["ua", "cn"], ["gb", "br"], ["es", "si"], ["kz", "au"], ["jp", "pl"]],
