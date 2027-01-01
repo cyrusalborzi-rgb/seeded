@@ -41,6 +41,7 @@ jobs:
         run: |
           python src/backtest.py | grep -E "Circuit principal" || true
           python src/backtest.py --wta | grep -E "Circuit principal" || true
+          cd src && python draws.py; cd ..
           python src/build_data.py | tail -1
           python src/build_data.py --wta | tail -1
           python src/build_site.py | tail -1
