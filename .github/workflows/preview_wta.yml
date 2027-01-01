@@ -39,20 +39,16 @@ jobs:
           restore-keys: tml-
       - name: Construire comme le site en ligne (mêmes réglages par défaut)
         run: |
-          python src/backtest.py | grep -E "Circuit principal" || true
-          python src/backtest.py --wta | grep -E "Circuit principal" || true
-          python src/build_data.py | tail -1
-          python src/build_data.py --wta | tail -1
-          python src/build_site.py | tail -1
+          python tools/social_stats.py
       - name: Pousser les 2 pages autonomes seulement (branche apercu)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mkdir -p shots && cp outputs/seeded-standalone.html outputs/seeded-standalone-wta.html shots/
+          mkdir -p shots && cp social.json shots/
           cd shots
           git init -q -b apercu
           git config user.name "seeded-bot"; git config user.email "seeded-bot@users.noreply.github.com"
-          git add *.html
+          git add social.json
           git commit -q -m "Pages autonomes (même contenu que le site public)"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" apercu:apercu
   preview:
