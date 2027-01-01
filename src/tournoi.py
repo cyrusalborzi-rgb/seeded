@@ -166,9 +166,21 @@ def match_players(draw, model, matches):
         parts = n.split()
         if len(parts) >= 2:
             by_short.setdefault(f"{parts[0][0]} {parts[-1]}", pid)
+    # 1/1 : « Leylah Annie Fernandez » (Canada) était prise pour « Lya Fernandez » (Mexique), même initiale et même nom.
+    # L'initiale seule ne sert plus qu'aux noms vraiment abrégés ; pour un nom complet, en dernier recours et avec le pays.
+    all_short, ioc = {}, {}
+    for n, pid in by_norm.items():
+        parts = n.split()
+        if len(parts) >= 2:
+            all_short.setdefault(f"{parts[0][0]} {parts[-1]}", {})[pid] = n
+    for c in ("winner", "loser"):
+        if f"{c}_ioc" in matches:
+            k = matches.dropna(subset=[f"{c}_ioc"])
+            ioc.update(zip(k[f"{c}_id"], k[f"{c}_ioc"].astype(str)))
+    pays = list(draw.pays.fillna("").astype(str)) if "pays" in draw else [""] * len(draw)
 
     bracket, unknown, n_q = [], [], 0
-    for name in draw.joueur:
+    for name, cc in zip(draw.joueur, pays):
         n = norm(name)
         if n in ("bye", ""):
             bracket.append(None); continue
@@ -180,7 +192,7 @@ def match_players(draw, model, matches):
         pid = by_norm.get(n)
         if pid is None:
             parts = n.split()
-            if len(parts) >= 2:
+            if len(parts) >= 2 and min(len(parts[0]), len(parts[-1])) == 1:      # « J. Sinner », « Sinner J. »
                 pid = by_short.get(f"{parts[0][0]} {parts[-1]}") or by_short.get(f"{parts[-1][0]} {parts[0]}")
         if pid is None:
             close = get_close_matches(n, by_norm.keys(), n=1, cutoff=0.85)
@@ -204,6 +216,15 @@ def match_players(draw, model, matches):
                     print(f"  nom ambigu « {name} » : {', '.join(sorted(cand))[:200]}")
                 cand = {k: v for k, v in cand.items() if len(set(k.split()) & tk) == best} if len(top) == 1 and best >= 3 else {}
             pid = next(iter(set(cand.values()))) if len(set(cand.values())) == 1 else None
+        if pid is None and len(n.split()) >= 2:      # même initiale et même nom : seulement si un seul joueur colle (pays compris)
+            parts = n.split()
+            c_ = all_short.get(f"{parts[0][0]} {parts[-1]}", {})
+            same = {p for p in c_ if cc and ioc.get(p) == cc}
+            from difflib import SequenceMatcher
+            near = {p for p, k in c_.items() if SequenceMatcher(None, k, n).ratio() >= 0.7}
+            pid = next(iter(same)) if len(same) == 1 else next(iter(near)) if not same and len(near) == 1 and len(c_) == 1 else None
+        if pid is not None and by_norm.get(n) != pid:
+            print(f"Nom rapproché : {name} ({cc}) = {model.names.get(pid, pid)} ({ioc.get(pid, '?')})")
         if pid is None:
             pid = f"NOUVEAU-{n}"
             model.names[pid] = name
@@ -454,7 +475,7 @@ def main():
     idx = {p: i for i, p in enumerate(ids)}
     def num(v):
         return None if pd.isna(v) else round(float(v), 3)
-    players = [{"name": str(S.at[p, "player"]), "ioc": str(S.at[p, "ioc"] or "") if pd.notna(S.at[p, "ioc"]) else "",
+    players = [{"name": str(S.at[p, "player"]), "ioc": __import__("flags").fix_ioc(str(S.at[p, "player"]), str(S.at[p, "ioc"] or "") if pd.notna(S.at[p, "ioc"]) else "") or "",
                 "atp": None if pd.isna(S.at[p, "atp"]) else int(S.at[p, "atp"]),
                 "level": round(float(S.at[p, "elo"]) * PROB_SLOPE.get(CIRCUIT, 1.0), 2),   # point 16f : niveau prêt pour le calcul des % (calibré)
                 "u": round(_unc(p), 3),                                                       # point 8b : incertitude (RD²)

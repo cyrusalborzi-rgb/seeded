@@ -950,7 +950,7 @@ if (CIRCUIT === 'wta') {
               .replace(/\b([Ll])e favori\b/g, (m, l) => (l === 'L' ? 'L' : 'l') + 'a favorite').replace(/\bun favori\b/g, 'une favorite')
               .replace(/\b([Ff])avoris\b/g, '$1avorites').replace(/\b([Ff])avori\b/g, '$1avorite')
               .replace(/\bdu vainqueur\b/g, 'de la gagnante').replace(/\b([Ll])e vainqueur\b/g, (m, l) => (l === 'L' ? 'L' : 'l') + 'a gagnante')
-              .replace(/\b([Vv])ainqueur\b/g, (m, v) => (v === 'V' ? 'G' : 'g') + 'agnante').replace(/\binactif\b/g, 'inactive').replace(/\bdroitier\b/g, 'droitière').replace(/\bgaucher\b/g, 'gauchère').replace(/\bBattu par\b/g, 'Battue par').replace(/Le plus titré/g, 'La plus titrée').replace(/Les plus titrés/g, 'Les plus titrées').replace(/Tenant du titre/g, 'Tenante du titre')};
+              .replace(/\b([Vv])ainqueur\b/g, (m, v) => (v === 'V' ? 'G' : 'g') + 'agnante').replace(/\binactif\b/g, 'inactive').replace(/\bdroitier\b/g, 'droitière').replace(/\bgaucher\b/g, 'gauchère').replace(/\bBattu par\b/g, 'Battue par').replace(/Le plus titré/g, 'La plus titrée').replace(/Les plus titrés/g, 'Les plus titrées').replace(/Tenant du titre/g, 'Tenante du titre').replace(/favorite : désigné /g, 'favorite : désignée ').replace(/qualifiés placés/g, 'qualifiées placées')};
   T.en.cal_meta = T.en.cal_meta.replace('January 2026', 'October 2026'); T.fr.cal_meta = T.fr.cal_meta.replace('janvier 2026', 'octobre 2026');
   window.SEEDED_TR = W; window.SEEDED_TL = 'WTA';                   // aussi pour la page tournoi intégrée
   for (const l of ['en', 'fr']) for (const k in T[l]) { const v = T[l][k];

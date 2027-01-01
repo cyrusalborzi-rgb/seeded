@@ -43,7 +43,13 @@ PLAYER_IOC = {"Sascha Gueymard Wayenburg": "FRA", "Marat Sharipov": "RUS", "Andy
               "Harry Wendelken": "GBR"}
 
 
+# Changements de nationalité pas encore suivis par notre source (tableau officiel WTA de Brisbane, 1/1/2027)
+PLAYER_NEW_IOC = {"Anastasia Potapova": "AUT", "Daria Kasatkina": "AUS", "Kamilla Rakhimova": "UZB"}
+
+
 def fix_ioc(name, ioc):
+    if name in PLAYER_NEW_IOC:
+        return PLAYER_NEW_IOC[name]
     ok = isinstance(ioc, str) and len(ioc) == 3 and ioc.upper() != "NAN"
     return ioc if ok else PLAYER_IOC.get(name)
 
