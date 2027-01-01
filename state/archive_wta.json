@@ -7,7 +7,55 @@
 "surface": "Hard",
 "bo": 3,
 "year": 2027,
-"snaps": [],
+"snaps": [
+{
+"at": "2027-01-01T19:48+00:00",
+"stage": "before",
+"n_played": 0,
+"top": [
+[
+"Mirra Andreeva",
+22.3
+],
+[
+"Elena Rybakina",
+17.9
+],
+[
+"Aryna Sabalenka",
+13.3
+],
+[
+"Iga Swiatek",
+11.5
+],
+[
+"Jessica Pegula",
+9.2
+],
+[
+"Amanda Anisimova",
+3.9
+],
+[
+"Naomi Osaka",
+3.6
+],
+[
+"Diana Shnaider",
+3.5
+],
+[
+"Karolina Muchova",
+3.4
+],
+[
+"Qinwen Zheng",
+2.9
+]
+]
+}
+],
 "winner": null
 }
 },
