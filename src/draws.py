@@ -99,10 +99,19 @@ def one(tour, eid, ev, today):
     pos = []
     for r in r1:
         a, b = r[2], r[3]
-        if r[7] or not b or not b[0]:                         # exemption (bye) : le joueur, puis BYE
-            pos += [cell(a), ("BYE", "", "", "")]
+        isb = lambda s: not s or not s[0] or str(s[0]).strip().lower() == "bye"
+        if r[7] or isb(b) or (a and a[0] and isb(a)):         # exemption (bye)
+            # 1/1 : dans le bas de chaque partie du tableau, l'exemption est écrite AVANT la tête de série
+            # (Brisbane dames : 8 têtes de série perdues, dont Andreeva et Pegula) → on garde l'ordre de la source
+            pos += [("BYE", "", "", ""), cell(b)] if isb(a) and not isb(b) else [cell(a), ("BYE", "", "", "")]
         else:
             pos += [cell(a), cell(b)]
+    # 1/1 : garde-fou, mieux vaut ne rien montrer qu'un tableau faux (place vide, ou tête de série 1 à 4 absente)
+    vide = [i for i in range(0, len(pos), 2) if all(str(c[0]).strip().lower() == "bye" for c in pos[i:i + 2])]
+    tds = {str(c[2]) for c in pos if c[2]}
+    manque = [k for k in "1234" if tds and k not in tds]
+    if vide or len(manque) > 1:
+        print(f"  {ev['name']} ({tour.upper()}) : tableau incohérent ({len(vide)} place(s) vide(s), têtes de série absentes : {manque}) → ignoré"); return None
     # résultats connus chez Matchstat (simple, hors exemptions) : tour, vainqueur, perdant, score, date
     res = []
     for r in rows:
