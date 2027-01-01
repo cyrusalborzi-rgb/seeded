@@ -1,0 +1,163 @@
+{
+"tournaments": {
+"brisbane-2027": {
+"name": "Brisbane 2027",
+"name_fr": "Brisbane 2027",
+"circuit": "atp",
+"surface": "Hard",
+"bo": 3,
+"year": 2027,
+"snaps": [
+{
+"at": "2027-01-01T11:14+00:00",
+"stage": "before",
+"n_played": 0,
+"top": [
+[
+"Alexander Zverev",
+32.3
+],
+[
+"Taylor Fritz",
+16.5
+],
+[
+"Alex de Minaur",
+16.0
+],
+[
+"Daniil Medvedev",
+14.1
+],
+[
+"Learner Tien",
+4.2
+],
+[
+"Brandon Nakashima",
+3.7
+],
+[
+"Nuno Borges",
+2.5
+],
+[
+"Ugo Humbert",
+2.4
+],
+[
+"Cameron Norrie",
+1.5
+],
+[
+"Denis Shapovalov",
+1.0
+]
+]
+}
+],
+"winner": null
+}
+},
+"matches": {
+"brisbane-2027|R32|V0DP~Z355": {
+"t": "Brisbane 2027",
+"tk": "brisbane-2027",
+"rd": "R32",
+"a": "Alexander Zverev",
+"b": "Adolfo Daniel Vallejo",
+"pa": 0.885,
+"at": "2027-01-01T11:14+00:00"
+},
+"brisbane-2027|R32|B0ID~HH26": {
+"t": "Brisbane 2027",
+"tk": "brisbane-2027",
+"rd": "R32",
+"a": "Ugo Humbert",
+"b": "Ignacio Buse",
+"pa": 0.6437,
+"at": "2027-01-01T11:14+00:00"
+},
+"brisbane-2027|R32|FB98~P09Z": {
+"t": "Brisbane 2027",
+"tk": "brisbane-2027",
+"rd": "R32",
+"a": "Taylor Fritz",
+"b": "Alexei Popyrin",
+"pa": 0.8285,
+"at": "2027-01-01T11:14+00:00"
+},
+"brisbane-2027|R32|D0LJ~F0F2": {
+"t": "Brisbane 2027",
+"tk": "brisbane-2027",
+"rd": "R32",
+"a": "Diego Dedura",
+"b": "Jaime Faria",
+"pa": 0.2714,
+"at": "2027-01-01T11:14+00:00"
+},
+"brisbane-2027|R32|HB64~RC91": {
+"t": "Brisbane 2027",
+"tk": "brisbane-2027",
+"rd": "R32",
+"a": "Quentin Halys",
+"b": "Arthur Rinderknech",
+"pa": 0.4805,
+"at": "2027-01-01T11:14+00:00"
+},
+"brisbane-2027|R32|M0FH~T0HA": {
+"t": "Brisbane 2027",
+"tk": "brisbane-2027",
+"rd": "R32",
+"a": "Tomas Machac",
+"b": "Learner Tien",
+"pa": 0.3392,
+"at": "2027-01-01T11:14+00:00"
+},
+"brisbane-2027|R32|D0CG~ME82": {
+"t": "Brisbane 2027",
+"tk": "brisbane-2027",
+"rd": "R32",
+"a": "Facundo Diaz Acosta",
+"b": "Adrian Mannarino",
+"pa": 0.4344,
+"at": "2027-01-01T11:14+00:00"
+},
+"brisbane-2027|R32|DH58~T0A1": {
+"t": "Brisbane 2027",
+"tk": "brisbane-2027",
+"rd": "R32",
+"a": "Thiago Agustin Tirante",
+"b": "Alex de Minaur",
+"pa": 0.2183,
+"at": "2027-01-01T11:14+00:00"
+},
+"brisbane-2027|R32|D994~N0AE": {
+"t": "Brisbane 2027",
+"tk": "brisbane-2027",
+"rd": "R32",
+"a": "Brandon Nakashima",
+"b": "James Duckworth",
+"pa": 0.7835,
+"at": "2027-01-01T11:14+00:00"
+},
+"brisbane-2027|R32|B0BI~BT72": {
+"t": "Brisbane 2027",
+"tk": "brisbane-2027",
+"rd": "R32",
+"a": "Nuno Borges",
+"b": "Sebastian Baez",
+"pa": 0.7339,
+"at": "2027-01-01T11:14+00:00"
+},
+"brisbane-2027|R32|MM58~SU55": {
+"t": "Brisbane 2027",
+"tk": "brisbane-2027",
+"rd": "R32",
+"a": "Denis Shapovalov",
+"b": "Daniil Medvedev",
+"pa": 0.2636,
+"at": "2027-01-01T11:14+00:00"
+}
+}
+}
