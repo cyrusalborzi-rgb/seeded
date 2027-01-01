@@ -51,7 +51,7 @@ to turn that level into probabilities. Every number on the site is measured and 
 <div class="boxin" style="max-width:640px"><svg class="curve" width="100%" viewBox="0 0 620 230"></svg></div>
 
 <h2>3. The draw simulation</h2>
-<ul><li><b>Every draw, automatically:</b> each A_T_P and WTA draw (and the A_T_P Challengers) is picked up as soon as it is made, with seeds, qualifiers, wild cards and byes, then followed every night until the final. A qualifying spot not filled yet counts as a typical qualifier of that level of tournament.</li>
+<ul><li><b>Every draw, automatically:</b> each A_T_P and WTA draw (and the A_T_P Challengers) is picked up as soon as it is made, with seeds, qualifiers, wild cards and byes, then followed every night until the final (from mid-January 2027, up to three times a day, so that withdrawals and replacements show up the same day more often). A qualifying spot not filled yet counts as a typical qualifier of that level of tournament.</li>
 <li>Each match probability comes from the two players' ratings on the tournament's surface, adjusted for best-of-5 at Grand Slams.</li>
 <li><b>Matches to play</b> (Matches page, together with the day's finished matches on the "Today" page): every match of these draws whose two players are known and that has not been played yet, with the same probability. The start time and the bookmakers' figure are added when we have them (main tour only), for information. No time means the day is not confirmed yet.</li>
 <li>The whole draw is played <b>50,000 times</b>. A player's chance to reach a round is the share of simulations where he gets there.</li>
@@ -231,7 +231,7 @@ pour transformer ce niveau en probabilités. Chaque chiffre du site est mesuré,
 <div class="boxin" style="max-width:640px"><svg class="curve" width="100%" viewBox="0 0 620 230"></svg></div>
 
 <h2>3. La simulation des tableaux</h2>
-<ul><li><b>Tous les tableaux, automatiquement :</b> chaque tableau A_T_P et WTA (et les Challengers A_T_P) est relevé dès le tirage, avec les têtes de série, les qualifiés, les invités (wild cards) et les exemptions, puis suivi chaque nuit jusqu'à la finale. Une place de qualifié pas encore connue compte comme un qualifié typique de ce niveau de tournoi.</li>
+<ul><li><b>Tous les tableaux, automatiquement :</b> chaque tableau A_T_P et WTA (et les Challengers A_T_P) est relevé dès le tirage, avec les têtes de série, les qualifiés, les invités (wild cards) et les exemptions, puis suivi chaque nuit jusqu'à la finale (à partir de mi-janvier 2027, jusqu'à trois fois par jour, pour afficher plus souvent les forfaits et les remplaçants le jour même). Une place de qualifié pas encore connue compte comme un qualifié typique de ce niveau de tournoi.</li>
 <li>La probabilité de chaque match vient des notes des deux joueurs sur la surface du tournoi, ajustée pour les matchs en 3 sets gagnants des Grands Chelems.</li>
 <li><b>Matchs à jouer</b> (page Matchs, avec les terminés du jour sur la page « Aujourd'hui ») : chaque match de ces tableaux dont les deux joueurs sont connus et qui n'est pas encore joué, avec la même probabilité. L'heure de début et le chiffre des bookmakers s'ajoutent quand on les a (circuit principal seulement), pour info. Sans heure, le jour n'est pas encore confirmé.</li>
 <li>Le tableau entier est joué <b>50 000 fois</b>. Les chances d'un joueur d'atteindre un tour = la part des simulations où il y arrive.</li>
@@ -471,6 +471,8 @@ EXTRA_UNC = {
         ("<tr><td>v0.58</td><td>", "<tr><td>v0.59</td><td>WTA : les pourcentages tiennent maintenant compte de la fiabilité de chaque note (peu de matchs récents ou longue pause → pourcentages plus prudents, notes bien établies un peu plus nettes) ; modèle plus précis</td></tr>\n<tr><td>v0.58</td><td>")],
 }
 
+V06812 = {"en": "<tr><td>v0.68.12</td><td>Withdrawals show up faster: from mid-January 2027, current draws are read again up to three times a day instead of once (main tour first); if a source reply comes back empty, the previous draw is kept</td></tr>",
+          "fr": "<tr><td>v0.68.12</td><td>Forfaits plus vite à jour : à partir de mi-janvier 2027, les tableaux en cours sont relus jusqu'à trois fois par jour au lieu d'une (circuit principal d'abord) ; si la source renvoie une réponse vide, le tableau précédent est gardé</td></tr>"}
 V06811 = {"en": "<tr><td>v0.68.11</td><td>Fix: in the draws, two players with the same initial and surname are no longer mixed up (Leylah Fernandez was shown as Lya Fernandez in Brisbane on 1 January); flags updated for Potapova (Austria), Kasatkina (Australia) and Rakhimova (Uzbekistan)</td></tr>",
           "fr": "<tr><td>v0.68.11</td><td>Correctif : dans les tableaux, deux joueurs avec la même initiale et le même nom ne sont plus confondus (Leylah Fernandez était affichée « Lya Fernandez » à Brisbane le 1er janvier) ; drapeaux à jour pour Potapova (Autriche), Kasatkina (Australie) et Rakhimova (Ouzbékistan)</td></tr>"}
 V06810 = {"en": "<tr><td>v0.68.10</td><td>Fix: in draws with first-round byes, half of the seeds could be missing (Brisbane WTA on 1 January, for about an hour); a draw that does not add up is no longer shown</td></tr>",
@@ -586,6 +588,6 @@ def render(lang, f, tour="atp"):
             for a, b in EXTRA_UNC[lang]:
                 assert a in text, ("phrase v0.59 introuvable", lang, a[:60])
                 text = text.replace(a, b, 1)
-            text = text.replace("<tr><td>v0.59</td><td>", V06811[lang] + "\n" + V06810[lang] + "\n" + V0689[lang] + "\n" + V0688[lang] + "\n" + V0687[lang] + "\n" + V0686[lang] + "\n" + V0685[lang] + "\n" + V0684[lang] + "\n" + V0683[lang] + "\n" + V0682[lang] + "\n" + V0681[lang] + "\n" + V068[lang] + "\n" + V067[lang] + "\n" + V066[lang] + "\n" + V065[lang] + "\n" + V064[lang] + "\n" + V063[lang] + "\n" + V062[lang] + "\n" + V061[lang] + "\n" + V060[lang] + "\n<tr><td>v0.59</td><td>", 1)   # points 12 et 11
+            text = text.replace("<tr><td>v0.59</td><td>", V06812[lang] + "\n" + V06811[lang] + "\n" + V06810[lang] + "\n" + V0689[lang] + "\n" + V0688[lang] + "\n" + V0687[lang] + "\n" + V0686[lang] + "\n" + V0685[lang] + "\n" + V0684[lang] + "\n" + V0683[lang] + "\n" + V0682[lang] + "\n" + V0681[lang] + "\n" + V068[lang] + "\n" + V067[lang] + "\n" + V066[lang] + "\n" + V065[lang] + "\n" + V064[lang] + "\n" + V063[lang] + "\n" + V062[lang] + "\n" + V061[lang] + "\n" + V060[lang] + "\n<tr><td>v0.59</td><td>", 1)   # points 12 et 11
     text = text.format(**vals)
     return _fem(text, lang) if wta else text.replace("A_T_P", "ATP")
