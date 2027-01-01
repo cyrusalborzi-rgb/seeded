@@ -155,7 +155,7 @@ def one(tour, eid, ev, today):
         p = subprocess.run(args, cwd=Path(__file__).parent, capture_output=True, text=True, env=env)
         if p.returncode:
             print(f"  {nom} ({tour.upper()}) : échec du calcul\n{p.stdout[-600:]}{p.stderr[-900:]}"); return None
-        note = [l.strip() for l in p.stdout.splitlines() if l.startswith(("Tournoi dans nos fichiers", "⚠")) or " bat " in l]   # + le détail des résultats non reconnus
+        note = [l.strip() for l in p.stdout.splitlines() if l.startswith(("Tournoi dans nos fichiers", "⚠", "Nom rapproché")) or " bat " in l]   # + le détail des résultats non reconnus
         data_f = OUT / f"{slug(nom)}{suf}_data.json"
         data = json.loads(data_f.read_text())
         (d / f"{sl}_data.json").write_text(data_f.read_text())
