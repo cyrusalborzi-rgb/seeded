@@ -57,6 +57,64 @@
 }
 ],
 "winner": null
+},
+"auckland-2027-wta": {
+"name": "Auckland 2027",
+"name_fr": "Auckland 2027",
+"circuit": "wta",
+"surface": "Hard",
+"bo": 3,
+"year": 2027,
+"snaps": [
+{
+"at": "2027-01-02T10:32+00:00",
+"stage": "before",
+"n_played": 0,
+"top": [
+[
+"Elina Svitolina",
+24.1
+],
+[
+"Sonay Kartal",
+18.5
+],
+[
+"Iva Jovic",
+15.3
+],
+[
+"Alexandra Eala",
+11.8
+],
+[
+"Maria Camila Osorio Serrano",
+3.2
+],
+[
+"Xiyu Wang",
+3.0
+],
+[
+"Tereza Valentova",
+2.4
+],
+[
+"Bianca Andreescu",
+2.1
+],
+[
+"Julieta Pareja",
+2.0
+],
+[
+"Lanlana Tararudee",
+1.9
+]
+]
+}
+],
+"winner": null
 }
 },
 "matches": {
@@ -149,6 +207,96 @@
 "b": "Kimberly Birrell",
 "pa": 0.6401,
 "at": "2027-01-01T19:28+00:00"
+},
+"auckland-2027-wta|R32|202494~215370": {
+"t": "Auckland 2027",
+"tk": "auckland-2027-wta",
+"rd": "R32",
+"a": "Elina Svitolina",
+"b": "Bianca Andreescu",
+"pa": 0.7441,
+"at": "2027-01-02T10:32+00:00"
+},
+"auckland-2027-wta|R32|201585~215020": {
+"t": "Auckland 2027",
+"tk": "auckland-2027-wta",
+"rd": "R32",
+"a": "Sloane Stephens",
+"b": "Anna Blinkova",
+"pa": 0.5158,
+"at": "2027-01-02T10:32+00:00"
+},
+"auckland-2027-wta|R32|222290~259733": {
+"t": "Auckland 2027",
+"tk": "auckland-2027-wta",
+"rd": "R32",
+"a": "Kaitlin Quevedo",
+"b": "Lanlana Tararudee",
+"pa": 0.443,
+"at": "2027-01-02T10:32+00:00"
+},
+"auckland-2027-wta|R32|264075~MS47152": {
+"t": "Auckland 2027",
+"tk": "auckland-2027-wta",
+"rd": "R32",
+"a": "Xinyu Wang",
+"b": "Julieta Pareja",
+"pa": 0.3762,
+"at": "2027-01-02T10:32+00:00"
+},
+"auckland-2027-wta|R32|221257~221307": {
+"t": "Auckland 2027",
+"tk": "auckland-2027-wta",
+"rd": "R32",
+"a": "Sinja Kraus",
+"b": "Darja Vidmanova",
+"pa": 0.5059,
+"at": "2027-01-02T10:32+00:00"
+},
+"auckland-2027-wta|R32|216083~MS44040": {
+"t": "Auckland 2027",
+"tk": "auckland-2027-wta",
+"rd": "R32",
+"a": "Caty McNally",
+"b": "Maria Camila Osorio Serrano",
+"pa": 0.4337,
+"at": "2027-01-02T10:32+00:00"
+},
+"auckland-2027-wta|R32|222045~238184": {
+"t": "Auckland 2027",
+"tk": "auckland-2027-wta",
+"rd": "R32",
+"a": "Antonia Ruzic",
+"b": "Tereza Valentova",
+"pa": 0.3921,
+"at": "2027-01-02T10:32+00:00"
+},
+"auckland-2027-wta|R32|202663~216016": {
+"t": "Auckland 2027",
+"tk": "auckland-2027-wta",
+"rd": "R32",
+"a": "Magda Linette",
+"b": "Xiyu Wang",
+"pa": 0.4174,
+"at": "2027-01-02T10:32+00:00"
+},
+"auckland-2027-wta|R32|213550~220465": {
+"t": "Auckland 2027",
+"tk": "auckland-2027-wta",
+"rd": "R32",
+"a": "Katie Volynets",
+"b": "Sofia Kenin",
+"pa": 0.6346,
+"at": "2027-01-02T10:32+00:00"
+},
+"auckland-2027-wta|R32|214906~260300": {
+"t": "Auckland 2027",
+"tk": "auckland-2027-wta",
+"rd": "R32",
+"a": "Claire Liu",
+"b": "Iva Jovic",
+"pa": 0.2873,
+"at": "2027-01-02T10:32+00:00"
 }
 }
 }
